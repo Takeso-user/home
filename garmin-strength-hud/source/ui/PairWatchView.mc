@@ -3,13 +3,16 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 /**
- * Displays the watch-generated 6-char Pairing Code & License status (Trial / Pro)
- * so the user can bind this watch once in Web Companion / iOS / Android with zero manual settings.
+ * Displays the watch-generated scannable QR Code + 6-char Pairing Code & License status.
+ * Scanning the QR code with iPhone/Android camera or inside the companion app binds the watch instantly.
+ * Press UP/DOWN (or tap) to toggle between QR+Code view and Large Code-only view.
  */
 class PairWatchView extends WatchUi.View {
 
     private var _syncService as SyncService;
     private var _code as String = "";
+    private var _qrMatrix as Array<Boolean>?;
+    private var _showQr as Boolean = true;
     private var _status as String = "";
     private var _isError as Boolean = false;
     private var _trialEndedPrompt as Boolean = false;
@@ -34,9 +37,17 @@ class PairWatchView extends WatchUi.View {
     public function requestCode() as Void {
         _isError = false;
         _code = "";
+        _qrMatrix = null;
         _status = I18n.str(Rez.Strings.PairRequesting);
         WatchUi.requestUpdate();
         _syncService.startWatchPairing(method(:onPairCodeReceived));
+    }
+
+    public function toggleDisplayMode() as Void {
+        if (_qrMatrix != null) {
+            _showQr = !_showQr;
+            WatchUi.requestUpdate();
+        }
     }
 
     public function onPairCodeReceived(success as Boolean, codeOrErr as String, paired as Boolean) as Void {
@@ -44,8 +55,15 @@ class PairWatchView extends WatchUi.View {
             _code = codeOrErr;
             _isError = false;
             _status = paired ? I18n.str(Rez.Strings.PairPairedOk) : I18n.str(Rez.Strings.PairEnterHint);
+            var pairUrl = _syncService.getApiBaseUrl() + "/p/" + _code;
+            _qrMatrix = QrCode.encodeVersion3L(pairUrl);
+            if (_qrMatrix == null) {
+                // Fallback if user configured a very long custom apiBaseUrl (> 44 chars)
+                _qrMatrix = QrCode.encodeVersion3L("strengthhud-ciq://pair?code=" + _code);
+            }
         } else {
             _code = "";
+            _qrMatrix = null;
             _isError = true;
             _status = codeOrErr;
         }
@@ -60,10 +78,60 @@ class PairWatchView extends WatchUi.View {
         _r = (_w < _h ? _w : _h) / 2;
     }
 
+    private function formatCode(raw as String) as String {
+        if (raw.length() == 6) {
+            var p1 = raw.substring(0, 3);
+            var p2 = raw.substring(3, 6);
+            if (p1 != null && p2 != null) {
+                return p1 + "-" + p2;
+            }
+        }
+        return raw;
+    }
+
     public function onUpdate(dc as Graphics.Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
 
+        var qr = _qrMatrix;
+        if (_code.length() > 0 && _showQr && qr != null) {
+            // Crisp QR code centered inside circular bezel with high-contrast white quiet zone
+            var availPx = (_w * 54) / 100;
+            var modPx = availPx / QrCode.SIZE;
+            if (modPx < 3) {
+                modPx = 3;
+            }
+            var qrPx = modPx * QrCode.SIZE;
+            var pad = modPx * 2;
+            var boxSize = qrPx + pad * 2;
+            var boxX = _cx - (boxSize / 2);
+            var boxY = ((_h * 45) / 100) - (boxSize / 2);
+
+            // White quiet zone background
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_WHITE);
+            dc.fillRectangle(boxX, boxY, boxSize, boxSize);
+
+            // Black QR modules
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+            var startX = boxX + pad;
+            var startY = boxY + pad;
+            for (var r = 0; r < QrCode.SIZE; r++) {
+                var rowOff = r * QrCode.SIZE;
+                var py = startY + r * modPx;
+                for (var c = 0; c < QrCode.SIZE; c++) {
+                    if (qr[rowOff + c]) {
+                        dc.fillRectangle(startX + c * modPx, py, modPx, modPx);
+                    }
+                }
+            }
+
+            // Human-readable 6-char code right below QR
+            dc.setColor(0x00EE66, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(_cx, (_h * 84) / 100, Graphics.FONT_SMALL, formatCode(_code), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            return;
+        }
+
+        // Text-only / loading / error / big code fallback layout
         dc.setPenWidth((_w >= 380) ? 6 : 4);
         dc.setColor(_trialEndedPrompt ? 0xFFAA00 : 0x00BBFF, Graphics.COLOR_TRANSPARENT);
         dc.drawCircle(_cx, _cy, _r - 5);
@@ -73,29 +141,18 @@ class PairWatchView extends WatchUi.View {
         dc.setColor(_trialEndedPrompt ? 0xFFCC00 : 0x00BBFF, Graphics.COLOR_TRANSPARENT);
         dc.drawText(_cx, (_h * 18) / 100, Graphics.FONT_XTINY, title, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        // Big 6-char pairing code (or loading/error)
         if (_code.length() > 0) {
-            var formatted = _code;
-            if (_code.length() == 6) {
-                var p1 = _code.substring(0, 3);
-                var p2 = _code.substring(3, 6);
-                if (p1 != null && p2 != null) {
-                    formatted = p1 + "-" + p2;
-                }
-            }
             dc.setColor(0x00EE66, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(_cx, (_h * 44) / 100, Graphics.FONT_LARGE, formatted, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(_cx, (_h * 44) / 100, Graphics.FONT_LARGE, formatCode(_code), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         } else {
             dc.setColor(_isError ? 0xFF5555 : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
             dc.drawText(_cx, (_h * 44) / 100, Graphics.FONT_SMALL, _status, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
 
-        // Hint line
         var subLine = _trialEndedPrompt ? I18n.str(Rez.Strings.LicenseUnlockHint) : _status;
         dc.setColor(0xCCCCCC, Graphics.COLOR_TRANSPARENT);
         dc.drawText(_cx, (_h * 64) / 100, Graphics.FONT_XTINY, subLine, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        // License summary badge
         dc.setColor(LicenseService.isPro() ? 0x00EE66 : 0x888888, Graphics.COLOR_TRANSPARENT);
         dc.drawText(_cx, (_h * 78) / 100, Graphics.FONT_XTINY, LicenseService.getStatusSummary(), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
@@ -112,6 +169,21 @@ class PairWatchDelegate extends WatchUi.BehaviorDelegate {
 
     public function onSelect() as Boolean {
         _view.requestCode();
+        return true;
+    }
+
+    public function onNextPage() as Boolean {
+        _view.toggleDisplayMode();
+        return true;
+    }
+
+    public function onPreviousPage() as Boolean {
+        _view.toggleDisplayMode();
+        return true;
+    }
+
+    public function onTap(clickEvent as WatchUi.ClickEvent) as Boolean {
+        _view.toggleDisplayMode();
         return true;
     }
 

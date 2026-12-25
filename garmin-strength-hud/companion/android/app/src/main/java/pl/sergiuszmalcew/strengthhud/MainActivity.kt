@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
+import pl.sergiuszmalcew.strengthhud.core.CloudSyncClient
 import pl.sergiuszmalcew.strengthhud.core.WorkoutPlan
 import pl.sergiuszmalcew.strengthhud.service.AppRepository
 import pl.sergiuszmalcew.strengthhud.service.GarminCompanionService
@@ -62,6 +63,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val store = AppRepository.getStore(this)
+        handleIncomingIntent(intent)
         requestPermissionsAndStart()
 
         setContent {
@@ -69,6 +71,17 @@ class MainActivity : ComponentActivity() {
                 StrengthHudAppRoot(store = store)
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleIncomingIntent(intent)
+    }
+
+    private fun handleIncomingIntent(intent: Intent?) {
+        val uriStr = intent?.data?.toString() ?: return
+        val code = CloudSyncClient.extractPairCode(uriStr) ?: return
+        AppRepository.updateState { it.copy(pendingPairCode = code) }
     }
 
     private fun requestPermissionsAndStart() {
@@ -103,6 +116,10 @@ private fun StrengthHudAppRoot(store: pl.sergiuszmalcew.strengthhud.core.Workout
     val uiState by AppRepository.state.collectAsState()
     var selectedTab by remember { mutableIntStateOf(0) }
     var editingPlan by remember { mutableStateOf<WorkoutPlan?>(null) }
+
+    if (!uiState.pendingPairCode.isNullOrBlank() && selectedTab != 2) {
+        selectedTab = 2
+    }
 
     if (editingPlan != null) {
         WorkoutEditorScreen(

@@ -492,6 +492,11 @@ test("11. Billing Webhook HMAC-SHA256 activates & revokes watch-side Lifetime Pr
     // /v1/config exposes Web Checkout URL
     const cfg = await (await fetch(`${srv.baseUrl}/v1/config`)).json();
     assert.equal(cfg.checkoutUrl, "https://checkout.example.com/pro");
+
+    // Short QR URL /p/:code redirects 302 to /?pair=:code
+    const qrRedirect = await fetch(`${srv.baseUrl}/p/3z2mtt`, { redirect: "manual" });
+    assert.equal(qrRedirect.status, 302);
+    assert.equal(qrRedirect.headers.get("location"), "/?pair=3Z2MTT");
   } finally {
     await srv.close();
   }

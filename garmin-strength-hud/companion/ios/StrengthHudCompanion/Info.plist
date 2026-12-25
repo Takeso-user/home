@@ -23,7 +23,7 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>2.0.0</string>
+	<string>2.1.0</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -36,13 +36,15 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>2</string>
+	<string>3</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>gcm-ciq</string>
 	</array>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Bluetooth is required to sync workouts and receive real-time voice coaching prompts from your Garmin watch.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Camera is used to scan the pairing QR code displayed on your Garmin watch.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

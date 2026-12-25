@@ -355,5 +355,12 @@ class StrengthHudCoreTest {
         assertTrue(pairRes.isSuccess)
         assertEquals("ws_abc12345", pairRes.getOrThrow().workspaceId)
         assertEquals("garmin_hw_12345678", pairRes.getOrThrow().watchId)
+
+        // QR URL & raw code extraction
+        assertEquals("3Z2MTT", CloudSyncClient.extractPairCode("3z2-mtt"))
+        assertEquals("3Z2MTT", CloudSyncClient.extractPairCode("https://api.strengthhud.app/p/3Z2MTT"))
+        assertEquals("3Z2MTT", CloudSyncClient.extractPairCode("https://api.strengthhud.app/?pair=3Z2MTT"))
+        assertEquals("3Z2MTT", CloudSyncClient.extractPairCode("strengthhud-ciq://pair?code=3Z2MTT"))
+        assertEquals(null, CloudSyncClient.extractPairCode("https://example.com/nope"))
     }
 }

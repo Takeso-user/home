@@ -10,6 +10,7 @@
 		12347F784DFE2A5FF8D17E94 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37882525EB3FF2017D9069B6 /* ContentView.swift */; };
 		5A9C1B01E9E77AE7589792B7 /* GarminCompanionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97CBA5F017241C3E6DF8B392 /* GarminCompanionManager.swift */; };
 		6E16105BD93942503BF11215 /* StrengthHudCore in Frameworks */ = {isa = PBXBuildFile; productRef = ACFBE0625B9B590FD1E89BFE /* StrengthHudCore */; };
+		83A58EBE679077C69745C275 /* QRCodeScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6B767A1AF94EB9EE5CE011B /* QRCodeScannerView.swift */; };
 		84C295A7284EE17A2F23F72B /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = E5C7B341422CD7BC79CCBFF0 /* Localizable.strings */; };
 		9833429D42841DAD1BB8B63E /* VoiceSpeaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = C667DCBA2E9E5EFA01E06E67 /* VoiceSpeaker.swift */; };
 		9D7394C8163D2E37F90B8157 /* WatchVoiceTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18F0194CADD03CACFFCE84C8 /* WatchVoiceTabView.swift */; };
@@ -35,6 +36,7 @@
 		B8E39629562F1E799906DB23 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/Localizable.strings; sourceTree = "<group>"; };
 		C667DCBA2E9E5EFA01E06E67 /* VoiceSpeaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSpeaker.swift; sourceTree = "<group>"; };
 		EE99576DF76A31BC9A51C212 /* WorkoutsTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutsTabView.swift; sourceTree = "<group>"; };
+		F6B767A1AF94EB9EE5CE011B /* QRCodeScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeScannerView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -55,6 +57,7 @@
 			children = (
 				37882525EB3FF2017D9069B6 /* ContentView.swift */,
 				4B57AB243F3EB129AA0EA39C /* HistoryTabView.swift */,
+				F6B767A1AF94EB9EE5CE011B /* QRCodeScannerView.swift */,
 				18F0194CADD03CACFFCE84C8 /* WatchVoiceTabView.swift */,
 				8C789476689ECA07AAF6E9CB /* WorkoutEditorView.swift */,
 				EE99576DF76A31BC9A51C212 /* WorkoutsTabView.swift */,
@@ -195,6 +198,7 @@
 				12347F784DFE2A5FF8D17E94 /* ContentView.swift in Sources */,
 				5A9C1B01E9E77AE7589792B7 /* GarminCompanionManager.swift in Sources */,
 				D6156012A3CF0320E9427A27 /* HistoryTabView.swift in Sources */,
+				83A58EBE679077C69745C275 /* QRCodeScannerView.swift in Sources */,
 				D7125B1D6EEB432A3118B7F2 /* StrengthHudCompanionApp.swift in Sources */,
 				9833429D42841DAD1BB8B63E /* VoiceSpeaker.swift in Sources */,
 				9D7394C8163D2E37F90B8157 /* WatchVoiceTabView.swift in Sources */,

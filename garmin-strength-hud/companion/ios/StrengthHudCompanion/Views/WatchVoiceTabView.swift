@@ -15,6 +15,7 @@ struct WatchVoiceTabView: View {
     @AppStorage("cloud_workspace_token") private var workspaceToken: String = ""
     @AppStorage("cloud_paired_watch_id") private var pairedWatchId: String = ""
     @State private var pairCodeInput: String = ""
+    @State private var showQrScanner = false
     @State private var isUploadingCloud = false
     @State private var cloudStatus: String = ""
 
@@ -116,13 +117,21 @@ struct WatchVoiceTabView: View {
                             .autocorrectionDisabled()
                             .font(.subheadline.monospaced())
                         Button {
+                            showQrScanner = true
+                        } label: {
+                            Image(systemName: "qrcode.viewfinder")
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(.cyan)
+                        .disabled(isUploadingCloud)
+                        Button {
                             claimWatchPairing(useBleWatchId: false)
                         } label: {
                             Text(LocalizedStringKey("watch.pair_btn"))
                         }
                         .buttonStyle(.borderedProminent)
                         .tint(.cyan)
-                        .disabled(isUploadingCloud || pairCodeInput.trimmingCharacters(in: .whitespacesAndNewlines).count < 6)
+                        .disabled(isUploadingCloud || CloudSyncClient.extractPairCode(from: pairCodeInput) == nil)
                     }
 
                     if let bleWid = garmin.lastPong?.watchId, !bleWid.isEmpty, pairedWatchId != bleWid {
@@ -276,6 +285,19 @@ struct WatchVoiceTabView: View {
                 }
             }
             .navigationTitle(LocalizedStringKey("watch.title"))
+            .sheet(isPresented: $showQrScanner) {
+                QRCodeScannerSheet { scannedCode in
+                    pairCodeInput = scannedCode
+                    claimWatchPairing(useBleWatchId: false)
+                }
+            }
+            .onChange(of: garmin.pendingPairCode) { newCode in
+                if let code = newCode, !code.isEmpty {
+                    pairCodeInput = code
+                    garmin.pendingPairCode = nil
+                    claimWatchPairing(useBleWatchId: false)
+                }
+            }
         }
     }
 

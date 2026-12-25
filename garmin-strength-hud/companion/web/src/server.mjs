@@ -614,8 +614,15 @@ export function createAppServer({
         return;
       }
 
-      // Static PWA + legal pages
+      // Static PWA + legal pages + short QR pairing redirect (/p/:code -> /?pair=:code)
       if (method === "GET") {
+        const pairShortMatch = pathname.match(/^\/p\/([A-Za-z0-9_-]{4,12})$/);
+        if (pairShortMatch) {
+          const cleanCode = normalizeSyncCode(pairShortMatch[1]);
+          res.writeHead(302, { Location: `/?pair=${encodeURIComponent(cleanCode)}` });
+          res.end();
+          return;
+        }
         if (pathname === "/" || pathname === "/index.html") {
           await serveStaticFile(res, "index.html");
           return;

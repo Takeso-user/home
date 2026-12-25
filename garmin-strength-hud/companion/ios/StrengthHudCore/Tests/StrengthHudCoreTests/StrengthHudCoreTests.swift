@@ -416,6 +416,13 @@ final class StrengthHudCoreTests: XCTestCase {
         let pairRes = try CloudSyncClient.parsePairClaimResponse(data: claimResp, statusCode: 200)
         XCTAssertEqual(pairRes.workspaceId, "ws_abc12345")
         XCTAssertEqual(pairRes.watchId, "garmin_hw_12345678")
+
+        // QR URL & raw code extraction
+        XCTAssertEqual(CloudSyncClient.extractPairCode(from: "3z2-mtt"), "3Z2MTT")
+        XCTAssertEqual(CloudSyncClient.extractPairCode(from: "https://api.strengthhud.app/p/3Z2MTT"), "3Z2MTT")
+        XCTAssertEqual(CloudSyncClient.extractPairCode(from: "https://api.strengthhud.app/?pair=3Z2MTT"), "3Z2MTT")
+        XCTAssertEqual(CloudSyncClient.extractPairCode(from: "strengthhud-ciq://pair?code=3Z2MTT"), "3Z2MTT")
+        XCTAssertNil(CloudSyncClient.extractPairCode(from: "https://example.com/nope"))
     }
 
     // MARK: - Binary FIT test helpers

@@ -51,8 +51,18 @@
       <div class="sync-actions">
         <button id="btnPublishSync" class="btn btn-green" data-i18n="btn_publish">Push Plans to Watch</button>
         <button id="btnLoadLogs" class="btn btn-outline hidden" data-i18n="btn_watch_logs">Watch History</button>
+        <button id="btnShareLink" class="btn btn-outline" data-i18n="btn_share_plan">Share Link</button>
         <button id="btnImportOpen" class="btn btn-outline" data-i18n="btn_import">Import Text / .FIT / JSON</button>
         <button id="btnExportJson" class="btn btn-outline" data-i18n="btn_export">Download JSON</button>
+      </div>
+
+      <div id="pushConfirmBox" class="push-confirm hidden">
+        <div id="pushConfirmText"></div>
+        <div id="shareInlineRow" class="link-row hidden">
+          <span class="muted" data-i18n="share_link_label">Share link:</span>
+          <a id="shareLinkAnchor" href="#" target="_blank" rel="noopener"></a>
+          <button id="btnCopyShare" class="btn-mini" data-i18n="btn_copy">Copy</button>
+        </div>
       </div>
 
       <div id="proUnlockBox" class="pro-box hidden">
@@ -71,25 +81,26 @@
         <div id="watchLogsList" class="logs-list"></div>
       </div>
 
-      <div id="syncResultBox" class="sync-result hidden">
-        <div class="code-row">
-          <div>
-            <div class="label" data-i18n="your_code">YOUR 6-CHAR SYNC CODE</div>
-            <div id="syncCodeDisplay" class="big-code">------</div>
+      <details id="legacySyncDetails" class="legacy-details">
+        <summary data-i18n="legacy_summary">Alternative: Sync via Connect IQ Settings code (without pairing)</summary>
+        <div class="legacy-inner">
+          <button id="btnLegacyCode" class="btn btn-outline" data-i18n="btn_legacy_code">Generate Connect IQ Settings Code</button>
+          <div id="syncResultBox" class="sync-result hidden">
+            <div class="code-row">
+              <div>
+                <div class="label" data-i18n="your_code">CONNECT IQ SETTINGS CODE</div>
+                <div id="syncCodeDisplay" class="big-code">------</div>
+              </div>
+              <button id="btnCopyCode" class="btn btn-cyan" data-i18n="btn_copy">Copy Code</button>
+            </div>
+            <ol class="steps-list">
+              <li data-i18n="step_1">Open Garmin Connect IQ app on your phone → Strength HUD → Settings.</li>
+              <li data-i18n="step_2">Enter the 6-character code into "Cloud Sync Code" and tap Save.</li>
+              <li data-i18n="step_3">On your watch, press MENU → Sync Plan. Your workouts are cached offline!</li>
+            </ol>
           </div>
-          <button id="btnCopyCode" class="btn btn-cyan" data-i18n="btn_copy">Copy Code</button>
         </div>
-        <div class="link-row">
-          <span class="muted" data-i18n="share_link_label">Share link:</span>
-          <a id="shareLinkAnchor" href="#" target="_blank" rel="noopener"></a>
-          <button id="btnCopyShare" class="btn-mini" data-i18n="btn_copy">Copy</button>
-        </div>
-        <ol class="steps-list">
-          <li data-i18n="step_1">Open Garmin Connect IQ app on your phone → Strength HUD → Settings.</li>
-          <li data-i18n="step_2">Enter the 6-character code into "Cloud Sync Code" and tap Save.</li>
-          <li data-i18n="step_3">On your watch, press MENU → Sync Plan. Your workouts are cached offline!</li>
-        </ol>
-      </div>
+      </details>
     </section>
 
     <section class="panel workouts-panel">

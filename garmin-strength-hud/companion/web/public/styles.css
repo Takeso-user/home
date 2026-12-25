@@ -385,3 +385,30 @@ input[type="text"], input[type="number"], input[type="search"], select, textarea
   justify-content: space-between;
   gap: 8px;
 }
+
+.push-confirm {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #102418;
+  border: 1px solid #1f5c36;
+  color: #8bf5b3;
+  font-size: 13px;
+}
+
+.legacy-details {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.legacy-details summary {
+  cursor: pointer;
+  user-select: none;
+}
+
+.legacy-inner {
+  margin-top: 10px;
+}

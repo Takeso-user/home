@@ -38,6 +38,7 @@ data class CompanionUiState(
     val syncStatus: SyncStatus = SyncStatus.Idle,
     val lastPong: WatchPongInfo? = null,
     val lastProgressionNotice: String? = null,
+    val pendingPairCode: String? = null,
     val eventLog: List<WatchEventLogItem> = emptyList(),
     val storeVersion: Int = 0
 )

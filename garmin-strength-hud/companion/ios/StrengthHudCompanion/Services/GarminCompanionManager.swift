@@ -21,6 +21,7 @@ final class GarminCompanionManager: NSObject, ObservableObject, IQDeviceEventDel
     @Published var syncStatus: SyncStatus = .idle
     @Published var lastPong: WatchPongInfo? = nil
     @Published var lastProgressionNotice: String? = nil
+    @Published var pendingPairCode: String? = nil
     @Published var eventLog: [WatchEventLogItem] = []
 
     let speaker: VoiceSpeaker
@@ -52,6 +53,12 @@ final class GarminCompanionManager: NSObject, ObservableObject, IQDeviceEventDel
     }
 
     func handleIncomingURL(_ url: URL) -> Bool {
+        if let code = CloudSyncClient.extractPairCode(from: url.absoluteString) {
+            DispatchQueue.main.async {
+                self.pendingPairCode = code
+            }
+            return true
+        }
         guard url.scheme == Self.urlScheme else { return false }
         guard let selected = ConnectIQ.sharedInstance().parseDeviceSelectionResponse(from: url) as? [IQDevice],
               !selected.isEmpty else {

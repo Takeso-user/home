@@ -134,6 +134,28 @@ public enum CloudSyncClient {
 
     // MARK: - Watch-First Hardware Pairing (v2.1)
 
+    /// Extracts a 6-character pairing code from either a raw code ("3Z2-MTT") or a QR URL
+    /// ("https://api.strengthhud.app/p/3Z2MTT", "https://.../?pair=3Z2MTT", "strengthhud-ciq://pair?code=3Z2MTT").
+    public static func extractPairCode(from raw: String) -> String? {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+
+        if let url = URL(string: trimmed), let comps = URLComponents(url: url, resolvingAgainstBaseURL: false) {
+            if let q = comps.queryItems?.first(where: { $0.name == "pair" || $0.name == "code" })?.value {
+                let clean = q.uppercased().filter { $0.isLetter || $0.isNumber }
+                if clean.count >= 6 { return String(clean.prefix(6)) }
+            }
+            let parts = url.pathComponents.filter { $0 != "/" }
+            if parts.count >= 2 && parts[parts.count - 2].lowercased() == "p" {
+                let clean = parts.last!.uppercased().filter { $0.isLetter || $0.isNumber }
+                if clean.count >= 6 { return String(clean.prefix(6)) }
+            }
+        }
+
+        let clean = trimmed.uppercased().filter { $0.isLetter || $0.isNumber }
+        return clean.count == 6 ? clean : nil
+    }
+
     public struct WatchPairResult: Equatable, Codable {
         public let workspaceId: String
         public let editToken: String

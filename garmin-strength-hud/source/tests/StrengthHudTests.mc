@@ -778,4 +778,37 @@ module StrengthHudTests {
         logger.debug("LicenseService & pong.watchId OK");
         return true;
     }
+
+    // -------------------------------------------------------------------------
+    // 14. Pure Monkey C QR Code Version 3-L (29x29) structural & capacity test
+    // -------------------------------------------------------------------------
+    (:test)
+    function testQrCodeVersion3LEncoder(logger as Test.Logger) as Boolean {
+        var mat = QrCode.encodeVersion3L("https://api.strengthhud.app/p/3Z2MTT");
+        Test.assert(mat != null);
+        var m = mat as Array<Boolean>;
+        Test.assertEqual(29 * 29, m.size());
+
+        // Top-left finder corners (0,0), (0,6), (6,0), (6,6) dark; center (3,3) dark; separator (0,7) light
+        Test.assert(m[0]);
+        Test.assert(m[6]);
+        Test.assert(m[6 * 29 + 0]);
+        Test.assert(m[6 * 29 + 6]);
+        Test.assert(m[3 * 29 + 3]);
+        Test.assert(!m[7]);
+        // Top-right finder (0,22) dark; bottom-left finder (22,0) dark
+        Test.assert(m[22]);
+        Test.assert(m[22 * 29 + 0]);
+        // Alignment center (22,22) dark & inner ring (21,22) light
+        Test.assert(m[22 * 29 + 22]);
+        Test.assert(!m[21 * 29 + 22]);
+        // Fixed dark module (21,8)
+        Test.assert(m[21 * 29 + 8]);
+
+        // Over-capacity string (> 53 bytes) safely returns null
+        Test.assert(QrCode.encodeVersion3L("https://api.strengthhud.app/p/THIS_STRING_IS_WAY_OVER_53_BYTES_LONG") == null);
+
+        logger.debug("QrCode Version 3-L (29x29) OK");
+        return true;
+    }
 }

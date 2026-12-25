@@ -33,6 +33,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +52,7 @@ import pl.sergiuszmalcew.strengthhud.core.AppLanguage
 import pl.sergiuszmalcew.strengthhud.core.CloudSyncClient
 import pl.sergiuszmalcew.strengthhud.core.WeightUnitPref
 import pl.sergiuszmalcew.strengthhud.core.WorkoutStore
+import pl.sergiuszmalcew.strengthhud.service.AppRepository
 import pl.sergiuszmalcew.strengthhud.service.CompanionUiState
 import pl.sergiuszmalcew.strengthhud.service.GarminCompanionService
 import java.text.SimpleDateFormat
@@ -87,6 +89,14 @@ fun WatchVoiceScreen(
     var isUploadingCloud by remember { mutableStateOf(false) }
     var cloudStatus by remember { mutableStateOf("") }
     val copiedLabel = stringResource(R.string.watch_cloud_copied)
+
+    LaunchedEffect(uiState.pendingPairCode) {
+        val incoming = uiState.pendingPairCode
+        if (!incoming.isNullOrBlank()) {
+            pairCodeInput = incoming
+            AppRepository.updateState { it.copy(pendingPairCode = null) }
+        }
+    }
 
     val timeFmt = remember { SimpleDateFormat("HH:mm:ss", Locale.getDefault()) }
 

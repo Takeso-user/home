@@ -139,6 +139,30 @@ object CloudSyncClient {
 
     // Watch-First Hardware Pairing (v2.1)
 
+    /**
+     * Extracts a 6-character pairing code from either a raw code ("3Z2-MTT") or a QR URL
+     * ("https://api.strengthhud.app/p/3Z2MTT", "https://.../?pair=3Z2MTT", "strengthhud-ciq://pair?code=3Z2MTT").
+     */
+    fun extractPairCode(raw: String?): String? {
+        val trimmed = raw?.trim().orEmpty()
+        if (trimmed.isEmpty()) return null
+
+        val queryMatch = Regex("[?&](?:pair|code)=([A-Za-z0-9-]+)", RegexOption.IGNORE_CASE).find(trimmed)
+        if (queryMatch != null) {
+            val clean = queryMatch.groupValues[1].uppercase().replace(Regex("[^A-Z0-9]"), "")
+            if (clean.length >= 6) return clean.take(6)
+        }
+
+        val pathMatch = Regex("/p/([A-Za-z0-9-]+)", RegexOption.IGNORE_CASE).find(trimmed)
+        if (pathMatch != null) {
+            val clean = pathMatch.groupValues[1].uppercase().replace(Regex("[^A-Z0-9]"), "")
+            if (clean.length >= 6) return clean.take(6)
+        }
+
+        val clean = trimmed.uppercase().replace(Regex("[^A-Z0-9]"), "")
+        return if (clean.length == 6) clean else null
+    }
+
     data class WatchPairResult(
         val workspaceId: String,
         val editToken: String,
