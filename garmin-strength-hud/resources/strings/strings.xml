@@ -1,0 +1,33 @@
+<strings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
+    <string id="AppName">Strength HUD</string>
+
+    <!-- Settings Strings -->
+    <string id="SettingScheduleUrlTitle">Schedule JSON URL (HTTPS)</string>
+    <string id="SettingScheduleUrlPrompt">https://gist.githubusercontent.com/.../schedule.json</string>
+    <string id="SettingDefaultRestTitle">Default Set Rest (sec)</string>
+    <string id="SettingTransitionRestTitle">Exercise Transition Rest (sec)</string>
+    <string id="SettingRestModeTitle">Rest Timer Mode</string>
+    <string id="SettingRestModeCountdown">Countdown (+Overtime)</string>
+    <string id="SettingRestModeFree">Stopwatch (Count Up)</string>
+    <string id="SettingAutoRepTitle">Auto Rep Counter (Accel)</string>
+
+    <!-- FIT Contributor Strings -->
+    <string id="FitExerciseHashLabel">Exercise ID</string>
+    <string id="FitExerciseHashUnits">id</string>
+    <string id="FitSetNumLabel">Set Number</string>
+    <string id="FitSetNumUnits">set</string>
+    <string id="FitRepsLabel">Reps</string>
+    <string id="FitRepsChart">Reps per Set</string>
+    <string id="FitRepsUnits">reps</string>
+    <string id="FitWeightLabel">Weight</string>
+    <string id="FitWeightChart">Working Weight</string>
+    <string id="FitWeightUnits">kg</string>
+    <string id="FitSetDurationLabel">Set Time</string>
+    <string id="FitSetDurationUnits">sec</string>
+    <string id="FitRestDurationLabel">Rest Time</string>
+    <string id="FitRestDurationUnits">sec</string>
+    <string id="FitTotalVolumeLabel">Total Volume</string>
+    <string id="FitTotalVolumeUnits">kg</string>
+    <string id="FitTotalSetsLabel">Total Sets</string>
+    <string id="FitTotalSetsUnits">sets</string>
+</strings>

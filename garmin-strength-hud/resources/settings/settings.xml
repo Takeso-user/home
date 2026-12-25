@@ -1,0 +1,20 @@
+<settings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
+    <setting propertyKey="@Properties.scheduleUrl" title="@Strings.SettingScheduleUrlTitle" prompt="@Strings.SettingScheduleUrlPrompt">
+        <settingConfig type="url" />
+    </setting>
+    <setting propertyKey="@Properties.defaultRestSec" title="@Strings.SettingDefaultRestTitle">
+        <settingConfig type="numeric" min="15" max="600" />
+    </setting>
+    <setting propertyKey="@Properties.transitionRestSec" title="@Strings.SettingTransitionRestTitle">
+        <settingConfig type="numeric" min="0" max="600" />
+    </setting>
+    <setting propertyKey="@Properties.restMode" title="@Strings.SettingRestModeTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.SettingRestModeCountdown</listEntry>
+            <listEntry value="1">@Strings.SettingRestModeFree</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.autoRepCount" title="@Strings.SettingAutoRepTitle">
+        <settingConfig type="boolean" />
+    </setting>
+</settings>

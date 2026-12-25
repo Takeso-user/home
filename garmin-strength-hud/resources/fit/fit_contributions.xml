@@ -1,0 +1,72 @@
+<resources xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
+    <fitContributions>
+        <fitField
+            id="0"
+            displayInChart="false"
+            displayInActivityLaps="true"
+            sortOrder="0"
+            precision="0"
+            dataLabel="@Strings.FitExerciseHashLabel"
+            unitLabel="@Strings.FitExerciseHashUnits" />
+        <fitField
+            id="1"
+            displayInChart="false"
+            displayInActivityLaps="true"
+            sortOrder="1"
+            precision="0"
+            dataLabel="@Strings.FitSetNumLabel"
+            unitLabel="@Strings.FitSetNumUnits" />
+        <fitField
+            id="2"
+            displayInChart="true"
+            displayInActivityLaps="true"
+            sortOrder="2"
+            precision="0"
+            chartTitle="@Strings.FitRepsChart"
+            dataLabel="@Strings.FitRepsLabel"
+            unitLabel="@Strings.FitRepsUnits"
+            fillColor="#00AA00" />
+        <fitField
+            id="3"
+            displayInChart="true"
+            displayInActivityLaps="true"
+            sortOrder="3"
+            precision="1"
+            chartTitle="@Strings.FitWeightChart"
+            dataLabel="@Strings.FitWeightLabel"
+            unitLabel="@Strings.FitWeightUnits"
+            fillColor="#00AAFF" />
+        <fitField
+            id="4"
+            displayInChart="false"
+            displayInActivityLaps="true"
+            sortOrder="4"
+            precision="0"
+            dataLabel="@Strings.FitSetDurationLabel"
+            unitLabel="@Strings.FitSetDurationUnits" />
+        <fitField
+            id="5"
+            displayInChart="false"
+            displayInActivityLaps="true"
+            sortOrder="5"
+            precision="0"
+            dataLabel="@Strings.FitRestDurationLabel"
+            unitLabel="@Strings.FitRestDurationUnits" />
+        <fitField
+            id="6"
+            displayInChart="false"
+            displayInActivitySummary="true"
+            sortOrder="6"
+            precision="0"
+            dataLabel="@Strings.FitTotalVolumeLabel"
+            unitLabel="@Strings.FitTotalVolumeUnits" />
+        <fitField
+            id="7"
+            displayInChart="false"
+            displayInActivitySummary="true"
+            sortOrder="7"
+            precision="0"
+            dataLabel="@Strings.FitTotalSetsLabel"
+            unitLabel="@Strings.FitTotalSetsUnits" />
+    </fitContributions>
+</resources>
