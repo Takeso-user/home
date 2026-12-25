@@ -129,11 +129,43 @@ def test_watch_uuid_consistency() -> None:
     ok(f"Watch App UUID ({uuid}) consistent across manifest, PROTOCOL.md, iOS, and Android")
 
 
+def test_ios_localization_and_bundle_id() -> None:
+    ios_res = ROOT / "companion/ios/StrengthHudCompanion/Resources"
+    langs = ["en", "ru", "pl"]
+    parsed: dict[str, set[str]] = {}
+    for lang in langs:
+        path = ios_res / f"{lang}.lproj/Localizable.strings"
+        if not path.exists():
+            fail(f"Missing iOS localization file: {path}")
+            continue
+        keys = set(re.findall(r'^"([^"]+)"\s*=\s*"[^"]*";', path.read_text(encoding="utf-8"), re.M))
+        parsed[lang] = keys
+
+    if "en" in parsed:
+        en_keys = parsed["en"]
+        for lang in ["ru", "pl"]:
+            if lang in parsed:
+                missing = sorted(en_keys - parsed[lang])
+                extra = sorted(parsed[lang] - en_keys)
+                if missing:
+                    fail(f"iOS {lang}.lproj missing keys: {missing}")
+                if extra:
+                    fail(f"iOS {lang}.lproj extra keys: {extra}")
+        ok(f"iOS Localizable.strings EN/RU/PL parity verified ({len(en_keys)} keys each)")
+
+    proj_yml = (ROOT / "companion/ios/project.yml").read_text(encoding="utf-8")
+    if "pl.sergiuszmalcew.strengthhud" not in proj_yml:
+        fail("iOS project.yml missing Bundle ID pl.sergiuszmalcew.strengthhud")
+    else:
+        ok("iOS Bundle ID pl.sergiuszmalcew.strengthhud verified")
+
+
 def main() -> int:
     en = test_i18n_parity()
     test_code_and_xml_references(en)
     test_schedule_json_schema()
     test_watch_uuid_consistency()
+    test_ios_localization_and_bundle_id()
 
     if ERRORS:
         print(f"\nFAILED: {len(ERRORS)} error(s) found.")

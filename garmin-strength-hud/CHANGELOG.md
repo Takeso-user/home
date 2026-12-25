@@ -9,10 +9,39 @@
 | Фаза | Git-тег | Статус | Краткий итог |
 |---|---|---|---|
 | **Фаза 1: Watch App + Protocol v2** | `v2.0-phase-1` | **Готово** | Универсальный Watch App, Protocol v2 BLE, EN/RU/PL, `kg/lb`, 44 устройства, 12/12 юнит-тестов + статический валидатор. |
-| **Фаза 2: iOS Компаньон** | `v2.0-phase-2` | Ожидает | SwiftUI конструктор, BLE Sync v2, Voice Coach 2.0, дневник + 1RM, импорт текста/`.fit`. |
+| **Фаза 2: iOS Компаньон** | `v2.0-phase-2` | **Готово** | `pl.sergiuszmalcew.strengthhud`, SwiftUI 3 вкладки, 102 упражнения, BLE Sync v2, Voice Coach 2.0, 1RM/Charts/CSV, импорт текста/`.fit`/JSON, 9/9 XCTest + `xcodebuild` iOS PASS. |
 | **Фаза 3: Android Компаньон** | `v2.0-phase-3` | Ожидает | Kotlin/Compose + Room, BLE Sync v2 (Half-Duplex), Voice Coach 2.0, паритет с iOS. |
 | **Фаза 4: Web-компаньон (PWA) + Backend** | `v2.0-phase-4` | Ожидает | Веб-конструктор без установки приложения, Sync API (Railway) + R2 + Firebase + 6-значный Sync Code. |
 | **Фаза 5: Lifetime Pro + Релиз в сторах** | `v2.0-phase-5` | Ожидает | StoreKit 2 + Play Billing v7, ассеты сторов, бета-тест, публикация (Connect IQ, App Store, Google Play). |
+
+---
+
+## Фаза 2 — iOS Компаньон (`v2.0-phase-2`)
+
+**Дата:** 2026-12-25  
+**Bundle ID:** `pl.sergiuszmalcew.strengthhud`  
+**Ветка:** `v2-extending-functionality-plus-comagion-apps`
+
+### Что сделано
+1. **Выделенный кросс-тестируемый Swift-пакет `StrengthHudCore` (`companion/ios/StrengthHudCore/`):**
+   - `WorkoutModels.swift`: полные модели v2 (`WorkoutPlan`, `PlannedExercise`, `CatalogExercise`, `WorkoutLog`, `CompletedSetLog`, `WeightUnitPref`, `AppLanguage`, `VoiceEventPayload`, `VoiceEventFilter`, Epley 1RM).
+   - `BuiltInCatalog.swift`: **102 упражнения** по 7 группам мышц с локализацией EN/RU/PL + 4 стартовых плана + 2 шаблона галереи (5×5, Upper Body).
+   - `ProtocolV2Engine.swift`: Half-Duplex BLE-движок (`sync_begin` → `sync_plan` × N → `sync_catalog` × M → `sync_end` с ожиданием `ack` и ретраями до 3 раз), обработка `pong` с авто-запросом оффлайн-логов, приём `voice_event` (+ обратная совместимость с v1 `voice_prompt`), приём `workout_log` с авто-отправкой `log_ack`, экспорт v2 `schedule.json`.
+   - `VoicePhraseBuilder.swift`: генератор естественных голосовых фраз Voice Coach 2.0 на **EN / RU / PL** для всех 13+ событий с учётом `kg`/`lb`.
+   - `WorkoutImporter.swift`: парсер произвольного текста (EN/RU/PL, кириллица `х`, `kg`/`lb`/`BW`, суперсеты `A1`/`A2`, `timed`, `rest`, `1-arm`), нативный бинарный парсер Garmin `.fit` Workout (Global Msg 26 & 27) и парсер JSON v2/v1.
+   - `WorkoutStore.swift`: JSON-хранилище, CRUD программ и кастомных упражнений, идемпотентный приём `WorkoutLog`, умная прогрессия весов (`+2.5 kg` / `+5 lb`), графики прогресса, PR (макс. вес и расчётный 1RM), экспорт в CSV.
+2. **iOS SwiftUI приложение (`companion/ios/StrengthHudCompanion/`):**
+   - Обновлён [project.yml](./companion/ios/project.yml) и перегенерирован `StrengthHudCompanion.xcodeproj` (`xcodegen`) с `PRODUCT_BUNDLE_IDENTIFIER = pl.sergiuszmalcew.strengthhud`, URL scheme `strengthhud-ciq`, `ConnectIQ 1.8.0`, `StrengthHudCore` и `CFBundleLocalizations: [en, ru, pl]`.
+   - [GarminCompanionManager.swift](./companion/ios/StrengthHudCompanion/Services/GarminCompanionManager.swift) и [VoiceSpeaker.swift](./companion/ios/StrengthHudCompanion/Services/VoiceSpeaker.swift): адаптер `ConnectIQ` 1.8.0 ↔ `ProtocolV2Engine`, Audio Ducking в фоне, выбор премиальных голосов и тест озвучки.
+   - 3-вкладочный интерфейс: [WorkoutsTabView.swift](./companion/ios/StrengthHudCompanion/Views/WorkoutsTabView.swift) + [WorkoutEditorView.swift](./companion/ios/StrengthHudCompanion/Views/WorkoutEditorView.swift) (конструктор, библиотека 102 упр., кастомные упр., галерея, импорт текста/`.fit`/JSON, экспорт JSON), [HistoryTabView.swift](./companion/ios/StrengthHudCompanion/Views/HistoryTabView.swift) (дневник, Swift Charts 1RM, PR-карточки, CSV), [WatchVoiceTabView.swift](./companion/ios/StrengthHudCompanion/Views/WatchVoiceTabView.swift) (подключение часов, BLE-синк с прогресс-баром, Voice Coach 2.0, фильтры событий, настройки).
+   - Полная локализация EN / RU / PL (`Resources/{en,ru,pl}.lproj/Localizable.strings` — 79 ключей в каждом языке).
+
+### Результаты верификации и тестов
+| Проверка | Команда / Инструмент | Результат |
+|---|---|---|
+| **Юнит-тесты `StrengthHudCore`** | `swift test --package-path companion/ios/StrengthHudCore` | **PASS** — `Executed 9 tests, with 0 failures` (0.011s): единицы, каталог 102 упр., Protocol v2 chunked sync + retry, inbound pong/voice/log + auto `log_ack`, Voice Coach EN/RU/PL, парсер текста, бинарный `.fit` парсер, JSON roundtrip, Store + Smart Progression + Epley 1RM + CSV |
+| **Сборка iOS App (`arm64`)** | `xcodebuild -scheme StrengthHudCompanion -destination 'generic/platform=iOS' build` | **PASS** — `** BUILD SUCCEEDED **` (`ConnectIQ 1.8.0` + `StrengthHudCore`, Bundle ID `pl.sergiuszmalcew.strengthhud`) |
+| **Статический валидатор ресурсов** | `python3 scripts/verify_resources.py` | **PASS** — 188 ключей Watch EN/RU/PL + **79 ключей iOS EN/RU/PL** + единый UUID + Bundle ID |
 
 ---
 

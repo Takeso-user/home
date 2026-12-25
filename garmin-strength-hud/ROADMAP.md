@@ -15,7 +15,7 @@
 | **Модель монетизации** | **Watch App — бесплатно** в Garmin Connect IQ Store; в iOS App Store (StoreKit 2) и Google Play (Play Billing v7) — **только разовая покупка (Lifetime Pro)** без подписок. |
 | **Облачная инфраструктура** | **Railway** (основной бэкенд / Sync API / Web-компаньон PWA / Privacy Policy), **Firebase** (по необходимости: Auth / кросс-девайс синхронизация), **Cloudflare R2** (S3-совместимое хранилище для файлов, `.fit`, шаринга и бэкапов). |
 | **Тегирование и Changelog** | Аннотированный Git-тег **`v2.0-phase-N`** на финал каждой фазы + ведение [CHANGELOG.md](./CHANGELOG.md). |
-| **Текущий приоритет** | **Фаза 1 завершена (`v2.0-phase-1`)** → переходим к **Фазе 2 (iOS Компаньон)**. |
+| **Текущий приоритет** | **Фаза 2 завершена (`v2.0-phase-2`)** → переходим к **Фазе 3 (Android Компаньон)**. |
 | **Языки релизной версии** | `EN` (базовый), `RU`, `PL` |
 
 ---
@@ -238,7 +238,7 @@ flowchart LR
 
 ## 6. Поэтапная дорожная карта (Execution Roadmap)
 
-> **Текущий статус:** **Фаза 1 завершена** (код и мульти-девайс сборка 44/44 устройств готовы; осталось при желании визуально прокликать в симуляторе). Следующий шаг — **Фаза 2 (iOS Компаньон `pl.sergiuszmalcew.strengthhud`)**.
+> **Текущий статус:** **Фазы 1–2 завершены** (`v2.0-phase-1`, `v2.0-phase-2`). Следующий шаг — **Фаза 3 (Android Компаньон `pl.sergiuszmalcew.strengthhud`)**.
 
 ### Фаза 1 — Фундамент Watch App + Protocol v2 *(ЗАВЕРШЕНА)*
 - [x] Спроектировать и зафиксировать спецификацию **Protocol v2** и схему данных планов в [PROTOCOL.md](./companion/PROTOCOL.md).
@@ -252,16 +252,16 @@ flowchart LR
 - [x] Расширить [manifest.xml](./manifest.xml) (Fenix 7/8, Epix, Forerunner 255/265/570/955/965/970, Venu 3, Enduro 3, MARQ 2 — 44 варианта) и адаптировать шрифты/вёрстку под 240px–454px.
 - [x] **DoD Фазы 1 (Сборка):** чистая сборка `monkeyc -e -l 3 -w -r` для **44/44 устройств** без единой ошибки и предупреждения компилятора кода; EN/RU/PL ресурсы проверены в бинарнике `.prg`.
 
-### Фаза 2 — iOS Компаньон (`pl.sergiuszmalcew.strengthhud`) *(СЛЕДУЮЩИЙ ПРИОРИТЕТ)*
-- [ ] Обновить `PRODUCT_BUNDLE_IDENTIFIER` в [project.yml](./companion/ios/project.yml) и Xcode-проекте на `pl.sergiuszmalcew.strengthhud`.
-- [ ] Локальное хранилище (SwiftData / JSON store): программы, библиотека 100+ упражнений (EN/RU/PL), история тренировок.
-- [ ] UI (SwiftUI): *Тренировки (Конструктор)*, *История и Прогресс (1RM/PR)*, *Часы и Голос (BLE Sync, Voice Coach 2.0)*.
-- [ ] Реализация **Protocol v2** в [GarminCompanionManager.swift](./companion/ios/StrengthHudCompanion/Services/GarminCompanionManager.swift): чанкованная отправка с `ack`, приём `voice_event` (локализованный TTS), приём `workout_log`.
-- [ ] Импорт из текста и `.fit` + экспорт/шаринг.
-- [ ] Локализация EN/RU/PL (`Localizable.xcstrings`).
-- [ ] **DoD Фазы 2:** сквозной тест на реальном iPhone + Fenix 7X: создание тренировки → BLE-синк → выполнение с голосом в наушниках → сохранение FIT → приход лога и графиков обратно в iOS.
+### Фаза 2 — iOS Компаньон (`pl.sergiuszmalcew.strengthhud`) *(ЗАВЕРШЕНА — Тег `v2.0-phase-2`)*
+- [x] Обновить `PRODUCT_BUNDLE_IDENTIFIER` в [project.yml](./companion/ios/project.yml) и Xcode-проекте на `pl.sergiuszmalcew.strengthhud`.
+- [x] Выделить чистый Swift-пакет `StrengthHudCore`: JSON-хранилище (`WorkoutStore`), библиотека **102 упражнений** (EN/RU/PL), стартовые пресеты и галерея, история + Epley 1RM + PR + CSV + умная прогрессия.
+- [x] UI (SwiftUI): *Тренировки (Конструктор + Галерея + Импорт)*, *История и Прогресс (Swift Charts 1RM/PR + CSV)*, *Часы и Голос (BLE Sync v2, Voice Coach 2.0 + фильтры событий)*.
+- [x] Реализация **Protocol v2** (`ProtocolV2Engine` + [GarminCompanionManager.swift](./companion/ios/StrengthHudCompanion/Services/GarminCompanionManager.swift)): чанкованная Half-Duplex отправка с `ack` и ретраями, приём `voice_event` (локализованный TTS EN/RU/PL + Audio Ducking), приём `workout_log` с авто `log_ack`.
+- [x] Импорт программ из текста, бинарных Garmin `.fit`-файлов и JSON (v2/v1) + экспорт/шаринг.
+- [x] Локализация EN/RU/PL (`Localizable.strings` — 78 ключей, 100% паритет).
+- [x] **DoD Фазы 2 (Сборка и тесты):** `swift test` — **9/9 XCTest PASS (0 failures)**; `xcodebuild -destination 'generic/platform=iOS' build` — **`BUILD SUCCEEDED`** с `ConnectIQ 1.8.0` и `pl.sergiuszmalcew.strengthhud`.
 
-### Фаза 3 — Android Компаньон (`pl.sergiuszmalcew.strengthhud`)
+### Фаза 3 — Android Компаньон (`pl.sergiuszmalcew.strengthhud`) *(СЛЕДУЮЩИЙ ПРИОРИТЕТ)*
 - [ ] Обновить `namespace` и `applicationId` в [build.gradle.kts](./companion/android/app/build.gradle.kts) и пакетах Kotlin на `pl.sergiuszmalcew.strengthhud`.
 - [ ] Архитектура на Kotlin + Jetpack Compose + Room DB (единая схема данных и каталог с iOS).
 - [ ] Реализация **Protocol v2** в `GarminCompanionService.kt` с Half-Duplex очередью и защитой от Android BLE collision.

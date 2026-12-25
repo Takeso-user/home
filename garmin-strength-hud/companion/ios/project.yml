@@ -1,14 +1,21 @@
 name: StrengthHudCompanion
 options:
-  bundleIdPrefix: com.strengthhud
+  bundleIdPrefix: pl.sergiuszmalcew
   deploymentTarget:
     iOS: "16.0"
   xcodeVersion: "16.0"
+  developmentLanguage: en
+  knownRegions:
+    - en
+    - ru
+    - pl
 
 packages:
   ConnectIQ:
     url: https://github.com/garmin/connectiq-companion-app-sdk-ios.git
     exactVersion: 1.8.0
+  StrengthHudCore:
+    path: StrengthHudCore
 
 targets:
   StrengthHudCompanion:
@@ -20,27 +27,33 @@ targets:
     info:
       path: StrengthHudCompanion/Info.plist
       properties:
-        CFBundleDisplayName: Strength HUD Voice
+        CFBundleDisplayName: Strength HUD
         CFBundleName: StrengthHudCompanion
-        CFBundleShortVersionString: "1.0.0"
-        CFBundleVersion: "1"
+        CFBundleShortVersionString: "2.0.0"
+        CFBundleVersion: "2"
+        CFBundleLocalizations:
+          - en
+          - ru
+          - pl
         UILaunchScreen: {}
         LSApplicationQueriesSchemes:
           - gcm-ciq
         CFBundleURLTypes:
-          - CFBundleURLName: com.strengthhud.companion
+          - CFBundleURLName: pl.sergiuszmalcew.strengthhud
             CFBundleURLSchemes:
               - strengthhud-ciq
         UIBackgroundModes:
           - audio
           - bluetooth-central
-        NSBluetoothAlwaysUsageDescription: "Нужен доступ к Bluetooth для получения голосовых подсказок с часов Garmin Fenix 7X."
+        NSBluetoothAlwaysUsageDescription: "Bluetooth is required to sync workouts and receive real-time voice coaching prompts from your Garmin watch."
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.strengthhud.companion
+        PRODUCT_BUNDLE_IDENTIFIER: pl.sergiuszmalcew.strengthhud
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1"
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
     dependencies:
       - package: ConnectIQ
         product: ConnectIQ
+      - package: StrengthHudCore
+        product: StrengthHudCore

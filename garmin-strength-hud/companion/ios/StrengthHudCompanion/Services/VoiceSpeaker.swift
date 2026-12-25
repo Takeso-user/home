@@ -1,10 +1,11 @@
 import AVFoundation
 import Foundation
+import StrengthHudCore
 
 final class VoiceSpeaker: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
 
     @Published var isMuted: Bool = false
-    @Published var speechRate: Float = 0.52 // Natural brisk gym cadence (0.0..1.0)
+    @Published var speechRate: Float = 0.52 // Brisk natural gym cadence (0.0..1.0)
     @Published var lastSpokenText: String = ""
 
     private let synthesizer = AVSpeechSynthesizer()
@@ -15,7 +16,7 @@ final class VoiceSpeaker: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
         synthesizer.delegate = self
     }
 
-    func speak(_ text: String, language: String = "ru-RU") {
+    func speak(_ text: String, language: String = "en-US") {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !isMuted else { return }
 
@@ -39,11 +40,25 @@ final class VoiceSpeaker: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
         synthesizer.speak(utterance)
     }
 
+    func speakSample(language: AppLanguage, unit: WeightUnitPref) {
+        let sampleEvent = VoiceEventPayload(
+            event: "transition",
+            exName: language.resolvedCode == "ru" ? "Тяга верхнего блока" : (language.resolvedCode == "pl" ? "Ściąganie drążka" : "Lat Pulldown"),
+            totalSets: 4,
+            reps: 12,
+            weightKg: 50,
+            unit: unit.unitLabel,
+            restSec: 90
+        )
+        let built = VoicePhraseBuilder.buildPhrase(for: sampleEvent, language: language, unitOverride: unit)
+        speak(built.text, language: built.bcp47)
+    }
+
     private func bestVoice(for language: String) -> AVSpeechSynthesisVoice? {
+        let prefix = language.prefix(2).lowercased()
         let voices = AVSpeechSynthesisVoice.speechVoices().filter {
-            $0.language.lowercased().hasPrefix(language.prefix(2).lowercased())
+            $0.language.lowercased().hasPrefix(prefix)
         }
-        // Prefer Premium / Enhanced Russian voices if installed on iPhone
         if let premium = voices.first(where: { $0.quality == .premium }) {
             return premium
         }
@@ -68,10 +83,9 @@ final class VoiceSpeaker: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
 
     private func deactivateAudioSession() {
         do {
-            // Restores Spotify / Apple Music volume smoothly after prompt ends
             try audioSession.setActive(false, options: .notifyOthersOnDeactivation)
         } catch {
-            // Ignore when another utterance immediately starts
+            // Ignore when another utterance starts immediately
         }
     }
 

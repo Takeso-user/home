@@ -9,18 +9,32 @@
 /* Begin PBXBuildFile section */
 		12347F784DFE2A5FF8D17E94 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37882525EB3FF2017D9069B6 /* ContentView.swift */; };
 		5A9C1B01E9E77AE7589792B7 /* GarminCompanionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97CBA5F017241C3E6DF8B392 /* GarminCompanionManager.swift */; };
+		6E16105BD93942503BF11215 /* StrengthHudCore in Frameworks */ = {isa = PBXBuildFile; productRef = ACFBE0625B9B590FD1E89BFE /* StrengthHudCore */; };
+		84C295A7284EE17A2F23F72B /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = E5C7B341422CD7BC79CCBFF0 /* Localizable.strings */; };
 		9833429D42841DAD1BB8B63E /* VoiceSpeaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = C667DCBA2E9E5EFA01E06E67 /* VoiceSpeaker.swift */; };
+		9D7394C8163D2E37F90B8157 /* WatchVoiceTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18F0194CADD03CACFFCE84C8 /* WatchVoiceTabView.swift */; };
 		AFF6B409D158A55663E2C37C /* ConnectIQ in Frameworks */ = {isa = PBXBuildFile; productRef = 3277B8149B47F99E82E59CA6 /* ConnectIQ */; };
+		D6156012A3CF0320E9427A27 /* HistoryTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B57AB243F3EB129AA0EA39C /* HistoryTabView.swift */; };
 		D7125B1D6EEB432A3118B7F2 /* StrengthHudCompanionApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 691D053D1AE5D90D2C936EFF /* StrengthHudCompanionApp.swift */; };
+		F36B714851A00BBE69143AB6 /* WorkoutEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C789476689ECA07AAF6E9CB /* WorkoutEditorView.swift */; };
+		FF3CD12FD00C6A8C643E9959 /* WorkoutsTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE99576DF76A31BC9A51C212 /* WorkoutsTabView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		18F0194CADD03CACFFCE84C8 /* WatchVoiceTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchVoiceTabView.swift; sourceTree = "<group>"; };
 		37882525EB3FF2017D9069B6 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		4B57AB243F3EB129AA0EA39C /* HistoryTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryTabView.swift; sourceTree = "<group>"; };
 		4C5F051C48FF1D4EF07E80D7 /* StrengthHudCompanion.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = StrengthHudCompanion.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4DFBCE9B735D441F196F8759 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		58E913B45B8A8A56B73F5108 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		5AD7E51AEAFB73BA4EF68FEA /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = pl.lproj/Localizable.strings; sourceTree = "<group>"; };
 		691D053D1AE5D90D2C936EFF /* StrengthHudCompanionApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrengthHudCompanionApp.swift; sourceTree = "<group>"; };
+		6D1C3976F85845F32F99D10F /* StrengthHudCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = StrengthHudCore; path = StrengthHudCore; sourceTree = SOURCE_ROOT; };
+		8C789476689ECA07AAF6E9CB /* WorkoutEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutEditorView.swift; sourceTree = "<group>"; };
 		97CBA5F017241C3E6DF8B392 /* GarminCompanionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminCompanionManager.swift; sourceTree = "<group>"; };
+		B8E39629562F1E799906DB23 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/Localizable.strings; sourceTree = "<group>"; };
 		C667DCBA2E9E5EFA01E06E67 /* VoiceSpeaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSpeaker.swift; sourceTree = "<group>"; };
+		EE99576DF76A31BC9A51C212 /* WorkoutsTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutsTabView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -29,6 +43,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AFF6B409D158A55663E2C37C /* ConnectIQ in Frameworks */,
+				6E16105BD93942503BF11215 /* StrengthHudCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -39,6 +54,10 @@
 			isa = PBXGroup;
 			children = (
 				37882525EB3FF2017D9069B6 /* ContentView.swift */,
+				4B57AB243F3EB129AA0EA39C /* HistoryTabView.swift */,
+				18F0194CADD03CACFFCE84C8 /* WatchVoiceTabView.swift */,
+				8C789476689ECA07AAF6E9CB /* WorkoutEditorView.swift */,
+				EE99576DF76A31BC9A51C212 /* WorkoutsTabView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -48,6 +67,7 @@
 			children = (
 				4DFBCE9B735D441F196F8759 /* Info.plist */,
 				691D053D1AE5D90D2C936EFF /* StrengthHudCompanionApp.swift */,
+				6D7433C74804873D0DC8202D /* Resources */,
 				1B337951E11D7031E44BD481 /* Services */,
 				00CF5AE5C5131E8BBF823656 /* Views */,
 			);
@@ -74,9 +94,26 @@
 		599FB09264935CFA339BD08E = {
 			isa = PBXGroup;
 			children = (
+				AC337E62C56A5C4520723FC8 /* Packages */,
 				06D3F6FB1D1CDDDC4513E04E /* StrengthHudCompanion */,
 				41486AD473385DB3516F3B6A /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		6D7433C74804873D0DC8202D /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				E5C7B341422CD7BC79CCBFF0 /* Localizable.strings */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		AC337E62C56A5C4520723FC8 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				6D1C3976F85845F32F99D10F /* StrengthHudCore */,
+			);
+			name = Packages;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -87,6 +124,7 @@
 			buildConfigurationList = 5E6A8D1F261C1ED86043A7DB /* Build configuration list for PBXNativeTarget "StrengthHudCompanion" */;
 			buildPhases = (
 				8B3DE51E674BCB9E24928758 /* Sources */,
+				9781609B77FA45CFAF347747 /* Resources */,
 				160F7CEA145A422E3D9A137D /* Frameworks */,
 			);
 			buildRules = (
@@ -96,6 +134,7 @@
 			name = StrengthHudCompanion;
 			packageProductDependencies = (
 				3277B8149B47F99E82E59CA6 /* ConnectIQ */,
+				ACFBE0625B9B590FD1E89BFE /* StrengthHudCore */,
 			);
 			productName = StrengthHudCompanion;
 			productReference = 4C5F051C48FF1D4EF07E80D7 /* StrengthHudCompanion.app */;
@@ -118,11 +157,14 @@
 			knownRegions = (
 				Base,
 				en,
+				pl,
+				ru,
 			);
 			mainGroup = 599FB09264935CFA339BD08E;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				A879A9365FD2FE07FAC93239 /* XCRemoteSwiftPackageReference "connectiq-companion-app-sdk-ios" */,
+				5FFC5F73790B49CC3FBBE119 /* XCLocalSwiftPackageReference "StrengthHudCore" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 41486AD473385DB3516F3B6A /* Products */;
@@ -134,6 +176,17 @@
 		};
 /* End PBXProject section */
 
+/* Begin PBXResourcesBuildPhase section */
+		9781609B77FA45CFAF347747 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				84C295A7284EE17A2F23F72B /* Localizable.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		8B3DE51E674BCB9E24928758 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -141,12 +194,29 @@
 			files = (
 				12347F784DFE2A5FF8D17E94 /* ContentView.swift in Sources */,
 				5A9C1B01E9E77AE7589792B7 /* GarminCompanionManager.swift in Sources */,
+				D6156012A3CF0320E9427A27 /* HistoryTabView.swift in Sources */,
 				D7125B1D6EEB432A3118B7F2 /* StrengthHudCompanionApp.swift in Sources */,
 				9833429D42841DAD1BB8B63E /* VoiceSpeaker.swift in Sources */,
+				9D7394C8163D2E37F90B8157 /* WatchVoiceTabView.swift in Sources */,
+				F36B714851A00BBE69143AB6 /* WorkoutEditorView.swift in Sources */,
+				FF3CD12FD00C6A8C643E9959 /* WorkoutsTabView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXVariantGroup section */
+		E5C7B341422CD7BC79CCBFF0 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				58E913B45B8A8A56B73F5108 /* en */,
+				5AD7E51AEAFB73BA4EF68FEA /* pl */,
+				B8E39629562F1E799906DB23 /* ru */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		A61C2C4B3E9F8F6D9323E3C6 /* Release */ = {
@@ -216,7 +286,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.strengthhud.companion;
+				PRODUCT_BUNDLE_IDENTIFIER = pl.sergiuszmalcew.strengthhud;
 				SDKROOT = iphoneos;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_VERSION = 5.9;
@@ -298,7 +368,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.strengthhud.companion;
+				PRODUCT_BUNDLE_IDENTIFIER = pl.sergiuszmalcew.strengthhud;
 				SDKROOT = iphoneos;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_VERSION = 5.9;
@@ -329,6 +399,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		5FFC5F73790B49CC3FBBE119 /* XCLocalSwiftPackageReference "StrengthHudCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = StrengthHudCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		A879A9365FD2FE07FAC93239 /* XCRemoteSwiftPackageReference "connectiq-companion-app-sdk-ios" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -345,6 +422,10 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A879A9365FD2FE07FAC93239 /* XCRemoteSwiftPackageReference "connectiq-companion-app-sdk-ios" */;
 			productName = ConnectIQ;
+		};
+		ACFBE0625B9B590FD1E89BFE /* StrengthHudCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = StrengthHudCore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -1,0 +1,177 @@
+import StrengthHudCore
+import SwiftUI
+
+struct WatchVoiceTabView: View {
+
+    @ObservedObject var store: WorkoutStore
+    @ObservedObject var garmin: GarminCompanionManager
+    @ObservedObject var speaker: VoiceSpeaker
+
+    private static let timeFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "HH:mm:ss"
+        return f
+    }()
+
+    var body: some View {
+        NavigationStack {
+            List {
+                // 1. Garmin Watch Connection & Sync
+                Section {
+                    HStack {
+                        Circle()
+                            .fill(garmin.isConnected ? Color.green : Color.orange)
+                            .frame(width: 12, height: 12)
+                        Text(garmin.statusText)
+                            .font(.headline)
+                        Spacer()
+                    }
+
+                    if let pong = garmin.lastPong {
+                        Text("Watch v\(pong.appVer) · \(pong.planCount) plans · \(pong.pendingLogs) pending logs")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+
+                    Button {
+                        garmin.syncPlansToWatch()
+                    } label: {
+                        Label(LocalizedStringKey("workouts.sync_now"), systemImage: "arrow.triangle.2.circlepath.circle.fill")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.green)
+                    .disabled(store.plans.isEmpty)
+
+                    if case .syncing(let cur, let total) = garmin.syncStatus {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(String(format: NSLocalizedString("watch.sync_progress", comment: ""), cur, total))
+                                .font(.caption)
+                                .foregroundColor(.cyan)
+                            ProgressView(value: Double(cur), total: Double(max(1, total)))
+                                .tint(.cyan)
+                        }
+                    } else if case .completed(let count) = garmin.syncStatus {
+                        Text(String(format: NSLocalizedString("watch.sync_done", comment: ""), count))
+                            .font(.caption)
+                            .foregroundColor(.green)
+                    } else if case .failed(let err) = garmin.syncStatus {
+                        Text(err)
+                            .font(.caption)
+                            .foregroundColor(.orange)
+                    }
+
+                    HStack(spacing: 10) {
+                        Button {
+                            garmin.openGarminDevicePicker()
+                        } label: {
+                            Label(LocalizedStringKey("watch.pick_watch"), systemImage: "applewatch")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(.cyan)
+
+                        Button {
+                            garmin.pingWatch()
+                        } label: {
+                            Label(LocalizedStringKey("watch.ping"), systemImage: "wave.3.right")
+                        }
+                        .buttonStyle(.bordered)
+
+                        Button {
+                            garmin.requestOfflineLogs()
+                        } label: {
+                            Label(LocalizedStringKey("watch.pull_logs"), systemImage: "tray.and.arrow.down")
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                }
+
+                // 2. Voice Coach 2.0 Settings
+                Section(LocalizedStringKey("watch.voice_section")) {
+                    Toggle(isOn: Binding(
+                        get: { !speaker.isMuted },
+                        set: { speaker.isMuted = !$0 }
+                    )) {
+                        Label(LocalizedStringKey("watch.voice_enable"), systemImage: "speaker.wave.2.fill")
+                    }
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(LocalizedStringKey("watch.voice_rate"))
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                        Slider(value: $speaker.speechRate, in: 0.42...0.62, step: 0.02)
+                            .tint(.green)
+                    }
+
+                    Button {
+                        speaker.speakSample(language: store.appLanguage, unit: store.unitPref)
+                    } label: {
+                        Label(LocalizedStringKey("watch.voice_test"), systemImage: "headphones")
+                    }
+
+                    DisclosureGroup(LocalizedStringKey("watch.voice_filters")) {
+                        Toggle("Workout Start", isOn: $store.voiceFilter.workoutStart)
+                        Toggle("Exercise Transition", isOn: $store.voiceFilter.transition)
+                        Toggle("Set Start", isOn: $store.voiceFilter.setStart)
+                        Toggle("Switch Arm / Superset", isOn: $store.voiceFilter.supersetNext)
+                        Toggle("Rest Start", isOn: $store.voiceFilter.restStart)
+                        Toggle("10s Warning", isOn: $store.voiceFilter.warn10s)
+                        Toggle("Timer Done (00:00)", isOn: $store.voiceFilter.timerDone)
+                        Toggle("Pause / Resume", isOn: $store.voiceFilter.pauseResume)
+                        Toggle("Workout Summary", isOn: $store.voiceFilter.workoutDone)
+                    }
+                }
+
+                // 3. Preferences
+                Section(LocalizedStringKey("watch.prefs_section")) {
+                    Picker(LocalizedStringKey("watch.units"), selection: $store.unitPref) {
+                        Text("Auto").tag(WeightUnitPref.auto)
+                        Text("kg").tag(WeightUnitPref.kg)
+                        Text("lb").tag(WeightUnitPref.lb)
+                    }
+
+                    Picker(LocalizedStringKey("watch.language"), selection: $store.appLanguage) {
+                        Text("Auto").tag(AppLanguage.auto)
+                        Text("English").tag(AppLanguage.en)
+                        Text("Русский").tag(AppLanguage.ru)
+                        Text("Polski").tag(AppLanguage.pl)
+                    }
+
+                    Toggle(LocalizedStringKey("watch.smart_progression"), isOn: $store.smartProgressionEnabled)
+                }
+
+                // 4. Live Watch Event Log
+                Section(LocalizedStringKey("watch.live_log")) {
+                    if let notice = garmin.lastProgressionNotice {
+                        Label(notice, systemImage: "arrow.up.circle.fill")
+                            .font(.caption.bold())
+                            .foregroundColor(.green)
+                    }
+                    if garmin.eventLog.isEmpty {
+                        Text(LocalizedStringKey("watch.live_empty"))
+                            .font(.footnote)
+                            .foregroundColor(.secondary)
+                    } else {
+                        ForEach(garmin.eventLog.prefix(20)) { item in
+                            VStack(alignment: .leading, spacing: 2) {
+                                HStack {
+                                    Text(item.event.uppercased())
+                                        .font(.caption2.bold())
+                                        .foregroundColor(.cyan)
+                                    Spacer()
+                                    Text(Self.timeFormatter.string(from: item.timestamp))
+                                        .font(.caption2)
+                                        .foregroundColor(.gray)
+                                }
+                                Text(item.text)
+                                    .font(.subheadline)
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle(LocalizedStringKey("watch.title"))
+        }
+    }
+}
