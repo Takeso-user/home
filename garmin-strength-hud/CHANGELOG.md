@@ -1,0 +1,58 @@
+# Strength HUD v2.0 — Changelog & Verification Log
+
+> Единый журнал прогресса по фазам разработки **Strength HUD v2.0** (`pl.sergiuszmalcew.strengthhud`). Каждая завершённая фаза фиксируется аннотированным Git-тегом `v2.0-phase-N`.
+
+---
+
+## Индекс фаз и Git-тегов
+
+| Фаза | Git-тег | Статус | Краткий итог |
+|---|---|---|---|
+| **Фаза 1: Watch App + Protocol v2** | `v2.0-phase-1` | **Готово** | Универсальный Watch App, Protocol v2 BLE, EN/RU/PL, `kg/lb`, 44 устройства, 12/12 юнит-тестов + статический валидатор. |
+| **Фаза 2: iOS Компаньон** | `v2.0-phase-2` | Ожидает | SwiftUI конструктор, BLE Sync v2, Voice Coach 2.0, дневник + 1RM, импорт текста/`.fit`. |
+| **Фаза 3: Android Компаньон** | `v2.0-phase-3` | Ожидает | Kotlin/Compose + Room, BLE Sync v2 (Half-Duplex), Voice Coach 2.0, паритет с iOS. |
+| **Фаза 4: Web-компаньон (PWA) + Backend** | `v2.0-phase-4` | Ожидает | Веб-конструктор без установки приложения, Sync API (Railway) + R2 + Firebase + 6-значный Sync Code. |
+| **Фаза 5: Lifetime Pro + Релиз в сторах** | `v2.0-phase-5` | Ожидает | StoreKit 2 + Play Billing v7, ассеты сторов, бета-тест, публикация (Connect IQ, App Store, Google Play). |
+
+---
+
+## Фаза 1 — Фундамент Watch App + Protocol v2 (`v2.0-phase-1`)
+
+**Дата:** 2026-12-25  
+**Ветка:** `v2-extending-functionality-plus-comagion-apps`  
+**Коммиты:**
+- `3903a45` — `feat(garmin-strength-hud): implement Phase 1 (Protocol v2, sharded storage, i18n EN/RU/PL, kg/lb, supersets, timed/warmup sets, 44 devices)`
+- `d38916e` — `test(garmin-strength-hud): add 12 Toybox.Test unit tests and static i18n/schema/contract validator`
+
+### Что сделано
+1. **Спецификация и реализация Protocol v2 ([PROTOCOL.md](./companion/PROTOCOL.md), [SyncService.mc](./source/services/SyncService.mc), [VoicePromptService.mc](./source/services/VoicePromptService.mc)):**
+   - Двусторонний Half-Duplex BLE-обмен (`registerForPhoneAppMessages` + `Communications.transmit`): `ping`/`pong`, `sync_begin` → `sync_plan` → `sync_catalog` → `sync_end` с обязательным `ack` на каждый пакет.
+   - Шардированное хранилище `Application.Storage`: `idx_workouts`, `plan_<id>`, `cat_<n>`, `w_<exId>`, `pending_log_ids` + `log_<id>`, `crash_checkpoint`.
+   - Автоматическая миграция legacy v1 кеша и обратная совместимость HTTPS-синхронизации (`scheduleUrl` + новый 6-значный `syncCode` / `apiBaseUrl`).
+   - Очередь оффлайн-логов тренировок (до 5 сессий с FIFO-вытеснением и удалением по `log_ack`).
+   - Voice Coach 2.0: отправка компактных структурированных `voice_event` вместо готовых русских строк.
+2. **Универсальные модели, пресеты и новый функционал движка ([WorkoutModels.mc](./source/models/WorkoutModels.mc), [DefaultSchedule.mc](./source/data/DefaultSchedule.mc), [MainWorkoutView.mc](./source/ui/MainWorkoutView.mc), [ActionMenuDelegate.mc](./source/ui/ActionMenuDelegate.mc)):**
+   - Замена захардкоженных 6 личных дней на 4 универсальных шаблона (*Full Body A*, *Push*, *Pull*, *Legs & Core*) + 30 упражнений в каталоге + обновлённый [schedule.json](./schedule.json) (v2).
+   - **Разминочные подходы (`warmupSets`):** отдельный цвет сегментов кольца, не идут в рабочий тоннаж, не перезаписывают рабочий вес и автоматически восстанавливают `plannedWeightKg` на 1-й рабочий подход.
+   - **Упражнения на время (`timed`, `targetSec`):** обратный отсчёт подхода с виброоткликом на `00:10` / `00:00` и красным перебором, без запуска акселерометра.
+   - **Суперсеты (`supersetId`):** чередование упражнений группы без паузы и отдых в конце раунда с авто-возвратом к первому упражнению группы.
+   - **Локальное сохранение шаблона** прямо с часов («Save Template») и **Crash Recovery** (авто-чекпоинт с восстановлением при старте в [LaunchMenuView.mc](./source/ui/LaunchMenuView.mc) / [LaunchMenuDelegate.mc](./source/ui/LaunchMenuDelegate.mc)).
+3. **Локализация EN / RU / PL и единицы `kg` / `lb`:**
+   - 100% строк UI вынесены в [resources/strings/strings.xml](./resources/strings/strings.xml) (EN), [resources-rus/strings/strings.xml](./resources-rus/strings/strings.xml) (RU), [resources-pol/strings/strings.xml](./resources-pol/strings/strings.xml) (PL) + [I18n.mc](./source/utils/I18n.mc).
+   - Автоматический и ручной выбор `kg` / `lb` (`Auto / kg / lb`) с округлением без дрейфа (`0.5 lb` / `0.1 kg`) и адаптивными шагами меню (`±1/2.5/5/10 kg` vs `±2.5/5/10/20 lb`).
+4. **Мульти-девайс поддержка ([manifest.xml](./manifest.xml)):**
+   - Поддержка **44 вариантов устройств** (Fenix 7/7S/7X/Pro, Fenix 8 AMOLED/Solar, Epix 2/Pro, Forerunner 255/265/570/955/965/970, Venu 3/3S, Enduro 3, MARQ 2) с пропорциональной вёрсткой под `240px–454px`.
+
+### Результаты верификации и тестов
+| Проверка | Команда / Инструмент | Результат |
+|---|---|---|
+| **Сборка Release `.iq` (все устройства)** | `monkeyc -e -l 3 -w -r` | **PASS** — `44 OUT OF 44 DEVICES BUILT` (0 ошибок, 0 предупреждений кода; лишь стандартное масштабирование иконки `40×40` на AMOLED — запланировано в Фазе 5) |
+| **Юнит-тесты VM (`fenix7x`, 280px MIP)** | `monkeydo bin/StrengthHUD-tests.prg fenix7x -t` | **PASS** — `PASSED (passed=12, failed=0, errors=0)` |
+| **Юнит-тесты VM (`venu3`, 454px AMOLED)** | `monkeydo bin/StrengthHUD-tests-venu3.prg venu3 -t` | **PASS** — `PASSED (passed=12, failed=0, errors=0)` |
+| **Статический валидатор i18n/схемы/UUID** | `python3 scripts/verify_resources.py` | **PASS** — 188 ключей EN=RU=PL, 155 ссылок `Rez.Strings`, `schedule.json` v2 (2680 B), единый UUID |
+| **Проверка локализаций в бинарнике** | Поиск UTF-8 строк в `StrengthHUD.prg` | **PASS** — EN, RU, PL строки присутствуют в `.prg` |
+
+### Найденные и исправленные баги в ходе тестирования
+- **Коллизия `logId` при сохранении двух логов за 1 секунду:** добавлен монотонный счётчик `_logSeq` в `SyncService.enqueueWorkoutLog` (`log_<ts>_<seq>`).
+- **Блокирующее окно ADB в CIQ Simulator при вызове `Communications.transmit` в юнит-тестах:** добавлен инжектируемый `setBleTestSink(...)` в `SyncService`, что одновременно убрало popup симулятора и позволило тестам проверять точный wire-формат исходящих `pong`, `ack`, `voice_event` и `workout_log`.
+- **Таймер симулятора в DSP-тесте `RepCounter`:** синтетические временные метки привязаны к `System.getTimer() + 2000`, добавлена проверка анти-дребезга `< 800 ms`.
