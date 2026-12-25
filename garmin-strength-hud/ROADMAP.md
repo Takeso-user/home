@@ -238,7 +238,7 @@ flowchart LR
 
 ## 6. Поэтапная дорожная карта (Execution Roadmap)
 
-> **Текущий статус:** **Фазы 1–3 завершены** (`v2.0-phase-1`, `v2.0-phase-2`, `v2.0-phase-3`). Следующий шаг — **Фаза 4 (Web-компаньон PWA + Sync API на Railway + Cloudflare R2 + Firebase)**.
+> **Текущий статус:** **Фазы 1–4 завершены** (`v2.0-phase-1`, `v2.0-phase-2`, `v2.0-phase-3`, `v2.0-phase-4`). Следующий шаг — **Фаза 5 (Lifetime Pro StoreKit 2 + Play Billing v7, AMOLED-иконки и ассеты сторов, релиз)**.
 
 ### Фаза 1 — Фундамент Watch App + Protocol v2 *(ЗАВЕРШЕНА)*
 - [x] Спроектировать и зафиксировать спецификацию **Protocol v2** и схему данных планов в [PROTOCOL.md](./companion/PROTOCOL.md).
@@ -269,18 +269,13 @@ flowchart LR
 - [x] Локализация EN/RU/PL (`values`, `values-ru`, `values-pl` — 62 ключа, 100% паритет).
 - [x] **DoD Фазы 3 (Сборка и тесты):** `gradle testDebugUnitTest assembleDebug` — **9/9 JUnit PASS (0 failures, 0.058s)** + собран рабочий `app-debug.apk` (15 MB).
 
-### Фаза 4 — Web-компаньон (PWA без установки) + Sync API (Railway + R2 + Firebase) *(СЛЕДУЮЩИЙ ПРИОРИТЕТ — Тег: `v2.0-phase-4`)*
-- [ ] Развернуть бэкенд Sync API на **Railway** + интеграция с **Cloudflare R2** (`POST/GET /v1/sync-bundle/:code`, хранение JSON-пакетов < 8 КБ, шаринг программ по ссылке, Privacy Policy & Support page).
-- [ ] Разработать **Web-компаньон (PWA)** (адаптивный под мобильный и десктопный браузер, EN/RU/PL, `kg/lb`):
-  - визуальный конструктор тренировок (полный паритет формата v2 с iOS/Android: суперсеты, разминочные, на время, односторонние, каталог);
-  - генерация **6-значного Sync Code** для мгновенной синхронизации с часами без установки мобильного приложения;
-  - импорт программ из текста, `.fit`-файла и опциональный браузерный импортер из `connect.garmin.com`;
-  - экспорт / шаринг программы ссылкой.
-- [ ] Подключить **Firebase** (опциональный вход Google/Apple для синхронизации планов между Web, iOS и Android + бэкапы в R2).
-- [ ] Автотесты API + E2E-тесты Web-конструктора (проверка генерации валидного v2 JSON < 8 КБ и приёма в `SyncService.mc`).
-- [ ] **DoD Фазы 4:** пользователь без установки iOS/Android приложения заходит на сайт → собирает тренировку → получает 6-значный код → вводит в Connect IQ → часы скачивают план по `Sync Plan`.
+### Фаза 4 — Web-компаньон (PWA без установки) + Sync API (Railway + R2 + Firebase) *(ЗАВЕРШЕНА — Тег `v2.0-phase-4`)*
+- [x] Реализован zero-dependency бэкенд Sync API для **Railway** (`companion/web/src/server.mjs`, `Dockerfile`, `railway.json`) + интеграция с **Cloudflare R2** (AWS SigV4 `R2StorageAdapter`) и Railway Volume (`FileStorageAdapter`): `POST/GET /v1/sync-bundle/:code` (`< 7800 B`), `GET /v1/share/:code`, `/privacy` и `/support`.
+- [x] Разработан **Web-компаньон (PWA)** (`companion/web/public/`, Service Worker, EN/RU/PL, `kg/lb`): визуальный конструктор формата v2, индикатор бюджета байт `< 7800 B`, генерация **6-значного Sync Code**, импорт текста / бинарных Garmin `.fit` (Msg 26/27) / JSON v2 & v1, шаринг ссылкой `?share=CODE`.
+- [x] Подключён опциональный **Firebase Auth** (`firebaseAuth.mjs`, RS256 JWKS) для `/v1/user/backup` + добавлен **Cloud Sync Code Fallback** в iOS (`CloudSyncClient.swift`) и Android (`CloudSyncClient.kt`) компаньоны.
+- [x] **DoD Фазы 4 (Тесты и сборки):** `node --test` — **8/8 PASS**; `swift test` — **10/10 PASS** + `xcodebuild` PASS; `gradle testDebugUnitTest assembleDebug` — **10/10 PASS**; `verify_resources.py` — **PASS**.
 
-### Фаза 5 — Монетизация (Lifetime Pro) и публикация в сторах *(Тег: `v2.0-phase-5`)*
+### Фаза 5 — Монетизация (Lifetime Pro) и публикация в сторах *(СЛЕДУЮЩИЙ ПРИОРИТЕТ — Тег: `v2.0-phase-5`)*
 - [ ] Интегрировать **Lifetime Pro** (StoreKit 2 на iOS + Google Play Billing v7 на Android, экран Paywall, Restore Purchases).
 - [ ] Подготовить ассеты для всех 3 сторов: иконки высокого разрешения для AMOLED часов (60×60 / 65×65 / 70×70, чтобы убрать warning масштабирования), скриншоты EN/RU/PL, описания.
 - [ ] Бета-тест (Connect IQ Beta + TestFlight + Google Play Closed Testing) и публичный релиз.

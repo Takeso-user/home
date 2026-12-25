@@ -194,6 +194,37 @@ def test_android_localization_and_app_id() -> None:
         ok("Android applicationId pl.sergiuszmalcew.strengthhud verified")
 
 
+def test_web_companion_and_legal_pages() -> None:
+    web_root = ROOT / "companion/web"
+    required_files = [
+        "package.json",
+        "Dockerfile",
+        "railway.json",
+        "src/server.mjs",
+        "src/schema.mjs",
+        "src/storage.mjs",
+        "src/firebaseAuth.mjs",
+        "public/index.html",
+        "public/app.mjs",
+        "public/importer.mjs",
+        "public/styles.css",
+        "public/manifest.webmanifest",
+        "public/sw.js",
+        "public/privacy.html",
+        "public/support.html",
+    ]
+    missing = [rel for rel in required_files if not (web_root / rel).exists()]
+    if missing:
+        fail(f"Web Companion missing files: {missing}")
+        return
+
+    privacy = (web_root / "public/privacy.html").read_text(encoding="utf-8")
+    if "pl.sergiuszmalcew.strengthhud" not in privacy:
+        fail("companion/web/public/privacy.html missing Bundle ID pl.sergiuszmalcew.strengthhud")
+    else:
+        ok(f"Web Companion PWA + Sync API + legal pages verified ({len(required_files)} files)")
+
+
 def main() -> int:
     en = test_i18n_parity()
     test_code_and_xml_references(en)
@@ -201,6 +232,7 @@ def main() -> int:
     test_watch_uuid_consistency()
     test_ios_localization_and_bundle_id()
     test_android_localization_and_app_id()
+    test_web_companion_and_legal_pages()
 
     if ERRORS:
         print(f"\nFAILED: {len(ERRORS)} error(s) found.")

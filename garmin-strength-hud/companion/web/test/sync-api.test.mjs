@@ -1,0 +1,334 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+
+import { createAppServer } from "../src/server.mjs";
+import { FileStorageAdapter, MemoryStorageAdapter, R2StorageAdapter } from "../src/storage.mjs";
+import { MAX_WATCH_BYTES, validateAndNormalizeBundle } from "../src/schema.mjs";
+import { parseFitWorkoutBytes, parseTextWorkout } from "../public/importer.mjs";
+
+async function startTestServer(opts = {}) {
+  const storage = opts.storage || new MemoryStorageAdapter();
+  const server = createAppServer({ storage, ...opts });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+  const baseUrl = `http://127.0.0.1:${port}`;
+  return {
+    baseUrl,
+    storage,
+    close: () => new Promise((resolve) => server.close(resolve))
+  };
+}
+
+function sampleBundle() {
+  return {
+    version: 2,
+    defaultRestSec: 90,
+    transitionRestSec: 90,
+    catalog: [
+      { id: "bench_press", name: "Barbell Bench Press", group: "Chest", weight: 60 },
+      { id: "plank", name: "Plank Hold", group: "Core", weight: 0, bw: true, timed: true, targetSec: 60 }
+    ],
+    workouts: [
+      {
+        id: "push_a",
+        title: "Push A",
+        warmupSec: 300,
+        cooldownSec: 0,
+        transitionRestSec: 90,
+        exercises: [
+          { id: "bench_press", name: "Barbell Bench Press", group: "Chest", sets: 4, warmupSets: 1, reps: 10, weight: 60, restSec: 120 },
+          { id: "plank", name: "Plank Hold", group: "Core", sets: 3, reps: 1, weight: 0, restSec: 45, bw: true, timed: true, targetSec: 60, ss: "A" }
+        ]
+      }
+    ]
+  };
+}
+
+test("1. GET /health reports service & storage metadata", async () => {
+  const srv = await startTestServer();
+  try {
+    const res = await fetch(`${srv.baseUrl}/health`);
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.equal(data.ok, true);
+    assert.equal(data.service, "strength-hud-sync");
+    assert.equal(data.storage, "memory");
+  } finally {
+    await srv.close();
+  }
+});
+
+test("2. POST /v1/sync-bundle -> GET /v1/sync-bundle/:code matches Watch SyncService.mc contract (< 7800 B)", async () => {
+  const srv = await startTestServer();
+  try {
+    const postRes = await fetch(`${srv.baseUrl}/v1/sync-bundle`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(sampleBundle())
+    });
+    assert.equal(postRes.status, 200);
+    const created = await postRes.json();
+    assert.match(created.code, /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/);
+    assert.ok(created.editToken.length >= 16);
+    assert.equal(created.workoutCount, 1);
+    assert.ok(created.byteSize > 0 && created.byteSize <= MAX_WATCH_BYTES);
+
+    // Watch endpoint returns compact v2 bundle directly
+    const watchRes = await fetch(`${srv.baseUrl}/v1/sync-bundle/${created.code}`);
+    assert.equal(watchRes.status, 200);
+    const watchRaw = await watchRes.text();
+    assert.ok(Buffer.byteLength(watchRaw, "utf8") <= MAX_WATCH_BYTES);
+    const watchBundle = JSON.parse(watchRaw);
+    assert.equal(watchBundle.version, 2);
+    assert.equal(watchBundle.workouts.length, 1);
+    assert.equal(watchBundle.workouts[0].exercises[0].warmupSets, 1);
+    assert.equal(watchBundle.workouts[0].exercises[1].timed, true);
+    assert.equal(watchBundle.workouts[0].exercises[1].ss, "A");
+
+    // Share endpoint returns full bundle for Web / iOS / Android import
+    const shareRes = await fetch(`${srv.baseUrl}/v1/share/${created.code}`);
+    assert.equal(shareRes.status, 200);
+    const shared = await shareRes.json();
+    assert.equal(shared.code, created.code);
+    assert.equal(shared.bundle.workouts[0].title, "Push A");
+
+    // Unknown code returns 404
+    const missingRes = await fetch(`${srv.baseUrl}/v1/sync-bundle/ZZZZZZ`);
+    assert.equal(missingRes.status, 404);
+  } finally {
+    await srv.close();
+  }
+});
+
+test("3. Sync Code update preserves code only with matching editToken", async () => {
+  const srv = await startTestServer();
+  try {
+    const r1 = await fetch(`${srv.baseUrl}/v1/sync-bundle`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(sampleBundle())
+    });
+    const c1 = await r1.json();
+
+    // Update with valid editToken keeps the exact same 6-char code
+    const updatedBundle = sampleBundle();
+    updatedBundle.workouts[0].title = "Push A v2";
+    const r2 = await fetch(`${srv.baseUrl}/v1/sync-bundle`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Edit-Token": c1.editToken
+      },
+      body: JSON.stringify({ ...updatedBundle, code: c1.code })
+    });
+    assert.equal(r2.status, 200);
+    const c2 = await r2.json();
+    assert.equal(c2.code, c1.code);
+
+    const watchRes = await fetch(`${srv.baseUrl}/v1/sync-bundle/${c1.code}`);
+    const watchData = await watchRes.json();
+    assert.equal(watchData.workouts[0].title, "Push A v2");
+
+    // Wrong editToken must NOT overwrite existing code — mints a fresh code instead
+    const r3 = await fetch(`${srv.baseUrl}/v1/sync-bundle`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Edit-Token": "wrong-token" },
+      body: JSON.stringify({ ...updatedBundle, code: c1.code })
+    });
+    const c3 = await r3.json();
+    assert.notEqual(c3.code, c1.code);
+  } finally {
+    await srv.close();
+  }
+});
+
+test("4. Schema validation handles legacy v1 days{}, catalog auto-trimming, and invalid bodies", () => {
+  const bad = validateAndNormalizeBundle({ version: 2, workouts: [] });
+  assert.equal(bad.ok, false);
+
+  const legacy = validateAndNormalizeBundle({
+    version: 1,
+    catalog: [{ id: "bp", name: "Bench", weight: 55 }],
+    days: {
+      1: { title: "Day 1", exercises: [{ id: "bp", sets: 4, targetReps: 10 }] }
+    }
+  });
+  assert.equal(legacy.ok, true);
+  assert.equal(legacy.watchBundle.workouts[0].title, "Day 1");
+  assert.equal(legacy.watchBundle.workouts[0].exercises[0].weight, 55);
+
+  // Stress test with 60 catalog entries + 6 workouts: watchBundle must trim catalog to stay <= 7800 B
+  const bigCatalog = Array.from({ length: 60 }, (_, i) => ({
+    id: `ex_${i}`,
+    name: `Exercise Number ${i} Long`,
+    group: "Full Body",
+    weight: 20 + i
+  }));
+  const workouts = Array.from({ length: 4 }, (_, w) => ({
+    id: `plan_${w}`,
+    title: `Workout Plan ${w}`,
+    exercises: Array.from({ length: 5 }, (_, e) => ({
+      id: `ex_${e}`,
+      name: `Exercise ${e}`,
+      group: "Chest",
+      sets: 3,
+      reps: 10,
+      weight: 40,
+      restSec: 90
+    }))
+  }));
+  const trimmed = validateAndNormalizeBundle({ version: 2, catalog: bigCatalog, workouts });
+  assert.equal(trimmed.ok, true);
+  assert.ok(trimmed.byteSize <= MAX_WATCH_BYTES);
+  assert.equal(trimmed.shareBundle.catalog.length, 60);
+});
+
+test("5. Optional Firebase Auth /v1/user/backup enforces Bearer token and persists user backup", async () => {
+  const srv = await startTestServer({
+    tokenVerifier: async (token) => (token === "valid-firebase-jwt" ? { uid: "uid_user_42" } : null)
+  });
+  try {
+    // Missing auth -> 401
+    const unauth = await fetch(`${srv.baseUrl}/v1/user/backup`);
+    assert.equal(unauth.status, 401);
+
+    // Save backup with valid Bearer token
+    const saveRes = await fetch(`${srv.baseUrl}/v1/user/backup`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer valid-firebase-jwt"
+      },
+      body: JSON.stringify({ plans: sampleBundle().workouts, logsCount: 12 })
+    });
+    assert.equal(saveRes.status, 200);
+
+    // Fetch backup back
+    const getRes = await fetch(`${srv.baseUrl}/v1/user/backup`, {
+      headers: { Authorization: "Bearer valid-firebase-jwt" }
+    });
+    assert.equal(getRes.status, 200);
+    const data = await getRes.json();
+    assert.equal(data.uid, "uid_user_42");
+    assert.equal(data.payload.logsCount, 12);
+  } finally {
+    await srv.close();
+  }
+});
+
+test("6. Cloudflare R2 SigV4 signer & FileStorageAdapter atomic roundtrip", async () => {
+  const r2 = new R2StorageAdapter({
+    accountId: "acc123",
+    accessKeyId: "AKIA_TEST",
+    secretAccessKey: "SECRET_TEST",
+    bucket: "strengthhud-sync"
+  });
+  const signed = r2.signRequest(
+    "PUT",
+    "bundles/K7M2P9",
+    Buffer.from('{"ok":true}'),
+    "application/json",
+    new Date("2026-12-25T12:00:00.000Z")
+  );
+  assert.equal(signed.url, "https://acc123.r2.cloudflarestorage.com/strengthhud-sync/bundles/K7M2P9");
+  assert.equal(signed.headers["x-amz-date"], "20261225T120000Z");
+  assert.match(signed.headers.Authorization, /^AWS4-HMAC-SHA256 Credential=AKIA_TEST\/20261225\/auto\/s3\/aws4_request/);
+  assert.match(signed.headers.Authorization, /Signature=[0-9a-f]{64}$/);
+
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "shud-fs-"));
+  try {
+    const fsStore = new FileStorageAdapter(tmpDir);
+    assert.equal(await fsStore.getJson("bundles/MISSING"), null);
+    await fsStore.putJson("bundles/K7M2P9", { code: "K7M2P9", count: 3 });
+    const loaded = await fsStore.getJson("bundles/K7M2P9");
+    assert.deepEqual(loaded, { code: "K7M2P9", count: 3 });
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("7. Web importer parses EN/RU/PL text plans and binary Garmin .FIT workouts", () => {
+  const text = `
+Push & Core
+Warmup 5 min
+1. Bench Press 4x10 60kg rest 120s
+2. 1-Arm DB Row 3x12 45lb
+A1. Lateral Raise 3х15 8 кг
+A2. Push-Ups 3x20 BW
+Plank Hold 3x60s
+Cooldown 10m
+  `;
+  const plan = parseTextWorkout(text);
+  assert.equal(plan.title, "Push & Core");
+  assert.equal(plan.warmupSec, 300);
+  assert.equal(plan.cooldownSec, 600);
+  assert.equal(plan.exercises.length, 5);
+  assert.equal(plan.exercises[0].restSec, 120);
+  assert.equal(plan.exercises[1].uni, true);
+  assert.ok(Math.abs(plan.exercises[1].weight - 20.4) < 0.3);
+  assert.equal(plan.exercises[2].ss, "A");
+  assert.equal(plan.exercises[3].bw, true);
+  assert.equal(plan.exercises[4].timed, true);
+  assert.equal(plan.exercises[4].targetSec, 60);
+
+  // Build minimal valid binary Garmin .FIT file (Msg 26 + Msg 27)
+  const body = [];
+  const pushBytes = (...arr) => body.push(...arr);
+  const pushStr = (s, len) => {
+    const b = Array.from(Buffer.from(s, "utf8")).slice(0, len - 1);
+    while (b.length < len) b.push(0);
+    body.push(...b);
+  };
+  const pushU32 = (v) => body.push(v & 0xff, (v >>> 8) & 0xff, (v >>> 16) & 0xff, (v >>> 24) & 0xff);
+
+  // Local 0 = Global 26 (workout)
+  pushBytes(0x40, 0, 0, 26, 0, 1, 8, 16, 0x07);
+  pushBytes(0x00);
+  pushStr("FIT Web Legs", 16);
+
+  // Local 1 = Global 27 (workout_step)
+  pushBytes(0x41, 0, 0, 27, 0, 4, 0, 16, 0x07, 1, 1, 0x00, 2, 4, 0x86, 7, 1, 0x00);
+  // Step 1: Warmup 5 min
+  pushBytes(0x01); pushStr("Warmup", 16); pushBytes(0); pushU32(300_000); pushBytes(2);
+  // Step 2: Barbell Squat 8 reps
+  pushBytes(0x01); pushStr("Barbell Squat", 16); pushBytes(29); pushU32(8); pushBytes(0);
+  // Step 3: Rest 120s
+  pushBytes(0x01); pushStr("Rest", 16); pushBytes(0); pushU32(120_000); pushBytes(1);
+
+  const sz = body.length;
+  const header = [14, 0x20, 0, 0x08, sz & 0xff, (sz >>> 8) & 0xff, (sz >>> 16) & 0xff, (sz >>> 24) & 0xff, 0x2e, 0x46, 0x49, 0x54, 0, 0];
+  const fitBytes = new Uint8Array([...header, ...body, 0, 0]);
+
+  const fitPlan = parseFitWorkoutBytes(fitBytes);
+  assert.equal(fitPlan.title, "FIT Web Legs");
+  assert.equal(fitPlan.warmupSec, 300);
+  assert.equal(fitPlan.exercises.length, 1);
+  assert.equal(fitPlan.exercises[0].name, "Barbell Squat");
+  assert.equal(fitPlan.exercises[0].reps, 8);
+  assert.equal(fitPlan.exercises[0].restSec, 120);
+});
+
+test("8. Static PWA and store-compliant /privacy & /support routes serve cleanly", async () => {
+  const srv = await startTestServer();
+  try {
+    const routes = [
+      { url: "/", mime: "text/html", contains: "Strength HUD" },
+      { url: "/privacy", mime: "text/html", contains: "pl.sergiuszmalcew.strengthhud" },
+      { url: "/support", mime: "text/html", contains: "Sync Code" },
+      { url: "/manifest.webmanifest", mime: "application/manifest+json", contains: "Strength HUD" },
+      { url: "/sw.js", mime: "application/javascript", contains: "CACHE_NAME" }
+    ];
+    for (const r of routes) {
+      const res = await fetch(`${srv.baseUrl}${r.url}`);
+      assert.equal(res.status, 200, `Expected 200 for ${r.url}`);
+      assert.ok(res.headers.get("content-type").includes(r.mime), `MIME mismatch for ${r.url}`);
+      const text = await res.text();
+      assert.ok(text.includes(r.contains), `Expected '${r.contains}' in ${r.url}`);
+    }
+  } finally {
+    await srv.close();
+  }
+});

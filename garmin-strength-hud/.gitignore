@@ -12,3 +12,5 @@ companion/android/app/build/
 companion/android/local.properties
 companion/ios/StrengthHudCore/.build/
 companion/ios/StrengthHudCore/.swiftpm/
+companion/web/data/
+companion/web/.env

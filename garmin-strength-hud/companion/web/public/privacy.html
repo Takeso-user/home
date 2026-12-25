@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — Strength HUD</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="layout" style="grid-template-columns: 1fr; max-width: 780px;">
+    <article class="panel">
+      <h1>Privacy Policy — Strength HUD</h1>
+      <p class="muted">Effective date: December 25, 2026 · App ID: <code>pl.sergiuszmalcew.strengthhud</code></p>
+
+      <h2>1. Data We Collect</h2>
+      <p>Strength HUD is designed with an <strong>offline-first, privacy-first</strong> architecture:</p>
+      <ul>
+        <li><strong>On your Garmin watch &amp; phone:</strong> Your workout templates, working weights, and completed workout logs are stored locally on your devices.</li>
+        <li><strong>Bluetooth (BLE) communication:</strong> Used exclusively to transfer workout templates, live voice coaching events, and completed workout logs directly between your Garmin watch and the Strength HUD companion app.</li>
+        <li><strong>Cloud Sync Code (optional):</strong> If you choose to publish a workout plan via the Web Companion or Cloud Sync Code feature, only your workout template JSON (exercise names, sets, reps, weights, rest timers) is stored temporarily under a random 6-character code on our Railway/Cloudflare R2 servers so your watch can fetch it via HTTPS.</li>
+        <li><strong>Optional Cloud Backup:</strong> If you opt in to cross-device backup via Firebase Authentication, we store your user identifier and encrypted workout backup to restore your data across devices.</li>
+      </ul>
+
+      <h2>2. Data We Do NOT Collect</h2>
+      <ul>
+        <li>We never collect your Garmin Connect username or password.</li>
+        <li>We do not sell, rent, or share personal or health data with advertisers or third-party data brokers.</li>
+        <li>Heart rate and activity FIT files recorded on your Garmin watch remain strictly within your Garmin Connect account.</li>
+      </ul>
+
+      <h2>3. Data Deletion &amp; Contact</h2>
+      <p>You can delete all local data at any time by uninstalling the app. To request deletion of any Cloud Sync bundle or optional Firebase backup, contact us via the <a href="/support" style="color: var(--cyan);">Support page</a>.</p>
+
+      <p><a href="/" style="color: var(--cyan);">← Back to Strength HUD Web Companion</a></p>
+    </article>
+  </main>
+</body>
+</html>

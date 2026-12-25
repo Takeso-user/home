@@ -1,11 +1,18 @@
 import StrengthHudCore
 import SwiftUI
+import UIKit
 
 struct WatchVoiceTabView: View {
 
     @ObservedObject var store: WorkoutStore
     @ObservedObject var garmin: GarminCompanionManager
     @ObservedObject var speaker: VoiceSpeaker
+
+    @AppStorage("cloud_sync_api_base") private var apiBaseUrl: String = CloudSyncClient.defaultApiBaseUrl
+    @AppStorage("cloud_sync_code") private var cloudCode: String = ""
+    @AppStorage("cloud_sync_edit_token") private var cloudEditToken: String = ""
+    @State private var isUploadingCloud = false
+    @State private var cloudStatus: String = ""
 
     private static let timeFormatter: DateFormatter = {
         let f = DateFormatter()
@@ -84,6 +91,63 @@ struct WatchVoiceTabView: View {
                             Label(LocalizedStringKey("watch.pull_logs"), systemImage: "tray.and.arrow.down")
                         }
                         .buttonStyle(.bordered)
+                    }
+                }
+
+                // 1b. Cloud Sync Code Fallback (for Web / Connect IQ Settings when BLE unavailable)
+                Section(LocalizedStringKey("watch.cloud_section")) {
+                    Text(LocalizedStringKey("watch.cloud_desc"))
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+
+                    TextField("https://api.strengthhud.app", text: $apiBaseUrl)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .keyboardType(.URL)
+                        .font(.footnote.monospaced())
+
+                    Button {
+                        uploadCloudFallback()
+                    } label: {
+                        HStack {
+                            if isUploadingCloud {
+                                ProgressView()
+                            } else {
+                                Image(systemName: "icloud.and.arrow.up")
+                            }
+                            Text(LocalizedStringKey("watch.cloud_generate"))
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(.cyan)
+                    .disabled(isUploadingCloud || store.plans.isEmpty)
+
+                    if !cloudCode.isEmpty {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(LocalizedStringKey("watch.cloud_code_label"))
+                                    .font(.caption2)
+                                    .foregroundColor(.secondary)
+                                Text(cloudCode)
+                                    .font(.title3.bold().monospaced())
+                                    .foregroundColor(.green)
+                            }
+                            Spacer()
+                            Button {
+                                UIPasteboard.general.string = cloudCode
+                                cloudStatus = NSLocalizedString("watch.cloud_copied", comment: "")
+                            } label: {
+                                Label(LocalizedStringKey("watch.cloud_copy"), systemImage: "doc.on.doc")
+                            }
+                            .buttonStyle(.bordered)
+                        }
+                    }
+
+                    if !cloudStatus.isEmpty {
+                        Text(cloudStatus)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
                     }
                 }
 
@@ -172,6 +236,41 @@ struct WatchVoiceTabView: View {
                 }
             }
             .navigationTitle(LocalizedStringKey("watch.title"))
+        }
+    }
+
+    private func uploadCloudFallback() {
+        isUploadingCloud = true
+        cloudStatus = ""
+        let base = apiBaseUrl
+        let plans = store.plans
+        let catalog = store.allCatalogExercises
+        let lang = store.appLanguage.resolvedCode
+        let existing = cloudCode.isEmpty ? nil : cloudCode
+        let token = cloudEditToken.isEmpty ? nil : cloudEditToken
+
+        Task {
+            do {
+                let res = try await CloudSyncClient.uploadBundle(
+                    apiBaseUrl: base,
+                    plans: plans,
+                    catalog: catalog,
+                    lang: lang,
+                    existingCode: existing,
+                    editToken: token
+                )
+                await MainActor.run {
+                    cloudCode = res.code
+                    cloudEditToken = res.editToken
+                    cloudStatus = "\(res.workoutCount) plans · \(res.byteSize) B"
+                    isUploadingCloud = false
+                }
+            } catch {
+                await MainActor.run {
+                    cloudStatus = error.localizedDescription
+                    isUploadingCloud = false
+                }
+            }
         }
     }
 }

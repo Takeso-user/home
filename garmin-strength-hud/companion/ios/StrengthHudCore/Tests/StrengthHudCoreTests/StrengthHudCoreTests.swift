@@ -380,6 +380,34 @@ final class StrengthHudCoreTests: XCTestCase {
         XCTAssertTrue(csvLines[1].contains("bench_press"))
     }
 
+    // MARK: - 10. CloudSyncClient Fallback Payload & Response Parsing
+
+    func testCloudSyncClientPayloadAndResponse() throws {
+        let plans = BuiltInCatalog.starterPlans()
+        let data = try CloudSyncClient.buildUploadPayload(
+            plans: plans,
+            catalog: BuiltInCatalog.exercises,
+            lang: "en",
+            existingCode: "K7M2P9",
+            editToken: "tok_123"
+        )
+        let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        XCTAssertEqual(json?["version"] as? Int, 2)
+        XCTAssertEqual(json?["code"] as? String, "K7M2P9")
+        XCTAssertEqual(json?["editToken"] as? String, "tok_123")
+        XCTAssertEqual((json?["workouts"] as? [[String: Any]])?.count, plans.count)
+
+        let okBody = """
+        {"code":"K7M2P9","editToken":"tok_123","byteSize":1420,"workoutCount":4,"watchUrl":"https://api.strengthhud.app/v1/sync-bundle/K7M2P9","shareUrl":"https://api.strengthhud.app/?share=K7M2P9","updatedAt":"2026-12-25T19:00:00Z"}
+        """.data(using: .utf8)!
+        let parsed = try CloudSyncClient.parseUploadResponse(data: okBody, statusCode: 200)
+        XCTAssertEqual(parsed.code, "K7M2P9")
+        XCTAssertEqual(parsed.workoutCount, 4)
+
+        let errBody = #"{"error":"Payload too large"}"#.data(using: .utf8)!
+        XCTAssertThrowsError(try CloudSyncClient.parseUploadResponse(data: errBody, statusCode: 400))
+    }
+
     // MARK: - Binary FIT test helpers
 
     private func paddedAscii(_ text: String, length: Int) -> [UInt8] {

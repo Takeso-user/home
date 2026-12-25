@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0A0C0F" />
+  <title>Strength HUD — Web Companion for Garmin</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>
+        <h1>Strength HUD</h1>
+        <p class="subtitle" data-i18n="tagline">Web Companion · Zero-Install Garmin Sync</p>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="pill-group" id="unitSwitch">
+        <button data-unit="kg" class="active">kg</button>
+        <button data-unit="lb">lb</button>
+      </div>
+      <div class="pill-group" id="langSwitch">
+        <button data-lang="en" class="active">EN</button>
+        <button data-lang="ru">RU</button>
+        <button data-lang="pl">PL</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Column: Sync Card & Workouts List -->
+    <section class="panel sync-panel">
+      <div class="panel-header">
+        <h2 data-i18n="sync_heading">Sync to Garmin Watch</h2>
+        <span class="byte-badge" id="byteBudget">0 / 7800 B</span>
+      </div>
+      <p class="muted" data-i18n="sync_desc">
+        Generate a 6-character Cloud Sync Code, enter it once in Garmin Connect IQ Settings, and tap Sync Plan on your watch.
+      </p>
+
+      <div class="sync-actions">
+        <button id="btnPublishSync" class="btn btn-green" data-i18n="btn_publish">Publish &amp; Get Sync Code</button>
+        <button id="btnImportOpen" class="btn btn-outline" data-i18n="btn_import">Import Text / .FIT / JSON</button>
+        <button id="btnExportJson" class="btn btn-outline" data-i18n="btn_export">Download JSON</button>
+      </div>
+
+      <div id="syncResultBox" class="sync-result hidden">
+        <div class="code-row">
+          <div>
+            <div class="label" data-i18n="your_code">YOUR 6-CHAR SYNC CODE</div>
+            <div id="syncCodeDisplay" class="big-code">------</div>
+          </div>
+          <button id="btnCopyCode" class="btn btn-cyan" data-i18n="btn_copy">Copy Code</button>
+        </div>
+        <div class="link-row">
+          <span class="muted" data-i18n="share_link_label">Share link:</span>
+          <a id="shareLinkAnchor" href="#" target="_blank" rel="noopener"></a>
+          <button id="btnCopyShare" class="btn-mini" data-i18n="btn_copy">Copy</button>
+        </div>
+        <ol class="steps-list">
+          <li data-i18n="step_1">Open Garmin Connect IQ app on your phone → Strength HUD → Settings.</li>
+          <li data-i18n="step_2">Enter the 6-character code into "Cloud Sync Code" and tap Save.</li>
+          <li data-i18n="step_3">On your watch, press MENU → Sync Plan. Your workouts are cached offline!</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="panel workouts-panel">
+      <div class="panel-header">
+        <h2 data-i18n="workouts_heading">My Workouts</h2>
+        <button id="btnNewWorkout" class="btn btn-cyan" data-i18n="btn_new_workout">+ New</button>
+      </div>
+      <div id="workoutsList" class="workouts-list"></div>
+    </section>
+
+    <!-- Right Column: Visual Workout Editor -->
+    <section class="panel editor-panel" id="editorPanel">
+      <div class="panel-header">
+        <h2 data-i18n="editor_heading">Workout Editor</h2>
+        <div class="row-gap">
+          <button id="btnDupWorkout" class="btn-mini" data-i18n="btn_duplicate">Duplicate</button>
+          <button id="btnDelWorkout" class="btn-mini danger" data-i18n="btn_delete">Delete</button>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <label>
+          <span data-i18n="field_title">Title</span>
+          <input type="text" id="edTitle" maxlength="26" />
+        </label>
+        <label>
+          <span data-i18n="field_warmup">Warm-up (min)</span>
+          <input type="number" id="edWarmupMin" min="0" max="60" />
+        </label>
+        <label>
+          <span data-i18n="field_transition">Transition (sec)</span>
+          <input type="number" id="edTransitionSec" min="0" max="600" step="15" />
+        </label>
+        <label>
+          <span data-i18n="field_cooldown">Cool-down (min)</span>
+          <input type="number" id="edCooldownMin" min="0" max="60" />
+        </label>
+      </div>
+
+      <div class="panel-header sub-header">
+        <h3 data-i18n="exercises_heading">Exercises</h3>
+        <button id="btnAddEx" class="btn btn-green" data-i18n="btn_add_exercise">+ Add Exercise</button>
+      </div>
+
+      <div id="exercisesList" class="exercises-list"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Strength HUD v2.0 · <code>pl.sergiuszmalcew.strengthhud</code></span>
+    <nav>
+      <a href="/support" data-i18n="link_support">Support &amp; Setup</a>
+      <a href="/privacy" data-i18n="link_privacy">Privacy Policy</a>
+    </nav>
+  </footer>
+
+  <!-- Exercise Library Modal -->
+  <dialog id="catalogModal" class="modal">
+    <div class="modal-head">
+      <h3 data-i18n="modal_catalog">Exercise Library</h3>
+      <button class="btn-mini" id="btnCloseCatalog">✕</button>
+    </div>
+    <input type="search" id="catalogSearch" placeholder="Search exercises..." />
+    <div id="catalogGrid" class="catalog-grid"></div>
+    <hr />
+    <div class="custom-ex-row">
+      <input type="text" id="customExName" placeholder="Custom exercise name..." maxlength="26" />
+      <button id="btnAddCustomEx" class="btn btn-cyan" data-i18n="btn_create_add">+ Add Custom</button>
+    </div>
+  </dialog>
+
+  <!-- Import Modal (Text / .FIT / JSON / Garmin Connect Bookmarklet) -->
+  <dialog id="importModal" class="modal">
+    <div class="modal-head">
+      <h3 data-i18n="modal_import">Import Workout</h3>
+      <button class="btn-mini" id="btnCloseImport">✕</button>
+    </div>
+    <p class="muted" data-i18n="import_hint">
+      Paste from Notes, Telegram, Strong, Hevy, or ChatGPT (e.g. Bench Press 4x10 60kg, A1. Lateral Raise 3x15 8kg, Plank 3x60s):
+    </p>
+    <textarea id="importTextArea" rows="6">Upper Power
+Bench Press 4x10 60kg rest 120s
+Lat Pulldown 4x12 50kg
+A1. Lateral Raise 3x15 8kg
+A2. Triceps Pushdown 3x15 25kg
+Plank Hold 3x60s</textarea>
+    <div class="row-gap">
+      <button id="btnParseText" class="btn btn-green" data-i18n="btn_import_text">Import Text</button>
+      <label class="btn btn-outline file-label">
+        <span data-i18n="btn_import_file">Upload .FIT / .JSON</span>
+        <input type="file" id="importFileInput" accept=".fit,.json" hidden />
+      </label>
+    </div>
+    <div id="importError" class="error-text hidden"></div>
+    <div class="bookmarklet-box">
+      <strong data-i18n="garmin_bm_title">Export from Garmin Connect Web (zero passwords):</strong>
+      <p class="muted" data-i18n="garmin_bm_desc">
+        Open your workout on connect.garmin.com, copy the exercise list text, and paste above — or upload any downloaded .FIT workout file.
+      </p>
+    </div>
+  </dialog>
+
+  <script type="module" src="/app.mjs"></script>
+</body>
+</html>

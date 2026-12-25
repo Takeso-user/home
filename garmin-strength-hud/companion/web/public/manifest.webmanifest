@@ -1,0 +1,9 @@
+{
+  "name": "Strength HUD Web Companion",
+  "short_name": "Strength HUD",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A0C0F",
+  "theme_color": "#0A0C0F",
+  "description": "Zero-install Garmin Strength HUD workout builder and 6-char Cloud Sync generator."
+}

@@ -67,4 +67,10 @@
     <string name="watch_language">Язык</string>
     <string name="watch_smart_progression">Умная прогрессия весов</string>
     <string name="watch_live_log">События с часов</string>
+    <string name="watch_cloud_section">Облачный Sync Code (Резерв)</string>
+    <string name="watch_cloud_desc">Загрузите планы в Railway Sync API и введите 6-значный код в настройках Garmin Connect IQ, если BLE недоступен.</string>
+    <string name="watch_cloud_generate">Создать / Обновить Sync Code</string>
+    <string name="watch_cloud_code_label">Ваш Sync Code</string>
+    <string name="watch_cloud_copy">Копировать</string>
+    <string name="watch_cloud_copied">Sync Code скопирован в буфер</string>
 </resources>

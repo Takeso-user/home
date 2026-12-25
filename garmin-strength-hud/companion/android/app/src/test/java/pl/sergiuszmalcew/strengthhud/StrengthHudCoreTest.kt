@@ -7,6 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import pl.sergiuszmalcew.strengthhud.core.AppLanguage
 import pl.sergiuszmalcew.strengthhud.core.BuiltInCatalog
+import pl.sergiuszmalcew.strengthhud.core.CloudSyncClient
 import pl.sergiuszmalcew.strengthhud.core.CompletedSetLog
 import pl.sergiuszmalcew.strengthhud.core.PlannedExercise
 import pl.sergiuszmalcew.strengthhud.core.ProtocolV2Engine
@@ -320,5 +321,29 @@ class StrengthHudCoreTest {
         } finally {
             tmp.delete()
         }
+    }
+
+    @Test
+    fun testCloudSyncClientPayloadAndResponse() {
+        val starters = BuiltInCatalog.starterPlans()
+        val payload = CloudSyncClient.buildUploadPayload(
+            plans = starters,
+            catalog = BuiltInCatalog.exercises,
+            lang = "en",
+            existingCode = "K7M2P9",
+            editToken = "tok_123"
+        )
+        assertEquals(2, payload.getInt("version"))
+        assertEquals("K7M2P9", payload.getString("code"))
+        assertEquals(starters.size, payload.getJSONArray("workouts").length())
+
+        val okJson = """{"code":"K7M2P9","editToken":"tok_123","byteSize":1420,"workoutCount":4,"watchUrl":"https://api.strengthhud.app/v1/sync-bundle/K7M2P9","shareUrl":"https://api.strengthhud.app/?share=K7M2P9","updatedAt":"2026-12-25T19:00:00Z"}"""
+        val res = CloudSyncClient.parseUploadResponse(okJson, 200)
+        assertTrue(res.isSuccess)
+        assertEquals("K7M2P9", res.getOrThrow().code)
+        assertEquals(4, res.getOrThrow().workoutCount)
+
+        val errRes = CloudSyncClient.parseUploadResponse("""{"error":"Too large"}""", 400)
+        assertTrue(errRes.isFailure)
     }
 }

@@ -1,0 +1,14 @@
+{
+  "name": "strength-hud-web-companion",
+  "version": "2.0.0",
+  "description": "Strength HUD Web Companion (PWA) & Cloud Sync API for Garmin Connect IQ (Railway + Cloudflare R2 + Firebase)",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

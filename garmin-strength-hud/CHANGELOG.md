@@ -11,8 +11,39 @@
 | **Фаза 1: Watch App + Protocol v2** | `v2.0-phase-1` | **Готово** | Универсальный Watch App, Protocol v2 BLE, EN/RU/PL, `kg/lb`, 44 устройства, 12/12 юнит-тестов + статический валидатор. |
 | **Фаза 2: iOS Компаньон** | `v2.0-phase-2` | **Готово** | `pl.sergiuszmalcew.strengthhud`, SwiftUI 3 вкладки, 102 упражнения, BLE Sync v2, Voice Coach 2.0, 1RM/Charts/CSV, импорт текста/`.fit`/JSON, 9/9 XCTest + `xcodebuild` iOS PASS. |
 | **Фаза 3: Android Компаньон** | `v2.0-phase-3` | **Готово** | `pl.sergiuszmalcew.strengthhud`, Jetpack Compose M3 (3 вкладки), 102 упр., Half-Duplex BLE v2, Voice Coach 2.0, Battery Wizard, 9/9 JUnit + `app-debug.apk` PASS. |
-| **Фаза 4: Web-компаньон (PWA) + Backend** | `v2.0-phase-4` | Ожидает | Веб-конструктор без установки приложения, Sync API (Railway) + R2 + Firebase + 6-значный Sync Code. |
-| **Фаза 5: Lifetime Pro + Релиз в сторах** | `v2.0-phase-5` | Ожидает | StoreKit 2 + Play Billing v7, ассеты сторов, бета-тест, публикация (Connect IQ, App Store, Google Play). |
+| **Фаза 4: Web-компаньон (PWA) + Backend** | `v2.0-phase-4` | **Готово** | Zero-dependency Node.js Sync API (Railway) + Cloudflare R2 SigV4 + Firebase Auth + Web Companion PWA (EN/RU/PL, `kg/lb`, 6-char Sync Code) + `/privacy` & `/support` + Cloud Sync fallback в iOS/Android. 8/8 Node + 10/10 XCTest + 10/10 JUnit PASS. |
+| **Фаза 5: Lifetime Pro + Релиз в сторах** | `v2.0-phase-5` | Ожидает | StoreKit 2 + Play Billing v7, ассеты сторов, AMOLED-иконки, бета-тест, публикация (Connect IQ, App Store, Google Play). |
+
+---
+
+## Фаза 4 — Web-компаньон (PWA) + Sync API (Railway + R2 + Firebase) (`v2.0-phase-4`)
+
+**Дата:** 2026-12-25  
+**Ветка:** `v2-extending-functionality-plus-comagion-apps`
+
+### Что сделано
+1. **Sync API для Railway (`companion/web/src/`):**
+   - `server.mjs`: zero-dependency Node.js (>=20) HTTP-сервер с эндпоинтами `GET /health`, `POST /v1/sync-bundle` (генерация/обновление 6-значного Sync Code по `X-Edit-Token`), `GET /v1/sync-bundle/:code` (точный контракт Garmin Connect IQ `SyncService.mc`, гарантированно `< 7800 B`), `GET /v1/share/:code` (шаринг программ ссылкой), `GET/POST /v1/user/backup` (опциональный Firebase Auth Bearer token).
+   - `schema.mjs`: валидатор и нормализатор v2/v1 JSON, автоматическое сжатие каталога под лимит 8 КБ Connect IQ, недвусмысленный алфавит кода (`2-9`, `A-Z` без `0/O/1/I/L`).
+   - `storage.mjs`: zero-dependency AWS SigV4 клиент для **Cloudflare R2** (`R2StorageAdapter`), атомарный локальный адаптер для Railway Volume (`FileStorageAdapter`) и `MemoryStorageAdapter` для тестов.
+   - `firebaseAuth.mjs`: нативная RS256 верификация Firebase ID токенов через Google JWKS (`node:crypto`).
+   - Конфигурация деплоя: `Dockerfile`, `railway.json`, `.env.example`.
+2. **Web-компаньон (PWA без установки приложения) + legal-страницы (`companion/web/public/`):**
+   - Адаптивный веб-конструктор (`index.html`, `styles.css`, `app.mjs`, `importer.mjs`, `manifest.webmanifest`, `sw.js`) с оффлайн-кешем Service Worker, локализацией **EN / RU / PL** и переключением **`kg` / `lb`**.
+   - Полный паритет формата v2: конструктор тренировок (разминочные подходы, суперсеты, упражнения на время, односторонние, собственный вес), индикатор лимита `< 7800 B` в реальном времени, генерация **6-значного Sync Code**, авто-импорт по `?share=CODE`, импорт текста / бинарных Garmin `.fit` (Msg 26 & 27) / JSON v2 & v1.
+   - Store-compliant страницы [`/privacy`](./companion/web/public/privacy.html) и [`/support`](./companion/web/public/support.html).
+3. **Интеграция Cloud Sync Code (Fallback) в мобильные компаньоны:**
+   - **iOS:** добавлен `CloudSyncClient.swift` в `StrengthHudCore` + секция Cloud Sync Code (Fallback) в `WatchVoiceTabView.swift` + EN/RU/PL локализация (85 ключей).
+   - **Android:** добавлен `CloudSyncClient.kt` в `core/` + карточка Cloud Sync Code (Fallback) в `WatchVoiceScreen.kt` + EN/RU/PL локализация (68 ключей).
+
+### Результаты верификации и тестов
+| Проверка | Команда / Инструмент | Результат |
+|---|---|---|
+| **Интеграционные и юнит-тесты Web/Sync API** | `node --test companion/web/test/sync-api.test.mjs` | **PASS** — `tests 8, pass 8, fail 0` (128ms): `/health`, Sync Code `< 7800 B`, `X-Edit-Token`, v1/v2 & auto-trim, Firebase Auth backup, Cloudflare R2 SigV4 + FileStorage, Text/FIT importer, `/privacy` & `/support` |
+| **Юнит-тесты iOS `StrengthHudCore`** | `swift test --package-path companion/ios/StrengthHudCore` | **PASS** — `Executed 10 tests, with 0 failures` (0.011s) |
+| **Сборка iOS App (`arm64`)** | `xcodebuild -scheme StrengthHudCompanion -destination generic/platform=iOS build` | **PASS** — `** BUILD SUCCEEDED **` |
+| **Юнит-тесты и сборка Android** | `gradle testDebugUnitTest assembleDebug --offline` | **PASS** — `tests="10" failures="0"` (0.052s) + `BUILD SUCCESSFUL` |
+| **Статический валидатор контрактов** | `python3 scripts/verify_resources.py` | **PASS** — Watch (188) + iOS (85) + Android (68) + Web (15 файлов + legal) + UUID + Bundle/App ID |
 
 ---
 

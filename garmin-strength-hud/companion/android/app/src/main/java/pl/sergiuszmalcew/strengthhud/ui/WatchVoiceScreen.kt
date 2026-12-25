@@ -1,7 +1,12 @@
 package pl.sergiuszmalcew.strengthhud.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +26,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -37,10 +43,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import pl.sergiuszmalcew.strengthhud.R
 import pl.sergiuszmalcew.strengthhud.core.AppLanguage
+import pl.sergiuszmalcew.strengthhud.core.CloudSyncClient
 import pl.sergiuszmalcew.strengthhud.core.WeightUnitPref
 import pl.sergiuszmalcew.strengthhud.core.WorkoutStore
 import pl.sergiuszmalcew.strengthhud.service.CompanionUiState
@@ -48,6 +56,7 @@ import pl.sergiuszmalcew.strengthhud.service.GarminCompanionService
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.concurrent.thread
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,12 +67,23 @@ fun WatchVoiceScreen(
     val context = LocalContext.current
     val powerManager = remember { context.getSystemService(PowerManager::class.java) }
     val ignoringBattery = powerManager?.isIgnoringBatteryOptimizations(context.packageName) == true
+    val cloudPrefs = remember { context.getSharedPreferences("strength_hud_cloud_sync", Context.MODE_PRIVATE) }
 
     var voiceEnabled by remember { mutableStateOf(!(GarminCompanionService.activeSpeaker?.isMuted ?: false)) }
     var speechRate by remember { mutableFloatStateOf(GarminCompanionService.activeSpeaker?.speechRate ?: 1.05f) }
     var unitPref by remember(uiState.storeVersion) { mutableStateOf(store.unitPref) }
     var appLang by remember(uiState.storeVersion) { mutableStateOf(store.appLanguage) }
     var smartProg by remember(uiState.storeVersion) { mutableStateOf(store.smartProgressionEnabled) }
+
+    var apiBaseUrl by remember {
+        mutableStateOf(cloudPrefs.getString("api_base", CloudSyncClient.DEFAULT_API_BASE_URL) ?: CloudSyncClient.DEFAULT_API_BASE_URL)
+    }
+    var cloudCode by remember { mutableStateOf(cloudPrefs.getString("sync_code", "") ?: "") }
+    var cloudEditToken by remember { mutableStateOf(cloudPrefs.getString("edit_token", "") ?: "") }
+    var isUploadingCloud by remember { mutableStateOf(false) }
+    var cloudStatus by remember { mutableStateOf("") }
+    val copiedLabel = stringResource(R.string.watch_cloud_copied)
+
     val timeFmt = remember { SimpleDateFormat("HH:mm:ss", Locale.getDefault()) }
 
     Scaffold(
@@ -108,6 +128,103 @@ fun WatchVoiceScreen(
                                 onClick = { GarminCompanionService.activeInstance?.requestOfflineLogs() },
                                 modifier = Modifier.weight(1f)
                             ) { Text(stringResource(R.string.watch_pull_logs)) }
+                        }
+                    }
+                }
+            }
+
+            // 1b. Cloud Sync Code Fallback (Railway Sync API)
+            item {
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.watch_cloud_section), fontWeight = FontWeight.Bold)
+                        Text(
+                            stringResource(R.string.watch_cloud_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.Gray
+                        )
+                        OutlinedTextField(
+                            value = apiBaseUrl,
+                            onValueChange = {
+                                apiBaseUrl = it
+                                cloudPrefs.edit().putString("api_base", it).apply()
+                            },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedButton(
+                            onClick = {
+                                if (isUploadingCloud || store.plans.isEmpty()) return@OutlinedButton
+                                isUploadingCloud = true
+                                cloudStatus = ""
+                                val plansSnap = store.plans.toList()
+                                val catalogSnap = store.allCatalogExercises
+                                val langSnap = store.appLanguage.resolvedCode()
+                                val baseSnap = apiBaseUrl
+                                val codeSnap = cloudCode.ifBlank { null }
+                                val tokenSnap = cloudEditToken.ifBlank { null }
+
+                                thread(name = "StrengthHudCloudSync") {
+                                    val result = CloudSyncClient.uploadBundleBlocking(
+                                        apiBaseUrl = baseSnap,
+                                        plans = plansSnap,
+                                        catalog = catalogSnap,
+                                        lang = langSnap,
+                                        existingCode = codeSnap,
+                                        editToken = tokenSnap
+                                    )
+                                    Handler(Looper.getMainLooper()).post {
+                                        isUploadingCloud = false
+                                        result.onSuccess { res ->
+                                            cloudCode = res.code
+                                            cloudEditToken = res.editToken
+                                            cloudPrefs.edit()
+                                                .putString("sync_code", res.code)
+                                                .putString("edit_token", res.editToken)
+                                                .apply()
+                                            cloudStatus = "${res.workoutCount} plans · ${res.byteSize} B"
+                                        }.onFailure { err ->
+                                            cloudStatus = err.message ?: "Upload failed"
+                                        }
+                                    }
+                                }
+                            },
+                            enabled = !isUploadingCloud && store.plans.isNotEmpty(),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(stringResource(R.string.watch_cloud_generate))
+                        }
+                        if (cloudCode.isNotBlank()) {
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column {
+                                    Text(
+                                        stringResource(R.string.watch_cloud_code_label),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color.Gray
+                                    )
+                                    Text(
+                                        cloudCode,
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFF00DD66)
+                                    )
+                                }
+                                OutlinedButton(
+                                    onClick = {
+                                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                        cm.setPrimaryClip(ClipData.newPlainText("Sync Code", cloudCode))
+                                        cloudStatus = copiedLabel
+                                    }
+                                ) { Text(stringResource(R.string.watch_cloud_copy)) }
+                            }
+                        }
+                        if (cloudStatus.isNotBlank()) {
+                            Text(cloudStatus, style = MaterialTheme.typography.bodySmall, color = Color.LightGray)
                         }
                     }
                 }
