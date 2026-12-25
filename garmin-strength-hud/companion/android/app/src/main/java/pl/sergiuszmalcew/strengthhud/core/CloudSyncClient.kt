@@ -24,7 +24,7 @@ data class CloudSyncResult(
  */
 object CloudSyncClient {
 
-    const val DEFAULT_API_BASE_URL = "https://api.strengthhud.app"
+    const val DEFAULT_API_BASE_URL = "https://strengthhud.link"
 
     fun buildUploadPayload(
         plans: List<WorkoutPlan>,

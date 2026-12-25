@@ -26,7 +26,7 @@ class BleTransmitListener extends Communications.ConnectionListener {
 class SyncService {
 
     public const APP_VERSION = "2.1.0";
-    public const DEFAULT_API_BASE = "https://api.strengthhud.app";
+    public const DEFAULT_API_BASE = "https://strengthhud.link";
 
     public const STORAGE_KEY_INDEX = "idx_workouts";
     public const STORAGE_KEY_PLAN_PREFIX = "plan_";

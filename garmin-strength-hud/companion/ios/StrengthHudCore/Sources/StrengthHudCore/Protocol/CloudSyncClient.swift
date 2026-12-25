@@ -48,7 +48,7 @@ public enum CloudSyncError: LocalizedError, Equatable {
 /// to obtain a 6-character Sync Code fallback for Garmin Connect IQ Settings.
 public enum CloudSyncClient {
 
-    public static let defaultApiBaseUrl = "https://api.strengthhud.app"
+    public static let defaultApiBaseUrl = "https://strengthhud.link"
 
     public static func buildUploadPayload(
         plans: [WorkoutPlan],

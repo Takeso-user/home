@@ -44,7 +44,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="api.strengthhud.app" android:pathPrefix="/p/" />
+                <data android:scheme="https" android:host="strengthhud.link" android:pathPrefix="/p/" />
             </intent-filter>
         </activity>
 

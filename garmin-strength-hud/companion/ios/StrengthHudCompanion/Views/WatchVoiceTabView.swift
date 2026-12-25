@@ -103,7 +103,7 @@ struct WatchVoiceTabView: View {
                         .font(.caption)
                         .foregroundColor(.secondary)
 
-                    TextField("https://api.strengthhud.app", text: $apiBaseUrl)
+                    TextField("https://strengthhud.link", text: $apiBaseUrl)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .keyboardType(.URL)

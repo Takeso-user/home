@@ -95,5 +95,5 @@ monkeyc -e -f garmin-strength-hud/monkey.jungle -o garmin-strength-hud/bin/Stren
    - `BILLING_WEBHOOK_SECRET=<hmac_secret_from_lemonsqueezy_or_paddle>`
    - `PRO_CHECKOUT_URL=https://<your-store>.lemonsqueezy.com/buy/<variant_id>`
    - `FIREBASE_PROJECT_ID=<optional>`
-3. Bind custom domain **`api.strengthhud.app`** (matches `SyncService.DEFAULT_API_BASE` and `CloudSyncClient.defaultApiBaseUrl`).
-4. In LemonSqueezy / Paddle dashboard, point webhook `order_created` & `order_refunded` to `https://api.strengthhud.app/v1/billing/webhook` with the matching `BILLING_WEBHOOK_SECRET`.
+3. Bind custom domain **`strengthhud.link`** (matches `SyncService.DEFAULT_API_BASE`, `CloudSyncClient.defaultApiBaseUrl`, and Android App Links).
+4. In LemonSqueezy / Paddle dashboard, point webhook `order_created` & `order_refunded` to `https://strengthhud.link/v1/billing/webhook` with the matching `BILLING_WEBHOOK_SECRET`.
