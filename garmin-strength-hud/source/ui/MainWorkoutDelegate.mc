@@ -126,6 +126,9 @@ class MainWorkoutDelegate extends WatchUi.BehaviorDelegate {
         var autoSub = _view.getAutoRepEnabled() ? "ВКЛ (акселером.)" : "ВЫКЛ (вручную)";
         menu.addItem(new WatchUi.MenuItem("Авто-счет повт.", autoSub, :toggle_autorep, null));
 
+        var voiceSub = _view.getVoicePromptsEnabled() ? "ВКЛ (наушн. BLE)" : "ВЫКЛ (тихо)";
+        menu.addItem(new WatchUi.MenuItem("Голос (BLE)", voiceSub, :toggle_voice, null));
+
         menu.addItem(new WatchUi.MenuItem("Синхр. план", _syncService.getLastSyncLabel(), :sync_schedule, null));
         menu.addItem(new WatchUi.MenuItem("Завершить", "Итоги и сохранить", :finish_workout, null));
         menu.addItem(new WatchUi.MenuItem("Discard", "Удалить без сохр.", :discard_workout, null));

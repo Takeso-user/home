@@ -58,7 +58,7 @@ class LaunchMenuDelegate extends WatchUi.BehaviorDelegate {
         var plan = _syncService.createSessionPlan(dayKey);
         var workoutView = new MainWorkoutView(plan, _syncService);
         var workoutDelegate = new MainWorkoutDelegate(workoutView, _syncService);
-        WatchUi.pushView(workoutView, workoutDelegate, WatchUi.SLIDE_LEFT);
+        WatchUi.switchToView(workoutView, workoutDelegate, WatchUi.SLIDE_LEFT);
     }
 
     public function triggerSync() as Void {
@@ -91,6 +91,9 @@ class LaunchMenuDelegate extends WatchUi.BehaviorDelegate {
 
         var autoRepLabel = _syncService.getAutoRepEnabled() ? "ВКЛ (акселером.)" : "ВЫКЛ (вручную)";
         menu.addItem(new WatchUi.MenuItem("Авто-счет повт.", autoRepLabel, :toggle_autorep, null));
+
+        var voiceLabel = _syncService.getVoicePromptsEnabled() ? "ВКЛ (наушн. BLE)" : "ВЫКЛ (тихо)";
+        menu.addItem(new WatchUi.MenuItem("Голос (BLE)", voiceLabel, :toggle_voice, null));
 
         WatchUi.pushView(menu, new LaunchOptionsMenuDelegate(self, _syncService), WatchUi.SLIDE_UP);
     }
@@ -130,6 +133,10 @@ class LaunchOptionsMenuDelegate extends WatchUi.Menu2InputDelegate {
             var curAuto = _syncService.getAutoRepEnabled();
             _syncService.setAutoRepEnabled(!curAuto);
             item.setSubLabel(!curAuto ? "ВКЛ (акселером.)" : "ВЫКЛ (вручную)");
+        } else if (id == :toggle_voice) {
+            var curVoice = _syncService.getVoicePromptsEnabled();
+            _syncService.setVoicePromptsEnabled(!curVoice);
+            item.setSubLabel(!curVoice ? "ВКЛ (наушн. BLE)" : "ВЫКЛ (тихо)");
         }
     }
 
@@ -152,7 +159,7 @@ class LaunchOptionsMenuDelegate extends WatchUi.Menu2InputDelegate {
         }
         menu.addItem(new WatchUi.MenuItem("Свободная трен.", "Любые тренажеры", "free", null));
 
-        WatchUi.pushView(menu, new DayPickerMenuDelegate(_parent), WatchUi.SLIDE_LEFT);
+        WatchUi.switchToView(menu, new DayPickerMenuDelegate(_parent), WatchUi.SLIDE_LEFT);
     }
 }
 
@@ -168,7 +175,6 @@ class DayPickerMenuDelegate extends WatchUi.Menu2InputDelegate {
     public function onSelect(item as WatchUi.MenuItem) as Void {
         var id = item.getId();
         var dayKey = (id instanceof String) ? id : "free";
-        WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
         WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
         _parent.startWorkoutForDay(dayKey);
     }

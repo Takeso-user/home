@@ -50,16 +50,21 @@ class ActionMenuDelegate extends WatchUi.Menu2InputDelegate {
         } else if (id == :toggle_autorep) {
             _view.toggleAutoRep();
             item.setSubLabel(_view.getAutoRepEnabled() ? "ВКЛ (акселером.)" : "ВЫКЛ (вручную)");
+        } else if (id == :toggle_voice) {
+            _view.toggleVoicePrompts();
+            item.setSubLabel(_view.getVoicePromptsEnabled() ? "ВКЛ (наушн. BLE)" : "ВЫКЛ (тихо)");
         } else if (id == :sync_schedule) {
             WatchUi.popView(WatchUi.SLIDE_DOWN);
             _view.showToast("Синхронизация...");
             _syncService.syncFromWeb(method(:onSyncResult));
         } else if (id == :finish_workout) {
+            _view.requestOpenSummary();
             WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
-            _view.openSummary();
         } else if (id == :discard_workout) {
-            var dialog = new WatchUi.Confirmation("Discard? Без сохр.");
-            WatchUi.pushView(dialog, new MenuDiscardConfirmDelegate(_view), WatchUi.SLIDE_UP);
+            var confirmMenu = new WatchUi.Menu2({ :title => "Удалить? (Discard)" });
+            confirmMenu.addItem(new WatchUi.MenuItem("Нет — вернуться", "Продолжить трен.", :cancel_discard, null));
+            confirmMenu.addItem(new WatchUi.MenuItem("ДА — Discard", "Удалить без сохр.", :confirm_discard, null));
+            WatchUi.switchToView(confirmMenu, new MenuDiscardConfirmDelegate(_view), WatchUi.SLIDE_UP);
         }
     }
 
@@ -398,22 +403,24 @@ class CatalogPickerDelegate extends WatchUi.Menu2InputDelegate {
     }
 }
 
-class MenuDiscardConfirmDelegate extends WatchUi.ConfirmationDelegate {
+class MenuDiscardConfirmDelegate extends WatchUi.Menu2InputDelegate {
 
     private var _view as MainWorkoutView;
 
     public function initialize(view as MainWorkoutView) {
-        ConfirmationDelegate.initialize();
+        Menu2InputDelegate.initialize();
         _view = view;
     }
 
-    public function onResponse(response as WatchUi.Confirm) as Boolean {
-        if (response == WatchUi.CONFIRM_YES) {
-            _view.finalizeDiscard();
-            // Pop ActionMenu and MainWorkoutView back to LaunchMenuView
-            WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
-            WatchUi.popView(WatchUi.SLIDE_RIGHT);
+    public function onSelect(item as WatchUi.MenuItem) as Void {
+        var id = item.getId();
+        if (id == :confirm_discard) {
+            _view.requestDiscardAndExit();
         }
-        return true;
+        WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
+    }
+
+    public function onBack() as Void {
+        WatchUi.popView(WatchUi.SLIDE_DOWN);
     }
 }

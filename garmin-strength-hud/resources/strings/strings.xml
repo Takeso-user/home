@@ -10,6 +10,7 @@
     <string id="SettingRestModeCountdown">Countdown (+Overtime)</string>
     <string id="SettingRestModeFree">Stopwatch (Count Up)</string>
     <string id="SettingAutoRepTitle">Auto Rep Counter (Accel)</string>
+    <string id="SettingVoicePromptsTitle">Headphone Voice Prompts (BLE)</string>
 
     <!-- FIT Contributor Strings -->
     <string id="FitExerciseHashLabel">Exercise ID</string>

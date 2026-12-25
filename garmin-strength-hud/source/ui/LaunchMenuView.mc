@@ -140,9 +140,9 @@ class LaunchMenuView extends WatchUi.View {
         dc.drawCircle(_cx, _cy, _r - 4);
         dc.setPenWidth(1);
 
-        // Top UP arrow indicator
+        // Top UP arrow indicator (fits cleanly inside top chord)
         dc.setColor(0x00BBFF, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(_cx, (_h * 9) / 100, Graphics.FONT_XTINY, "^ UP: Пред. день", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(_cx, (_h * 10) / 100, Graphics.FONT_XTINY, "^ UP: Пред.", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
         // Manual workout counter badge
         dc.setColor(0xAAAAAA, Graphics.COLOR_TRANSPARENT);
@@ -180,14 +180,14 @@ class LaunchMenuView extends WatchUi.View {
 
         // Start CTA
         dc.setColor(0x00EE00, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(_cx, (_h * 72) / 100, Graphics.FONT_SMALL, "START: Начать", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(_cx, (_h * 72) / 100, Graphics.FONT_TINY, "START: Начать", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        // Menu / Sync hint
+        // Menu / Sync hint (sized safely inside lower chord)
         dc.setColor(_statusIsError ? 0xFF4444 : 0x888888, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(_cx, (_h * 82) / 100, Graphics.FONT_XTINY, "MENU: Опции · " + _syncStatus, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(_cx, (_h * 81) / 100, Graphics.FONT_XTINY, "MENU: Опции", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        // Bottom DOWN arrow indicator
+        // Bottom DOWN arrow indicator (fits cleanly inside bottom chord)
         dc.setColor(0x00BBFF, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(_cx, (_h * 91) / 100, Graphics.FONT_XTINY, "v DN: След. день", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(_cx, (_h * 90) / 100, Graphics.FONT_XTINY, "v DN: След.", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 }

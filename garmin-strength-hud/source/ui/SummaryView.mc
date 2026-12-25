@@ -5,6 +5,7 @@ import Toybox.WatchUi;
 class SummaryView extends WatchUi.View {
 
     private var _workoutView as MainWorkoutView;
+    private var _discardPending as Boolean = false;
     private var _cx as Number = 140;
     private var _h as Number = 280;
     private var _r as Number = 140;
@@ -19,6 +20,22 @@ class SummaryView extends WatchUi.View {
         _h = dc.getHeight();
         _cx = w / 2;
         _r = (w < _h ? w : _h) / 2;
+    }
+
+    public function onShow() as Void {
+        if (_discardPending) {
+            _discardPending = false;
+            _workoutView.finalizeDiscard();
+            _workoutView.returnToLaunchScreen();
+        }
+    }
+
+    public function requestDiscard() as Void {
+        _discardPending = true;
+    }
+
+    public function getHeight() as Number {
+        return _h;
     }
 
     public function onUpdate(dc as Graphics.Dc) as Void {
@@ -40,17 +57,17 @@ class SummaryView extends WatchUi.View {
         var volume = _workoutView.getTotalVolumeKg();
 
         dc.setColor(0x00DD66, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(_cx, (_h * 11) / 100, Graphics.FONT_XTINY, "ИТОГИ ТРЕНИРОВКИ", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(_cx, (_h * 12) / 100, Graphics.FONT_XTINY, "ИТОГИ", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(_cx, (_h * 20) / 100, Graphics.FONT_SMALL, plan.title, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(_cx, (_h * 21) / 100, Graphics.FONT_SMALL, plan.title, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
         dc.setColor(0x333333, Graphics.COLOR_TRANSPARENT);
-        dc.drawLine(_cx - 95, (_h * 27) / 100, _cx + 95, (_h * 27) / 100);
+        dc.drawLine(_cx - 95, (_h * 28) / 100, _cx + 95, (_h * 28) / 100);
 
         // Total duration hero
         dc.setColor(0x00BBFF, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(_cx, (_h * 37) / 100, Graphics.FONT_NUMBER_MILD, totalTime, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(_cx, (_h * 38) / 100, Graphics.FONT_NUMBER_MILD, totalTime, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
         // Stats breakdown
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
@@ -58,7 +75,7 @@ class SummaryView extends WatchUi.View {
             _cx,
             (_h * 50) / 100,
             Graphics.FONT_SMALL,
-            "Упр: " + doneEx.format("%d") + "/" + totalEx.format("%d") + "  ·  Сеты: " + sets.format("%d"),
+            "Упр: " + doneEx.format("%d") + "/" + totalEx.format("%d") + " · Сеты: " + sets.format("%d"),
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
         );
 
@@ -67,71 +84,96 @@ class SummaryView extends WatchUi.View {
             _cx,
             (_h * 60) / 100,
             Graphics.FONT_SMALL,
-            "Повт: " + reps.format("%d") + "  ·  " + volume.format("%.0f") + " kg",
+            "Повт: " + reps.format("%d") + " · " + volume.format("%.0f") + " kg",
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
         );
 
         dc.setColor(0x333333, Graphics.COLOR_TRANSPARENT);
-        dc.drawLine(_cx - 95, (_h * 69) / 100, _cx + 95, (_h * 69) / 100);
+        dc.drawLine(_cx - 90, (_h * 68) / 100, _cx + 90, (_h * 68) / 100);
 
-        // Save / Discard prompts
+        // Save / Discard prompts sized strictly inside the 280x280 circular chord
         dc.setColor(0x00EE00, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(_cx, (_h * 77) / 100, Graphics.FONT_SMALL, "START: Сохранить FIT", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(_cx, (_h * 76) / 100, Graphics.FONT_TINY, "START: Сохранить", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
         dc.setColor(0xFF5555, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(_cx, (_h * 87) / 100, Graphics.FONT_XTINY, "DOWN: Discard · BACK: Назад", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(_cx, (_h * 86) / 100, Graphics.FONT_XTINY, "DN: Discard", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 }
 
 class SummaryDelegate extends WatchUi.BehaviorDelegate {
 
     private var _workoutView as MainWorkoutView;
+    private var _summaryView as SummaryView;
 
-    public function initialize(workoutView as MainWorkoutView) {
+    public function initialize(workoutView as MainWorkoutView, summaryView as SummaryView) {
         BehaviorDelegate.initialize();
         _workoutView = workoutView;
+        _summaryView = summaryView;
     }
 
-    // START: Save FIT session and return to Launch screen
+    // START: Save FIT session and switch directly back to LaunchMenuView
     public function onSelect() as Boolean {
         _workoutView.finalizeSave();
-        // Pop SummaryView and MainWorkoutView back to LaunchMenuView
-        WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
-        WatchUi.popView(WatchUi.SLIDE_RIGHT);
+        _workoutView.returnToLaunchScreen();
         return true;
     }
 
     // DOWN: Prompt before discarding workout
     public function onNextPage() as Boolean {
-        var dialog = new WatchUi.Confirmation("Удалить тренировку?");
-        WatchUi.pushView(dialog, new DiscardConfirmDelegate(_workoutView), WatchUi.SLIDE_UP);
+        promptDiscard();
         return true;
     }
 
-    // BACK: Return to workout in case user wasn't ready to finish
+    // BACK: Return to the live workout in case user wasn't ready to finish
     public function onBack() as Boolean {
         _workoutView.resumeFromSummary();
-        WatchUi.popView(WatchUi.SLIDE_RIGHT);
+        WatchUi.switchToView(
+            _workoutView,
+            new MainWorkoutDelegate(_workoutView, _workoutView.getSyncService()),
+            WatchUi.SLIDE_RIGHT
+        );
         return true;
+    }
+
+    // Touchscreen support: tap green Save area (68%..82%) or red Discard area (>82%)
+    public function onTap(clickEvent as WatchUi.ClickEvent) as Boolean {
+        var coords = clickEvent.getCoordinates();
+        var y = coords[1];
+        var h = _summaryView.getHeight();
+        if (y >= (h * 82) / 100) {
+            promptDiscard();
+            return true;
+        } else if (y >= (h * 68) / 100) {
+            return onSelect();
+        }
+        return false;
+    }
+
+    private function promptDiscard() as Void {
+        var confirmMenu = new WatchUi.Menu2({ :title => "Удалить? (Discard)" });
+        confirmMenu.addItem(new WatchUi.MenuItem("Нет — вернуться", "Назад к итогам", :cancel_discard, null));
+        confirmMenu.addItem(new WatchUi.MenuItem("ДА — Discard", "Удалить без сохр.", :confirm_discard, null));
+        WatchUi.pushView(confirmMenu, new SummaryDiscardDelegate(_summaryView), WatchUi.SLIDE_UP);
     }
 }
 
-class DiscardConfirmDelegate extends WatchUi.ConfirmationDelegate {
+class SummaryDiscardDelegate extends WatchUi.Menu2InputDelegate {
 
-    private var _workoutView as MainWorkoutView;
+    private var _summaryView as SummaryView;
 
-    public function initialize(workoutView as MainWorkoutView) {
-        ConfirmationDelegate.initialize();
-        _workoutView = workoutView;
+    public function initialize(summaryView as SummaryView) {
+        Menu2InputDelegate.initialize();
+        _summaryView = summaryView;
     }
 
-    public function onResponse(response as WatchUi.Confirm) as Boolean {
-        if (response == WatchUi.CONFIRM_YES) {
-            _workoutView.finalizeDiscard();
-            // Pop SummaryView and MainWorkoutView (Confirmation pops itself automatically)
-            WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
-            WatchUi.popView(WatchUi.SLIDE_RIGHT);
+    public function onSelect(item as WatchUi.MenuItem) as Void {
+        if (item.getId() == :confirm_discard) {
+            _summaryView.requestDiscard();
         }
-        return true;
+        WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
+    }
+
+    public function onBack() as Void {
+        WatchUi.popView(WatchUi.SLIDE_DOWN);
     }
 }

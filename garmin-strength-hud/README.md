@@ -136,6 +136,38 @@
 
 ---
 
+### 11. Голосовые подсказки в наушники по Bluetooth (`Communications.transmit`)
+На самих часах всегда работает **только вибрация** (без пищалки), а для голосовых подсказок в наушники через приложение-компаньон на телефоне встроен передатчик [VoicePromptService.mc](./source/services/VoicePromptService.mc):
+- Включается/выключается пунктом **`Голос (BLE)`** в стартовом меню, меню тренировки и настройках Connect IQ (`voicePrompts`).
+- Отправляет структурированный JSON-пакет через `Communications.transmit()` (только когда телефон подключён по BLE; если компаньон не установлен — ошибки игнорируются бесшумно):
+```json
+{
+  "v": 1,
+  "type": "voice_prompt",
+  "event": "warn_10s",
+  "lang": "ru-RU",
+  "text": "Осталось 10 секунд. Готовься к подходу 3 из 4.",
+  "ts": 1798214000
+}
+```
+- **События озвучки**: `workout_start`, `transition` (название следующего упражнения, подходы, повторы, вес), `set_start`, `switch_arm` (смена руки без паузы), `rest_start`, `warn_10s`, `rest_done`, `transition_done`, `warmup_done`, `cooldown_done`, `rest_minute` (в режиме секундомера), `pause`, `resume`, `workout_done` (итоговые подходы и тоннаж).
+- В консоли симулятора каждое событие также печатается в формате `[VOICE:<event>] <текст>`.
+- Подробная кроссплатформенная спецификация протокола: [`companion/PROTOCOL.md`](./companion/PROTOCOL.md).
+
+#### Компаньон для iPhone (`companion/ios/`)
+Готовый Xcode-проект на SwiftUI с официальным **Garmin Connect IQ iOS SDK 1.8.0** (Swift Package Manager) и `AVSpeechSynthesizer` с **audio ducking** (приглушает музыку в AirPods/Bluetooth-наушниках на время фразы и работает в фоне при заблокированном экране):
+1. Откройте [`companion/ios/StrengthHudCompanion.xcodeproj`](./companion/ios/StrengthHudCompanion.xcodeproj) в Xcode.
+2. Вкладка **Signing & Capabilities** → выберите ваш Apple ID в поле **Team**.
+3. Подключите iPhone по кабелю и нажмите **Run (`⌘R`)**.
+4. На iPhone нажмите **«Выбрать часы»** (откроется Garmin Connect для привязки `fēnix 7X`) и **«Тест голоса»** для проверки в наушниках.
+
+#### Компаньон для Android (`companion/android/`)
+Готовый Kotlin/Gradle-проект с официальным **Garmin Connect IQ Android SDK (`2.3.0`)**, фоновым `ForegroundService` и `TextToSpeech` с `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`, использующий тот же протокол [`companion/PROTOCOL.md`](./companion/PROTOCOL.md):
+1. Откройте папку [`companion/android`](./companion/android) в Android Studio.
+2. Подключите Android-смартфон с установленным Garmin Connect Mobile и нажмите **Run**.
+
+---
+
 ## Управление кнопками и экраном (Fenix 7X + Симулятор)
 
 > **Важно про симулятор Garmin:** в симуляторе вибрация часов (`Attention.vibrate`) отображается как **визуальная тряска корпуса часов** — это нормально и означает, что сработал виброотклик старта/конца подхода или таймера!

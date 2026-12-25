@@ -25,6 +25,7 @@ class MainWorkoutView extends WatchUi.View {
     private var _syncService as SyncService;
     private var _repCounter as RepCounter;
     private var _fitRecorder as FitRecorder;
+    private var _voice as VoicePromptService;
     private var _timer as Timer.Timer;
 
     // Core Workout State
@@ -57,6 +58,10 @@ class MainWorkoutView extends WatchUi.View {
     private var _isPaused as Boolean = false;
     private var _pauseElapsedSec as Number = 0;
     private var _pausedDuringActiveSet as Boolean = false;
+
+    // Deferred view transitions (executed cleanly in onShow after submenus pop)
+    private var _exitToLaunchPending as Boolean = false;
+    private var _openSummaryPending as Boolean = false;
 
     // Alert deduplication flags
     private var _warn10Fired as Boolean = false;
@@ -102,10 +107,12 @@ class MainWorkoutView extends WatchUi.View {
         _restMode = syncService.getConfiguredRestMode();
         _repCounter = new RepCounter(syncService.getAutoRepEnabled(), method(:onAutoRepDetected));
         _fitRecorder = new FitRecorder();
+        _voice = new VoicePromptService(syncService.getVoicePromptsEnabled());
         _timer = new Timer.Timer();
 
         // Start native FIT strength recording immediately
         _fitRecorder.startSession(plan.title);
+        _voice.sayWorkoutStart(plan);
 
         // Determine initial state: Warm-up (10 min) or Ready at Exercise 1
         if (plan.warmupSec > 0) {
@@ -139,6 +146,35 @@ class MainWorkoutView extends WatchUi.View {
         _cachedTitleRaw = "";
     }
 
+    public function onShow() as Void {
+        if (_exitToLaunchPending) {
+            _exitToLaunchPending = false;
+            returnToLaunchScreen();
+            return;
+        }
+        if (_openSummaryPending) {
+            _openSummaryPending = false;
+            openSummary();
+            return;
+        }
+    }
+
+    public function requestDiscardAndExit() as Void {
+        finalizeDiscard();
+        _exitToLaunchPending = true;
+    }
+
+    public function requestOpenSummary() as Void {
+        _openSummaryPending = true;
+    }
+
+    public function returnToLaunchScreen() as Void {
+        stopTimers();
+        var launchView = new LaunchMenuView(_syncService);
+        var launchDelegate = new LaunchMenuDelegate(launchView, _syncService);
+        WatchUi.switchToView(launchView, launchDelegate, WatchUi.SLIDE_RIGHT);
+    }
+
     public function stopTimers() as Void {
         _timer.stop();
         _repCounter.stopSet();
@@ -155,7 +191,9 @@ class MainWorkoutView extends WatchUi.View {
     public function getTotalVolumeKg() as Float { return _totalVolumeKg; }
     public function getRestMode() as WorkoutModels.RestMode { return _restMode; }
     public function getAutoRepEnabled() as Boolean { return _repCounter.isEnabled(); }
+    public function getVoicePromptsEnabled() as Boolean { return _voice.isEnabled(); }
     public function canRollbackToRest() as Boolean { return _canRollbackToRest; }
+    public function getSyncService() as SyncService { return _syncService; }
     public function isPaused() as Boolean { return _isPaused; }
     public function getHeight() as Number { return _h; }
 
@@ -218,6 +256,7 @@ class MainWorkoutView extends WatchUi.View {
         }
         _fitRecorder.pauseSession();
         vibrateDouble(60, 120);
+        _voice.sayPause(true);
         WatchUi.requestUpdate();
     }
 
@@ -234,6 +273,7 @@ class MainWorkoutView extends WatchUi.View {
         }
         _pausedDuringActiveSet = false;
         vibrateSingle(75, 160);
+        _voice.sayPause(false);
         showToast("Продолжаем!");
     }
 
@@ -245,6 +285,7 @@ class MainWorkoutView extends WatchUi.View {
             // Free stopwatch mode: gentle single pulse every 60 seconds
             if (_phaseSec > 0 && (_phaseSec % 60) == 0) {
                 vibrateSingle(45, 120);
+                _voice.sayFreeRestMinute(_phaseSec);
             }
             return;
         }
@@ -254,9 +295,11 @@ class MainWorkoutView extends WatchUi.View {
             if (remaining == 10 && !_warn10Fired) {
                 _warn10Fired = true;
                 vibrateSingle(50, 120);
+                _voice.sayWarn10(_state, getCurrentExercise());
             } else if (remaining <= 0 && !_zeroFired) {
                 _zeroFired = true;
                 vibrateDouble(90, 220);
+                _voice.sayTimerDone(_state, getCurrentExercise());
             }
         }
     }
@@ -296,6 +339,7 @@ class MainWorkoutView extends WatchUi.View {
             _canRollbackToRest = false;
             if (_plan.transitionRestSec > 0) {
                 enterState(WorkoutModels.STATE_TRANSITION, _plan.transitionRestSec);
+                _voice.sayTransition(getCurrentExercise(), false, _plan.transitionRestSec);
             } else {
                 enterState(WorkoutModels.STATE_READY, 0);
             }
@@ -394,6 +438,7 @@ class MainWorkoutView extends WatchUi.View {
         _lastSetEditable = false;
         _repCounter.startSet();
         vibrateSingle(70, 140);
+        _voice.saySetStart(ex, ex.completedSets + 1);
         enterState(WorkoutModels.STATE_ACTIVE_SET, 0);
     }
 
@@ -465,6 +510,7 @@ class MainWorkoutView extends WatchUi.View {
             _repCounter.startSet();
             _phaseSec = 0;
             vibrateDouble(60, 100);
+            _voice.saySwitchArm();
             showToast("Смена руки: 2/2");
             return;
         }
@@ -523,6 +569,7 @@ class MainWorkoutView extends WatchUi.View {
                 _transitionToCooldown = false;
                 if (_plan.transitionRestSec > 0) {
                     enterState(WorkoutModels.STATE_TRANSITION, _plan.transitionRestSec);
+                    _voice.sayTransition(getCurrentExercise(), false, _plan.transitionRestSec);
                 } else {
                     enterState(WorkoutModels.STATE_READY, 0);
                 }
@@ -532,6 +579,7 @@ class MainWorkoutView extends WatchUi.View {
                 if (_plan.cooldownSec > 0) {
                     if (_plan.transitionRestSec > 0) {
                         enterState(WorkoutModels.STATE_TRANSITION, _plan.transitionRestSec);
+                        _voice.sayTransition(null, true, _plan.transitionRestSec);
                     } else {
                         enterState(WorkoutModels.STATE_COOLDOWN, _plan.cooldownSec);
                     }
@@ -542,6 +590,7 @@ class MainWorkoutView extends WatchUi.View {
         } else {
             // Intra-set rest (e.g., 1:30)
             enterState(WorkoutModels.STATE_REST, ex.restSec);
+            _voice.sayRestStart(ex.restSec, ex.completedSets, ex.targetSets);
         }
     }
 
@@ -914,14 +963,22 @@ class MainWorkoutView extends WatchUi.View {
         showToast(next ? "Авто-повт: ВКЛ" : "Авто-повт: ВЫКЛ");
     }
 
+    public function toggleVoicePrompts() as Void {
+        var next = !_voice.isEnabled();
+        _voice.setEnabled(next);
+        _syncService.setVoicePromptsEnabled(next);
+        showToast(next ? "Голос BLE: ВКЛ" : "Голос BLE: ВЫКЛ");
+    }
+
     public function openSummary() as Void {
         _repCounter.stopSet();
         _timer.stop();
         _stateBeforeSummary = _state;
         _state = WorkoutModels.STATE_SUMMARY;
+        _voice.sayWorkoutDone(_completedSets.size(), _totalVolumeKg);
         var summaryView = new SummaryView(self);
-        var summaryDelegate = new SummaryDelegate(self);
-        WatchUi.pushView(summaryView, summaryDelegate, WatchUi.SLIDE_LEFT);
+        var summaryDelegate = new SummaryDelegate(self, summaryView);
+        WatchUi.switchToView(summaryView, summaryDelegate, WatchUi.SLIDE_LEFT);
     }
 
     public function resumeFromSummary() as Void {
@@ -1189,10 +1246,10 @@ class MainWorkoutView extends WatchUi.View {
         var badgeStr = "";
 
         if (_state == WorkoutModels.STATE_WARMUP) {
-            titleStr = "Ходьба на дорожке";
+            titleStr = "Ходьба: дорожка";
             badgeStr = "РАЗМИНКА · " + (_plan.warmupSec / 60).format("%d") + " МИН";
         } else if (_state == WorkoutModels.STATE_COOLDOWN) {
-            titleStr = "Ходьба на дорожке";
+            titleStr = "Ходьба: дорожка";
             badgeStr = "ЗАМИНКА · " + (_plan.cooldownSec / 60).format("%d") + " МИН";
         } else if (_state == WorkoutModels.STATE_TRANSITION) {
             if (_transitionToCooldown) {
@@ -1413,10 +1470,10 @@ class MainWorkoutView extends WatchUi.View {
         dc.drawLine(_cx - ((_w * 40) / 100), _yDiv3, _cx + ((_w * 40) / 100), _yDiv3);
 
         dc.setColor(COL_ACTIVE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(_cx, _ySecondary, Graphics.FONT_SMALL, "START: Продолжить", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(_cx, _ySecondary, Graphics.FONT_TINY, "START: Продолжить", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
         dc.setColor(0x00BBFF, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(_cx, _yHint, Graphics.FONT_XTINY, "BACK/MENU: Сохр. / Discard", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(_cx, _yHint, Graphics.FONT_XTINY, "BACK: Меню / Discard", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
         dc.setColor(COL_MUTED, Graphics.COLOR_TRANSPARENT);
         dc.drawText(_cx, _yFooter, Graphics.FONT_XTINY, getClockText(), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
@@ -1425,17 +1482,17 @@ class MainWorkoutView extends WatchUi.View {
     private function drawHintLine(dc as Graphics.Dc) as Void {
         var hint = "";
         if (_state == WorkoutModels.STATE_ACTIVE_SET) {
-            hint = "START: Конец  |  MENU: Заново";
+            hint = "START: Стоп · MENU";
         } else if (_state == WorkoutModels.STATE_REST) {
-            hint = "START: След.  |  BACK: Редакт.";
+            hint = "START: Сет · BACK";
         } else if (_state == WorkoutModels.STATE_TRANSITION) {
-            hint = "START: Старт  |  BACK: Редакт.";
+            hint = "START · BACK: Меню";
         } else if (_state == WorkoutModels.STATE_READY) {
-            hint = "UP/DN: Вес  |  BACK: Редакт.";
+            hint = "UP/DN: Вес · BACK";
         } else if (_state == WorkoutModels.STATE_WARMUP) {
-            hint = "START: Далее  |  BACK: Меню";
+            hint = "START · BACK: Меню";
         } else if (_state == WorkoutModels.STATE_COOLDOWN) {
-            hint = "START: Финиш  |  BACK: Меню";
+            hint = "START · BACK: Меню";
         }
 
         dc.setColor(0x00BBFF, Graphics.COLOR_TRANSPARENT);

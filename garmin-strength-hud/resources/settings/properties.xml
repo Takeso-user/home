@@ -4,4 +4,5 @@
     <property id="transitionRestSec" type="number">240</property>
     <property id="restMode" type="number">0</property>
     <property id="autoRepCount" type="boolean">true</property>
+    <property id="voicePrompts" type="boolean">false</property>
 </properties>

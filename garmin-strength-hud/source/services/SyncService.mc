@@ -170,6 +170,24 @@ class SyncService {
         }
     }
 
+    public function getVoicePromptsEnabled() as Boolean {
+        try {
+            var val = Application.Properties.getValue("voicePrompts");
+            if (val instanceof Boolean) {
+                return val;
+            }
+        } catch (ex) {
+        }
+        return false;
+    }
+
+    public function setVoicePromptsEnabled(enabled as Boolean) as Void {
+        try {
+            Application.Properties.setValue("voicePrompts", enabled);
+        } catch (ex) {
+        }
+    }
+
     public function getLastSyncLabel() as String {
         var ts = Application.Storage.getValue(STORAGE_KEY_LAST_SYNC);
         if (ts instanceof Number && ts > 0) {
