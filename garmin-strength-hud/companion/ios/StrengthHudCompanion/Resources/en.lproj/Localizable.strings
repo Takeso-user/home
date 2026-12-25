@@ -83,9 +83,9 @@
 "watch.smart_progression" = "Smart Weight Progression (+2.5kg / +5lb)";
 "watch.live_log" = "Recent Watch Events";
 "watch.live_empty" = "Start Strength HUD on your Garmin watch to see live BLE events here.";
-"watch.cloud_section" = "Cloud Sync Code (Fallback)";
-"watch.cloud_desc" = "Upload plans to Railway Sync API and enter the 6-char code in Garmin Connect IQ Settings if BLE is unavailable.";
-"watch.cloud_generate" = "Generate / Update Sync Code";
+"watch.cloud_section" = "Watch Pairing & Cloud Sync";
+"watch.cloud_desc" = "On your Garmin watch press MENU → Pair Watch, scan the QR code or enter the 6-char code once.";
+"watch.cloud_generate" = "Push Plans to Paired Watch (Cloud)";
 "watch.cloud_code_label" = "Your Sync Code";
 "watch.cloud_copy" = "Copy";
 "watch.cloud_copied" = "Sync Code copied to clipboard";

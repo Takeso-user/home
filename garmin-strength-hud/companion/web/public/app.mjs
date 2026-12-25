@@ -429,9 +429,6 @@ function renderAll() {
   renderEditor();
   updateByteBudget();
   renderPairStatus();
-  if (state.code && !state.watchId) {
-    showSyncCodeResult(state.code, `${location.origin}/?share=${state.code}`);
-  }
 }
 
 function showPushConfirm(message, shareUrl = "") {
@@ -447,17 +444,6 @@ function showPushConfirm(message, shareUrl = "") {
     anchor.textContent = shareUrl;
   } else {
     shareRow.classList.add("hidden");
-  }
-}
-
-function showSyncCodeResult(code, shareUrl) {
-  const box = document.getElementById("syncResultBox");
-  box.classList.remove("hidden");
-  document.getElementById("syncCodeDisplay").textContent = code;
-  const anchor = document.getElementById("shareLinkAnchor");
-  if (anchor && shareUrl) {
-    anchor.href = shareUrl;
-    anchor.textContent = shareUrl;
   }
 }
 
@@ -660,11 +646,9 @@ function renderPairStatus() {
   const logsBtn = document.getElementById("btnLoadLogs");
   const proBox = document.getElementById("proUnlockBox");
   const proLink = document.getElementById("proCheckoutLink");
-  const legacyDetails = document.getElementById("legacySyncDetails");
 
   if (state.watchId && state.workspaceId) {
     statusBox.classList.remove("hidden");
-    legacyDetails?.classList.add("hidden");
     const shortId = `${state.watchId.slice(0, 6)}…${state.watchId.slice(-4)}`;
     const lbl = {
       en: state.isPro ? `✓ Paired Watch ${shortId} · PRO Lifetime` : `✓ Paired Watch ${shortId} · Trial (3 custom runs)`,
@@ -684,7 +668,6 @@ function renderPairStatus() {
     statusBox.classList.add("hidden");
     logsBtn.classList.add("hidden");
     proBox.classList.add("hidden");
-    legacyDetails?.classList.remove("hidden");
   }
 }
 
@@ -849,22 +832,6 @@ document.getElementById("btnShareLink").addEventListener("click", async () => {
   }
 });
 
-document.getElementById("btnLegacyCode").addEventListener("click", async () => {
-  const btn = document.getElementById("btnLegacyCode");
-  btn.disabled = true;
-  try {
-    const data = await publishShareBundle();
-    showSyncCodeResult(data.code, data.shareUrl);
-  } catch (err) {
-    alert(`Sync failed: ${err.message}`);
-  } finally {
-    btn.disabled = false;
-  }
-});
-
-document.getElementById("btnCopyCode").addEventListener("click", () => {
-  if (state.code) navigator.clipboard?.writeText(state.code);
-});
 document.getElementById("btnCopyShare").addEventListener("click", () => {
   const href = document.getElementById("shareLinkAnchor").href;
   if (href) navigator.clipboard?.writeText(href);

@@ -67,9 +67,9 @@
     <string name="watch_language">Język</string>
     <string name="watch_smart_progression">Auto-progresja ciężaru</string>
     <string name="watch_live_log">Zdarzenia z zegarka</string>
-    <string name="watch_cloud_section">Kod chmury Sync Code (Zapasowy)</string>
-    <string name="watch_cloud_desc">Wyślij plany do Railway Sync API i wpisz 6-znakowy kod w ustawieniach Garmin Connect IQ, jeśli BLE nie działa.</string>
-    <string name="watch_cloud_generate">Generuj / Aktualizuj Sync Code</string>
+    <string name="watch_cloud_section">Parowanie zegarka i Chmura</string>
+    <string name="watch_cloud_desc">Na zegarku Garmin naciśnij MENU → Paruj zegarek, zeskanuj QR lub wpisz 6-znakowy kod raz.</string>
+    <string name="watch_cloud_generate">Wyślij plany na zegarek (Chmura)</string>
     <string name="watch_cloud_code_label">Twój Sync Code</string>
     <string name="watch_cloud_copy">Kopiuj</string>
     <string name="watch_cloud_copied">Sync Code skopiowany do schowka</string>

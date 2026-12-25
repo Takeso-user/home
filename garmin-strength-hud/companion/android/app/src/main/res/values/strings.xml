@@ -67,9 +67,9 @@
     <string name="watch_language">Language</string>
     <string name="watch_smart_progression">Smart Weight Progression</string>
     <string name="watch_live_log">Recent Watch Events</string>
-    <string name="watch_cloud_section">Cloud Sync Code (Fallback)</string>
-    <string name="watch_cloud_desc">Upload plans to Railway Sync API and enter the 6-char code in Garmin Connect IQ Settings if BLE is unavailable.</string>
-    <string name="watch_cloud_generate">Generate / Update Sync Code</string>
+    <string name="watch_cloud_section">Watch Pairing &amp; Cloud Sync</string>
+    <string name="watch_cloud_desc">On your Garmin watch press MENU → Pair Watch and scan the QR code or enter the 6-char code once.</string>
+    <string name="watch_cloud_generate">Push Plans to Paired Watch (Cloud)</string>
     <string name="watch_cloud_code_label">Your Sync Code</string>
     <string name="watch_cloud_copy">Copy</string>
     <string name="watch_cloud_copied">Sync Code copied to clipboard</string>

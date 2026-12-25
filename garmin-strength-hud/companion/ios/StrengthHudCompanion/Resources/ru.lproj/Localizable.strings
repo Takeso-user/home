@@ -83,9 +83,9 @@
 "watch.smart_progression" = "Умная прогрессия весов (+2.5кг / +5lb)";
 "watch.live_log" = "События с часов";
 "watch.live_empty" = "Запустите Strength HUD на часах Garmin — события появятся здесь.";
-"watch.cloud_section" = "Облачный Sync Code (Резерв)";
-"watch.cloud_desc" = "Загрузите планы в Railway Sync API и введите 6-значный код в настройках Garmin Connect IQ, если BLE недоступен.";
-"watch.cloud_generate" = "Создать / Обновить Sync Code";
+"watch.cloud_section" = "Привязка часов и Облако";
+"watch.cloud_desc" = "На часах Garmin нажмите MENU → Привязать часы, отсканируйте QR-код или введите 6 знаков 1 раз.";
+"watch.cloud_generate" = "Отправить планы на часы (Облако)";
 "watch.cloud_code_label" = "Ваш Sync Code";
 "watch.cloud_copy" = "Копировать";
 "watch.cloud_copied" = "Sync Code скопирован в буфер";

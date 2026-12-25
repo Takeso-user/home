@@ -80,15 +80,12 @@ fun WatchVoiceScreen(
     var apiBaseUrl by remember {
         mutableStateOf(cloudPrefs.getString("api_base", CloudSyncClient.DEFAULT_API_BASE_URL) ?: CloudSyncClient.DEFAULT_API_BASE_URL)
     }
-    var cloudCode by remember { mutableStateOf(cloudPrefs.getString("sync_code", "") ?: "") }
-    var cloudEditToken by remember { mutableStateOf(cloudPrefs.getString("edit_token", "") ?: "") }
     var workspaceId by remember { mutableStateOf(cloudPrefs.getString("workspace_id", "") ?: "") }
     var workspaceToken by remember { mutableStateOf(cloudPrefs.getString("workspace_token", "") ?: "") }
     var pairedWatchId by remember { mutableStateOf(cloudPrefs.getString("paired_watch_id", "") ?: "") }
     var pairCodeInput by remember { mutableStateOf("") }
     var isUploadingCloud by remember { mutableStateOf(false) }
     var cloudStatus by remember { mutableStateOf("") }
-    val copiedLabel = stringResource(R.string.watch_cloud_copied)
 
     LaunchedEffect(uiState.pendingPairCode) {
         val incoming = uiState.pendingPairCode
@@ -285,76 +282,41 @@ fun WatchVoiceScreen(
                                 color = Color(0xFF00DD66),
                                 fontWeight = FontWeight.Bold
                             )
-                        }
-                        OutlinedButton(
-                            onClick = {
-                                if (isUploadingCloud || store.plans.isEmpty()) return@OutlinedButton
-                                isUploadingCloud = true
-                                cloudStatus = ""
-                                val plansSnap = store.plans.toList()
-                                val catalogSnap = store.allCatalogExercises
-                                val langSnap = store.appLanguage.resolvedCode()
-                                val baseSnap = apiBaseUrl
-                                val codeSnap = cloudCode.ifBlank { null }
-                                val tokenSnap = cloudEditToken.ifBlank { null }
+                            OutlinedButton(
+                                onClick = {
+                                    if (isUploadingCloud || store.plans.isEmpty() || workspaceId.isBlank() || workspaceToken.isBlank()) return@OutlinedButton
+                                    isUploadingCloud = true
+                                    cloudStatus = ""
+                                    val plansSnap = store.plans.toList()
+                                    val catalogSnap = store.allCatalogExercises
+                                    val langSnap = store.appLanguage.resolvedCode()
+                                    val baseSnap = apiBaseUrl
+                                    val wsSnap = workspaceId
+                                    val tokSnap = workspaceToken
 
-                                thread(name = "StrengthHudCloudSync") {
-                                    val result = CloudSyncClient.uploadBundleBlocking(
-                                        apiBaseUrl = baseSnap,
-                                        plans = plansSnap,
-                                        catalog = catalogSnap,
-                                        lang = langSnap,
-                                        existingCode = codeSnap,
-                                        editToken = tokenSnap
-                                    )
-                                    Handler(Looper.getMainLooper()).post {
-                                        isUploadingCloud = false
-                                        result.onSuccess { res ->
-                                            cloudCode = res.code
-                                            cloudEditToken = res.editToken
-                                            cloudPrefs.edit()
-                                                .putString("sync_code", res.code)
-                                                .putString("edit_token", res.editToken)
-                                                .apply()
-                                            cloudStatus = "${res.workoutCount} plans · ${res.byteSize} B"
-                                        }.onFailure { err ->
-                                            cloudStatus = err.message ?: "Upload failed"
+                                    thread(name = "StrengthHudCloudPush") {
+                                        val result = CloudSyncClient.pushWorkspacePlansBlocking(
+                                            apiBaseUrl = baseSnap,
+                                            workspaceId = wsSnap,
+                                            editToken = tokSnap,
+                                            plans = plansSnap,
+                                            catalog = catalogSnap,
+                                            lang = langSnap
+                                        )
+                                        Handler(Looper.getMainLooper()).post {
+                                            isUploadingCloud = false
+                                            result.onSuccess { count ->
+                                                cloudStatus = "✓ $count plans saved — press Sync Plan on watch"
+                                            }.onFailure { err ->
+                                                cloudStatus = err.message ?: "Upload failed"
+                                            }
                                         }
                                     }
-                                }
-                            },
-                            enabled = !isUploadingCloud && store.plans.isNotEmpty(),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(stringResource(R.string.watch_cloud_generate))
-                        }
-                        if (cloudCode.isNotBlank()) {
-                            Row(
-                                Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
+                                },
+                                enabled = !isUploadingCloud && store.plans.isNotEmpty(),
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                Column {
-                                    Text(
-                                        stringResource(R.string.watch_cloud_code_label),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = Color.Gray
-                                    )
-                                    Text(
-                                        cloudCode,
-                                        style = MaterialTheme.typography.titleLarge,
-                                        fontFamily = FontFamily.Monospace,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF00DD66)
-                                    )
-                                }
-                                OutlinedButton(
-                                    onClick = {
-                                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                        cm.setPrimaryClip(ClipData.newPlainText("Sync Code", cloudCode))
-                                        cloudStatus = copiedLabel
-                                    }
-                                ) { Text(stringResource(R.string.watch_cloud_copy)) }
+                                Text(stringResource(R.string.watch_cloud_generate))
                             }
                         }
                         if (cloudStatus.isNotBlank()) {

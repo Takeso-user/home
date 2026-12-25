@@ -9,8 +9,6 @@ struct WatchVoiceTabView: View {
     @ObservedObject var speaker: VoiceSpeaker
 
     @AppStorage("cloud_sync_api_base") private var apiBaseUrl: String = CloudSyncClient.defaultApiBaseUrl
-    @AppStorage("cloud_sync_code") private var cloudCode: String = ""
-    @AppStorage("cloud_sync_edit_token") private var cloudEditToken: String = ""
     @AppStorage("cloud_workspace_id") private var workspaceId: String = ""
     @AppStorage("cloud_workspace_token") private var workspaceToken: String = ""
     @AppStorage("cloud_paired_watch_id") private var pairedWatchId: String = ""
@@ -153,44 +151,23 @@ struct WatchVoiceTabView: View {
                         )
                         .font(.caption.bold())
                         .foregroundColor(.green)
-                    }
 
-                    Button {
-                        uploadCloudFallback()
-                    } label: {
-                        HStack {
-                            if isUploadingCloud {
-                                ProgressView()
-                            } else {
-                                Image(systemName: "icloud.and.arrow.up")
+                        Button {
+                            pushPlansToPairedCloud()
+                        } label: {
+                            HStack {
+                                if isUploadingCloud {
+                                    ProgressView()
+                                } else {
+                                    Image(systemName: "icloud.and.arrow.up")
+                                }
+                                Text(LocalizedStringKey("watch.cloud_generate"))
                             }
-                            Text(LocalizedStringKey("watch.cloud_generate"))
+                            .frame(maxWidth: .infinity)
                         }
-                        .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.bordered)
-                    .tint(.cyan)
-                    .disabled(isUploadingCloud || store.plans.isEmpty)
-
-                    if !cloudCode.isEmpty {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(LocalizedStringKey("watch.cloud_code_label"))
-                                    .font(.caption2)
-                                    .foregroundColor(.secondary)
-                                Text(cloudCode)
-                                    .font(.title3.bold().monospaced())
-                                    .foregroundColor(.green)
-                            }
-                            Spacer()
-                            Button {
-                                UIPasteboard.general.string = cloudCode
-                                cloudStatus = NSLocalizedString("watch.cloud_copied", comment: "")
-                            } label: {
-                                Label(LocalizedStringKey("watch.cloud_copy"), systemImage: "doc.on.doc")
-                            }
-                            .buttonStyle(.bordered)
-                        }
+                        .buttonStyle(.bordered)
+                        .tint(.cyan)
+                        .disabled(isUploadingCloud || store.plans.isEmpty)
                     }
 
                     if !cloudStatus.isEmpty {
@@ -350,42 +327,29 @@ struct WatchVoiceTabView: View {
         }
     }
 
-    private func uploadCloudFallback() {
+    private func pushPlansToPairedCloud() {
+        guard !workspaceId.isEmpty && !workspaceToken.isEmpty else { return }
         isUploadingCloud = true
         cloudStatus = ""
         let base = apiBaseUrl
         let plans = store.plans
         let catalog = store.allCatalogExercises
         let lang = store.appLanguage.resolvedCode
-        let existing = cloudCode.isEmpty ? nil : cloudCode
-        let token = cloudEditToken.isEmpty ? nil : cloudEditToken
         let wsId = workspaceId
         let wsTok = workspaceToken
 
         Task {
             do {
-                if !wsId.isEmpty && !wsTok.isEmpty {
-                    _ = try? await CloudSyncClient.pushWorkspacePlans(
-                        apiBaseUrl: base,
-                        workspaceId: wsId,
-                        editToken: wsTok,
-                        plans: plans,
-                        catalog: catalog,
-                        lang: lang
-                    )
-                }
-                let res = try await CloudSyncClient.uploadBundle(
+                let count = try await CloudSyncClient.pushWorkspacePlans(
                     apiBaseUrl: base,
+                    workspaceId: wsId,
+                    editToken: wsTok,
                     plans: plans,
                     catalog: catalog,
-                    lang: lang,
-                    existingCode: existing,
-                    editToken: token
+                    lang: lang
                 )
                 await MainActor.run {
-                    cloudCode = res.code
-                    cloudEditToken = res.editToken
-                    cloudStatus = "\(res.workoutCount) plans · \(res.byteSize) B"
+                    cloudStatus = "✓ \(count) plans saved — press Sync Plan on watch"
                     isUploadingCloud = false
                 }
             } catch {
