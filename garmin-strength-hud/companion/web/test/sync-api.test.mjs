@@ -316,9 +316,9 @@ test("8. Static PWA and store-compliant /privacy & /support routes serve cleanly
   const srv = await startTestServer();
   try {
     const routes = [
-      { url: "/", mime: "text/html", contains: "Strength HUD" },
+      { url: "/", mime: "text/html", contains: 'data-lang="de"' },
       { url: "/privacy", mime: "text/html", contains: "pl.sergiuszmalcew.strengthhud" },
-      { url: "/support", mime: "text/html", contains: "Sync Code" },
+      { url: "/support", mime: "text/html", contains: "Pair Watch" },
       { url: "/manifest.webmanifest", mime: "application/manifest+json", contains: "Strength HUD" },
       { url: "/sw.js", mime: "application/javascript", contains: "CACHE_NAME" }
     ];

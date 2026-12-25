@@ -1,0 +1,220 @@
+<strings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
+    <string id="AppName">Strength HUD</string>
+
+    <!-- Settings Strings -->
+    <string id="SettingSyncCodeTitle">Code Sync Cloud (6 car.)</string>
+    <string id="SettingSyncCodePrompt">ex. K7M492</string>
+    <string id="SettingApiUrlTitle">URL API Sync</string>
+    <string id="SettingApiUrlPrompt">https://strengthhud.link</string>
+    <string id="SettingScheduleUrlTitle">URL JSON du programme</string>
+    <string id="SettingScheduleUrlPrompt">https://.../schedule.json</string>
+    <string id="SettingWeightUnitsTitle">Unité de poids</string>
+    <string id="SettingUnitsAuto">Auto (Montre)</string>
+    <string id="SettingUnitsKg">Kilogrammes (kg)</string>
+    <string id="SettingUnitsLb">Livres (lb)</string>
+    <string id="SettingDefaultRestTitle">Repos par défaut (sec)</string>
+    <string id="SettingTransitionRestTitle">Transition (sec)</string>
+    <string id="SettingRestModeTitle">Mode repos</string>
+    <string id="SettingRestModeCountdown">Compte à rebours (+Dép.)</string>
+    <string id="SettingRestModeFree">Chrono (Croissant)</string>
+    <string id="SettingAutoRepTitle">Compteur auto (Accél.)</string>
+    <string id="SettingVoicePromptsTitle">Coach vocal casque (BLE)</string>
+
+    <!-- FIT Contributor Strings -->
+    <string id="FitExerciseHashLabel">ID Exercice</string>
+    <string id="FitExerciseHashUnits">id</string>
+    <string id="FitSetNumLabel">N° Série</string>
+    <string id="FitSetNumUnits">série</string>
+    <string id="FitRepsLabel">Rép.</string>
+    <string id="FitRepsChart">Rép. par série</string>
+    <string id="FitRepsUnits">rép</string>
+    <string id="FitWeightLabel">Poids</string>
+    <string id="FitWeightChart">Poids de travail</string>
+    <string id="FitWeightUnits">kg</string>
+    <string id="FitSetDurationLabel">Temps série</string>
+    <string id="FitSetDurationUnits">sec</string>
+    <string id="FitRestDurationLabel">Temps repos</string>
+    <string id="FitRestDurationUnits">sec</string>
+    <string id="FitTotalVolumeLabel">Volume total</string>
+    <string id="FitTotalVolumeUnits">kg</string>
+    <string id="FitTotalSetsLabel">Séries totales</string>
+    <string id="FitTotalSetsUnits">séries</string>
+
+    <!-- Common & Units -->
+    <string id="UnitKg">kg</string>
+    <string id="UnitLb">lb</string>
+    <string id="UnitBodyweight">PDC</string>
+    <string id="UnitMinShort">m</string>
+    <string id="UnitSecShort">s</string>
+    <string id="StateOn">OUI</string>
+    <string id="StateOff">NON</string>
+    <string id="LabelCurrent">Act.: </string>
+
+    <!-- Launch Screen -->
+    <string id="LaunchUpPrev">^ UP: Préc.</string>
+    <string id="LaunchDnNext">v DN: Suiv.</string>
+    <string id="LaunchBadgeFmt">SÉANCE </string>
+    <string id="LaunchFreeTitle">Séance Libre</string>
+    <string id="LaunchFreeMeta">Session ouverte</string>
+    <string id="LaunchFreePreview">Choisir du catalogue</string>
+    <string id="LaunchStartCta">START: Lancer</string>
+    <string id="LaunchMenuHint">MENU: Options</string>
+    <string id="LaunchExShort">ex</string>
+    <string id="LaunchWarmShort">E</string>
+    <string id="LaunchCoolShort">R</string>
+    <string id="LaunchStartSelected">Lancer la séance</string>
+    <string id="LaunchPickWorkout">Toutes séances</string>
+    <string id="LaunchPickSub">Choisir la liste</string>
+    <string id="LaunchSyncPlan">Synchro plan</string>
+    <string id="LaunchRestTimer">Chrono repos</string>
+    <string id="LaunchAutoRep">Auto Rép.</string>
+    <string id="LaunchVoiceBle">Voix (BLE)</string>
+    <string id="LaunchWeightUnits">Unités kg/lb</string>
+    <string id="LaunchResumeTitle">Reprendre ?</string>
+    <string id="LaunchResumeItem">Continuer séance</string>
+    <string id="LaunchResumeDiscard">Supprimer</string>
+    <string id="LaunchBuiltIn">Intégré</string>
+    <string id="LaunchBleSynced">Synchro BLE</string>
+
+    <!-- Sync Status -->
+    <string id="SyncInProgress">Synchro...</string>
+    <string id="SyncNoSource">Associez la montre</string>
+    <string id="SyncNoPhone">Pas de téléphone</string>
+    <string id="SyncNotJson">Err: Pas JSON</string>
+    <string id="SyncBadSchema">Err: Schéma</string>
+    <string id="SyncOkPrefix">Synchro (</string>
+    <string id="SyncBleReceived">Synchro BLE OK!</string>
+    <string id="SyncErrNoPhone">Pas tél. (-104)</string>
+    <string id="SyncErrTimeout">Délai (-300)</string>
+    <string id="SyncErrBadJson">Err JSON (-400)</string>
+    <string id="SyncErrTooLarge">Trop gros (-402)</string>
+
+    <!-- Workout HUD -->
+    <string id="HudTotal">TOT </string>
+    <string id="HudWarmup">ÉCHAUFF.</string>
+    <string id="HudCooldown">RETOUR CALME</string>
+    <string id="HudEx">EX </string>
+    <string id="HudCardioTitle">Cardio / Marche</string>
+    <string id="HudNextCooldown">Suiv.: Calme</string>
+    <string id="HudTransCooldown">VERS CALME</string>
+    <string id="HudTrans">SUIVANT</string>
+    <string id="HudSet">SÉRIE </string>
+    <string id="HudWarmupSet">ÉCH </string>
+    <string id="HudReady">PRÊT</string>
+    <string id="HudWork">SÉRIE</string>
+    <string id="HudRest">REPOS</string>
+    <string id="HudAfter">APRÈS </string>
+    <string id="HudSetTime">TEMPS SÉRIE</string>
+    <string id="HudHoldLeft">RESTANT</string>
+    <string id="HudHoldOver">DÉPASSÉ</string>
+    <string id="HudAutoReps">AUTO RÉP.</string>
+    <string id="HudRepsTarget">RÉP / CIBLE</string>
+    <string id="HudUpDnReps">UP/DN Rép: </string>
+    <string id="HudRestOvertime">REPOS DÉPASSÉ</string>
+    <string id="HudRestFree">CHRONO REPOS</string>
+    <string id="HudRestLeft">REPOS RESTANT</string>
+    <string id="HudGoal">Cible: </string>
+    <string id="HudRepsUnit"> rép</string>
+    <string id="HudTwoArms"> x2 bras</string>
+    <string id="HudElapsed">Écoulé: </string>
+    <string id="HudSecRest">Repos: </string>
+    <string id="HudSecSet">Série: </string>
+    <string id="HudSecPrev">Préc.: </string>
+    <string id="HudSecPlan">Plan: </string>
+    <string id="HudSecNext">Suiv.: </string>
+    <string id="HudSecSets">Séries: </string>
+    <string id="HudPausedBadge">PAUSE</string>
+    <string id="HudPausedBanner">|| EN PAUSE ||</string>
+    <string id="HudTimersStopped">Chronos figés</string>
+    <string id="HudStartResume">START: Reprendre</string>
+    <string id="HudBackMenuDiscard">BACK: Menu / Quitter</string>
+    <string id="HudHintActive">START: Stop · MENU</string>
+    <string id="HudHintRest">START: Série · BACK</string>
+    <string id="HudHintReady">UP/DN: Poids · BACK</string>
+    <string id="HudHintMenu">START · BACK: Menu</string>
+
+    <!-- Action Menu & Live Editor -->
+    <string id="MenuControl">Contrôle</string>
+    <string id="MenuPauseTitle">En pause</string>
+    <string id="MenuResume">Reprendre</string>
+    <string id="MenuResumeSub">Continuer séance</string>
+    <string id="MenuPause">Pause</string>
+    <string id="MenuPauseSub">Figer chrono &amp; FIT</string>
+    <string id="MenuRestartSet">Refaire série</string>
+    <string id="MenuRestartSetSub">Remise à 00:00</string>
+    <string id="MenuCancelToRest">Annuler -> Repos</string>
+    <string id="MenuBackToRest">Retour repos</string>
+    <string id="MenuBackToRestSub">Restaurer repos</string>
+    <string id="MenuRedoSet">Refaire dern.</string>
+    <string id="MenuRedoSetSub">Annuler &amp; refaire</string>
+    <string id="MenuEditEx">Modifier ex.</string>
+    <string id="MenuSwitchAdd">Changer / Ajouter</string>
+    <string id="MenuHistory">Historique</string>
+    <string id="MenuDeleteLast">Suppr. dernière</string>
+    <string id="MenuDeleteLastSub">Annuler 1 série</string>
+    <string id="MenuSkipPhase">Passer étape</string>
+    <string id="MenuSkipPhaseSub">Aller au suivant</string>
+    <string id="MenuSaveTemplate">Sauver modèle</string>
+    <string id="MenuSaveTemplateSub">Garder hors-ligne</string>
+    <string id="MenuFinish">Terminer</string>
+    <string id="MenuFinishSub">Résumé &amp; FIT</string>
+    <string id="MenuDiscard">Abandonner</string>
+    <string id="MenuDiscardSub">Effacer sans sauver</string>
+    <string id="MenuDiscardTitle">Abandonner ?</string>
+    <string id="MenuDiscardNo">Non — Retour</string>
+    <string id="MenuDiscardYes">OUI — Effacer</string>
+    <string id="MenuRestCountdown">Rebours (+Dép.)</string>
+    <string id="MenuRestFree">Chrono (Haut)</string>
+    <string id="MenuAutoOn">OUI (Accél.)</string>
+    <string id="MenuAutoOff">NON (Manuel)</string>
+    <string id="MenuVoiceOn">OUI (Audio BLE)</string>
+    <string id="MenuVoiceOff">NON (Muet)</string>
+    <string id="EditWeight">Poids</string>
+    <string id="EditSetsPlus">Séries +1</string>
+    <string id="EditSetsMinus">Séries -1</string>
+    <string id="EditRepsPlus">Cible +1</string>
+    <string id="EditRepsMinus">Cible -1</string>
+    <string id="EditRestPlus">Repos +15s</string>
+    <string id="EditRestMinus">Repos -15s</string>
+    <string id="EditUnilateral">2 bras de suite</string>
+    <string id="EditTimed">Chronométré</string>
+    <string id="EditRemoveEx">Retirer ex.</string>
+    <string id="EditRemoveExSub">Ignorer du plan</string>
+    <string id="EditToggleBw">Poids de corps</string>
+    <string id="EditPlanCatalog">Plan / Catalogue</string>
+    <string id="EditAddCatalog">+ Ajouter ex.</string>
+    <string id="EditCatalogTitle">Catalogue</string>
+    <string id="EditRepsPlus1">Rép. +1</string>
+    <string id="EditRepsMinus1">Rép. -1</string>
+    <string id="EditDeleteSet">Suppr. série</string>
+
+    <!-- Toasts -->
+    <string id="ToastResumed">Repris !</string>
+    <string id="ToastRestarted">Série relancée !</string>
+    <string id="ToastBackRest">Retour au repos</string>
+    <string id="ToastNoRest">Pas de repos</string>
+    <string id="ToastSwitchArm">Changez bras: 2/2</string>
+    <string id="ToastSupersetNext">Superset suiv. !</string>
+    <string id="ToastSetDeleted">Série supprimée</string>
+    <string id="ToastNoSets">Aucune série</string>
+    <string id="ToastExSkipped">Ex. ignoré</string>
+    <string id="ToastSavedTemplate">Modèle sauvé !</string>
+
+    <!-- Summary -->
+    <string id="SummaryTitle">RÉSUMÉ</string>
+    <string id="SummaryStartSave">START: Sauver FIT</string>
+    <string id="SummaryDnDiscard">DN: Effacer</string>
+    <string id="SummaryRepsShort">Rép: </string>
+
+    <!-- Watch-First Pairing & License -->
+    <string id="LaunchPairWatch">Associer montre</string>
+    <string id="LaunchPairSub">QR &amp; code 6 car.</string>
+    <string id="PairTitle">ASSOCIER</string>
+    <string id="PairRequesting">Code en cours...</string>
+    <string id="PairEnterHint">Ouvrir Web / App</string>
+    <string id="PairPairedOk">Montre associée</string>
+    <string id="LicenseProActive">PRO À vie</string>
+    <string id="LicenseTrialPrefix">Essai: </string>
+    <string id="LicenseTrialEnded">Essai terminé</string>
+    <string id="LicenseUnlockHint">Débloquer sur Web</string>
+</strings>

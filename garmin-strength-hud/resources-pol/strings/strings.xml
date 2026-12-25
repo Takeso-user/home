@@ -5,7 +5,7 @@
     <string id="SettingSyncCodeTitle">Kod synchr. chmury (6 zn.)</string>
     <string id="SettingSyncCodePrompt">np. K7M492</string>
     <string id="SettingApiUrlTitle">URL serwera Sync API</string>
-    <string id="SettingApiUrlPrompt">https://api.strengthhud.app</string>
+    <string id="SettingApiUrlPrompt">https://strengthhud.link</string>
     <string id="SettingScheduleUrlTitle">Bezpośredni URL JSON planu</string>
     <string id="SettingScheduleUrlPrompt">https://.../schedule.json</string>
     <string id="SettingWeightUnitsTitle">Jednostki wagi</string>

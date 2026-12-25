@@ -26,8 +26,11 @@
       </div>
       <div class="pill-group" id="langSwitch">
         <button data-lang="en" class="active">EN</button>
-        <button data-lang="ru">RU</button>
+        <button data-lang="de">DE</button>
+        <button data-lang="es">ES</button>
+        <button data-lang="fr">FR</button>
         <button data-lang="pl">PL</button>
+        <button data-lang="ru">RU</button>
       </div>
     </div>
   </header>
@@ -143,11 +146,11 @@
       <h3 data-i18n="modal_catalog">Exercise Library</h3>
       <button class="btn-mini" id="btnCloseCatalog">✕</button>
     </div>
-    <input type="search" id="catalogSearch" placeholder="Search exercises..." />
+    <input type="search" id="catalogSearch" placeholder="Search exercises..." data-i18n-placeholder="search_placeholder" />
     <div id="catalogGrid" class="catalog-grid"></div>
     <hr />
     <div class="custom-ex-row">
-      <input type="text" id="customExName" placeholder="Custom exercise name..." maxlength="26" />
+      <input type="text" id="customExName" placeholder="Custom exercise name..." data-i18n-placeholder="custom_ex_placeholder" maxlength="26" />
       <button id="btnAddCustomEx" class="btn btn-cyan" data-i18n="btn_create_add">+ Add Custom</button>
     </div>
   </dialog>

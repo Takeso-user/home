@@ -1,0 +1,220 @@
+<strings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
+    <string id="AppName">Strength HUD</string>
+
+    <!-- Settings Strings -->
+    <string id="SettingSyncCodeTitle">Código Sync Nube (6 car.)</string>
+    <string id="SettingSyncCodePrompt">ej. K7M492</string>
+    <string id="SettingApiUrlTitle">URL base Sync API</string>
+    <string id="SettingApiUrlPrompt">https://strengthhud.link</string>
+    <string id="SettingScheduleUrlTitle">URL JSON de rutina</string>
+    <string id="SettingScheduleUrlPrompt">https://.../schedule.json</string>
+    <string id="SettingWeightUnitsTitle">Unidades de peso</string>
+    <string id="SettingUnitsAuto">Auto (Reloj)</string>
+    <string id="SettingUnitsKg">Kilogramos (kg)</string>
+    <string id="SettingUnitsLb">Libras (lb)</string>
+    <string id="SettingDefaultRestTitle">Descanso por defecto (seg)</string>
+    <string id="SettingTransitionRestTitle">Transición entre ej. (seg)</string>
+    <string id="SettingRestModeTitle">Modo de descanso</string>
+    <string id="SettingRestModeCountdown">Cuenta atrás (+Extra)</string>
+    <string id="SettingRestModeFree">Cronómetro (Subiendo)</string>
+    <string id="SettingAutoRepTitle">Contador auto rep. (Acel.)</string>
+    <string id="SettingVoicePromptsTitle">Voz en auriculares (BLE)</string>
+
+    <!-- FIT Contributor Strings -->
+    <string id="FitExerciseHashLabel">ID Ejercicio</string>
+    <string id="FitExerciseHashUnits">id</string>
+    <string id="FitSetNumLabel">Núm. Serie</string>
+    <string id="FitSetNumUnits">serie</string>
+    <string id="FitRepsLabel">Reps</string>
+    <string id="FitRepsChart">Reps por serie</string>
+    <string id="FitRepsUnits">reps</string>
+    <string id="FitWeightLabel">Peso</string>
+    <string id="FitWeightChart">Peso de trabajo</string>
+    <string id="FitWeightUnits">kg</string>
+    <string id="FitSetDurationLabel">Tiempo serie</string>
+    <string id="FitSetDurationUnits">seg</string>
+    <string id="FitRestDurationLabel">Descanso</string>
+    <string id="FitRestDurationUnits">seg</string>
+    <string id="FitTotalVolumeLabel">Volumen total</string>
+    <string id="FitTotalVolumeUnits">kg</string>
+    <string id="FitTotalSetsLabel">Series totales</string>
+    <string id="FitTotalSetsUnits">series</string>
+
+    <!-- Common & Units -->
+    <string id="UnitKg">kg</string>
+    <string id="UnitLb">lb</string>
+    <string id="UnitBodyweight">PC</string>
+    <string id="UnitMinShort">m</string>
+    <string id="UnitSecShort">s</string>
+    <string id="StateOn">SÍ</string>
+    <string id="StateOff">NO</string>
+    <string id="LabelCurrent">Act.: </string>
+
+    <!-- Launch Screen -->
+    <string id="LaunchUpPrev">^ UP: Ant.</string>
+    <string id="LaunchDnNext">v DN: Sig.</string>
+    <string id="LaunchBadgeFmt">RUTINA </string>
+    <string id="LaunchFreeTitle">Libre Gym</string>
+    <string id="LaunchFreeMeta">Sesión libre</string>
+    <string id="LaunchFreePreview">Elige cualquier ejercicio</string>
+    <string id="LaunchStartCta">START: Empezar</string>
+    <string id="LaunchMenuHint">MENU: Opciones</string>
+    <string id="LaunchExShort">ej.</string>
+    <string id="LaunchWarmShort">C</string>
+    <string id="LaunchCoolShort">E</string>
+    <string id="LaunchStartSelected">Iniciar rutina</string>
+    <string id="LaunchPickWorkout">Todas las rutinas</string>
+    <string id="LaunchPickSub">Elegir de lista</string>
+    <string id="LaunchSyncPlan">Sincr. plan</string>
+    <string id="LaunchRestTimer">Descanso</string>
+    <string id="LaunchAutoRep">Auto Reps</string>
+    <string id="LaunchVoiceBle">Voz (BLE)</string>
+    <string id="LaunchWeightUnits">Unidades kg/lb</string>
+    <string id="LaunchResumeTitle">¿Reanudar?</string>
+    <string id="LaunchResumeItem">Continuar sesión</string>
+    <string id="LaunchResumeDiscard">Descartar</string>
+    <string id="LaunchBuiltIn">Integrado</string>
+    <string id="LaunchBleSynced">BLE Sync</string>
+
+    <!-- Sync Status -->
+    <string id="SyncInProgress">Sincroniz...</string>
+    <string id="SyncNoSource">Vincula el reloj</string>
+    <string id="SyncNoPhone">Sin teléfono</string>
+    <string id="SyncNotJson">Err: No JSON</string>
+    <string id="SyncBadSchema">Err: Esquema</string>
+    <string id="SyncOkPrefix">Sincr. (</string>
+    <string id="SyncBleReceived">¡BLE Sync OK!</string>
+    <string id="SyncErrNoPhone">Sin tel. (-104)</string>
+    <string id="SyncErrTimeout">Tiempo (-300)</string>
+    <string id="SyncErrBadJson">Err JSON (-400)</string>
+    <string id="SyncErrTooLarge">Muy grande (-402)</string>
+
+    <!-- Workout HUD -->
+    <string id="HudTotal">TOT </string>
+    <string id="HudWarmup">CALENTAM.</string>
+    <string id="HudCooldown">ENFRIAM.</string>
+    <string id="HudEx">EJ </string>
+    <string id="HudCardioTitle">Cardio / Caminar</string>
+    <string id="HudNextCooldown">Sig.: Enfriam.</string>
+    <string id="HudTransCooldown">A ENFRIAM.</string>
+    <string id="HudTrans">SIGUIENTE</string>
+    <string id="HudSet">SERIE </string>
+    <string id="HudWarmupSet">CAL </string>
+    <string id="HudReady">LISTO</string>
+    <string id="HudWork">SERIE</string>
+    <string id="HudRest">DESCANSO</string>
+    <string id="HudAfter">TRAS </string>
+    <string id="HudSetTime">TIEMPO SERIE</string>
+    <string id="HudHoldLeft">RESTANTE</string>
+    <string id="HudHoldOver">EXTRA</string>
+    <string id="HudAutoReps">AUTO REPS</string>
+    <string id="HudRepsTarget">REPS / META</string>
+    <string id="HudUpDnReps">UP/DN Reps: </string>
+    <string id="HudRestOvertime">DESCANSO EXTRA</string>
+    <string id="HudRestFree">CRONÓMETRO</string>
+    <string id="HudRestLeft">DESCANSO</string>
+    <string id="HudGoal">Meta: </string>
+    <string id="HudRepsUnit"> reps</string>
+    <string id="HudTwoArms"> x2 brazos</string>
+    <string id="HudElapsed">Tiempo: </string>
+    <string id="HudSecRest">Desc.: </string>
+    <string id="HudSecSet">Serie: </string>
+    <string id="HudSecPrev">Ant.: </string>
+    <string id="HudSecPlan">Plan: </string>
+    <string id="HudSecNext">Sig.: </string>
+    <string id="HudSecSets">Series: </string>
+    <string id="HudPausedBadge">PAUSA</string>
+    <string id="HudPausedBanner">|| EN PAUSA ||</string>
+    <string id="HudTimersStopped">Reloj pausado</string>
+    <string id="HudStartResume">START: Seguir</string>
+    <string id="HudBackMenuDiscard">BACK: Menú / Salir</string>
+    <string id="HudHintActive">START: Fin · MENÚ</string>
+    <string id="HudHintRest">START: Serie · BACK</string>
+    <string id="HudHintReady">UP/DN: Peso · BACK</string>
+    <string id="HudHintMenu">START · BACK: Menú</string>
+
+    <!-- Action Menu & Live Editor -->
+    <string id="MenuControl">Control</string>
+    <string id="MenuPauseTitle">En pausa</string>
+    <string id="MenuResume">Reanudar</string>
+    <string id="MenuResumeSub">Seguir entrenando</string>
+    <string id="MenuPause">Pausa</string>
+    <string id="MenuPauseSub">Pausar reloj y FIT</string>
+    <string id="MenuRestartSet">Reiniciar serie</string>
+    <string id="MenuRestartSetSub">Poner a 00:00</string>
+    <string id="MenuCancelToRest">Cancelar -> Desc.</string>
+    <string id="MenuBackToRest">Volver al desc.</string>
+    <string id="MenuBackToRestSub">Restaurar descanso</string>
+    <string id="MenuRedoSet">Repetir última</string>
+    <string id="MenuRedoSetSub">Deshacer y repetir</string>
+    <string id="MenuEditEx">Editar ejercicio</string>
+    <string id="MenuSwitchAdd">Cambiar / Añadir</string>
+    <string id="MenuHistory">Historial series</string>
+    <string id="MenuDeleteLast">Borrar última</string>
+    <string id="MenuDeleteLastSub">Deshacer 1 serie</string>
+    <string id="MenuSkipPhase">Saltar fase</string>
+    <string id="MenuSkipPhaseSub">Ir a siguiente</string>
+    <string id="MenuSaveTemplate">Guardar rutina</string>
+    <string id="MenuSaveTemplateSub">Guardar offline</string>
+    <string id="MenuFinish">Finalizar</string>
+    <string id="MenuFinishSub">Resumen y FIT</string>
+    <string id="MenuDiscard">Descartar</string>
+    <string id="MenuDiscardSub">Borrar sin guardar</string>
+    <string id="MenuDiscardTitle">¿Descartar sesión?</string>
+    <string id="MenuDiscardNo">No — Volver</string>
+    <string id="MenuDiscardYes">SÍ — Descartar</string>
+    <string id="MenuRestCountdown">Cuenta atrás (+Ex)</string>
+    <string id="MenuRestFree">Cronómetro</string>
+    <string id="MenuAutoOn">SÍ (Aceleróm.)</string>
+    <string id="MenuAutoOff">NO (Manual)</string>
+    <string id="MenuVoiceOn">SÍ (Audio BLE)</string>
+    <string id="MenuVoiceOff">NO (Silencio)</string>
+    <string id="EditWeight">Peso</string>
+    <string id="EditSetsPlus">Series +1</string>
+    <string id="EditSetsMinus">Series -1</string>
+    <string id="EditRepsPlus">Meta +1</string>
+    <string id="EditRepsMinus">Meta -1</string>
+    <string id="EditRestPlus">Desc. +15s</string>
+    <string id="EditRestMinus">Desc. -15s</string>
+    <string id="EditUnilateral">2 brazos seguidos</string>
+    <string id="EditTimed">Por tiempo</string>
+    <string id="EditRemoveEx">Quitar ejercicio</string>
+    <string id="EditRemoveExSub">Omitir del plan</string>
+    <string id="EditToggleBw">Peso corporal</string>
+    <string id="EditPlanCatalog">Plan / Catálogo</string>
+    <string id="EditAddCatalog">+ Añadir ej.</string>
+    <string id="EditCatalogTitle">Catálogo</string>
+    <string id="EditRepsPlus1">Reps +1</string>
+    <string id="EditRepsMinus1">Reps -1</string>
+    <string id="EditDeleteSet">Borrar serie</string>
+
+    <!-- Toasts -->
+    <string id="ToastResumed">¡Reanudado!</string>
+    <string id="ToastRestarted">¡Serie reiniciada!</string>
+    <string id="ToastBackRest">Vuelta al descanso</string>
+    <string id="ToastNoRest">Sin descanso</string>
+    <string id="ToastSwitchArm">Cambio brazo: 2/2</string>
+    <string id="ToastSupersetNext">¡Superserie sig.!</string>
+    <string id="ToastSetDeleted">Serie borrada</string>
+    <string id="ToastNoSets">Sin series aún</string>
+    <string id="ToastExSkipped">Ejercicio omitido</string>
+    <string id="ToastSavedTemplate">¡Rutina guardada!</string>
+
+    <!-- Summary -->
+    <string id="SummaryTitle">RESUMEN</string>
+    <string id="SummaryStartSave">START: Guardar FIT</string>
+    <string id="SummaryDnDiscard">DN: Descartar</string>
+    <string id="SummaryRepsShort">Reps: </string>
+
+    <!-- Watch-First Pairing & License -->
+    <string id="LaunchPairWatch">Vincular reloj</string>
+    <string id="LaunchPairSub">QR y código 6 car.</string>
+    <string id="PairTitle">VINCULAR</string>
+    <string id="PairRequesting">Obteniendo código...</string>
+    <string id="PairEnterHint">Abrir en Web / App</string>
+    <string id="PairPairedOk">Reloj vinculado</string>
+    <string id="LicenseProActive">PRO Vitalicio</string>
+    <string id="LicenseTrialPrefix">Prueba: </string>
+    <string id="LicenseTrialEnded">Prueba terminada</string>
+    <string id="LicenseUnlockHint">Activar Pro en Web</string>
+</strings>

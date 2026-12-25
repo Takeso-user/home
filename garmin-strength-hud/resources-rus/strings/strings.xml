@@ -5,7 +5,7 @@
     <string id="SettingSyncCodeTitle">Код облач. синхр. (6 симв.)</string>
     <string id="SettingSyncCodePrompt">напр. K7M492</string>
     <string id="SettingApiUrlTitle">URL сервера Sync API</string>
-    <string id="SettingApiUrlPrompt">https://api.strengthhud.app</string>
+    <string id="SettingApiUrlPrompt">https://strengthhud.link</string>
     <string id="SettingScheduleUrlTitle">Прямой URL JSON расписания</string>
     <string id="SettingScheduleUrlPrompt">https://.../schedule.json</string>
     <string id="SettingWeightUnitsTitle">Единицы веса</string>

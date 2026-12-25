@@ -224,8 +224,11 @@ struct WatchVoiceTabView: View {
                     Picker(LocalizedStringKey("watch.language"), selection: $store.appLanguage) {
                         Text("Auto").tag(AppLanguage.auto)
                         Text("English").tag(AppLanguage.en)
-                        Text("Русский").tag(AppLanguage.ru)
+                        Text("Deutsch").tag(AppLanguage.de)
+                        Text("Español").tag(AppLanguage.es)
+                        Text("Français").tag(AppLanguage.fr)
                         Text("Polski").tag(AppLanguage.pl)
+                        Text("Русский").tag(AppLanguage.ru)
                     }
 
                     Toggle(LocalizedStringKey("watch.smart_progression"), isOn: $store.smartProgressionEnabled)

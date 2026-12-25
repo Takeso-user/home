@@ -1,0 +1,79 @@
+<resources>
+    <string name="app_name">Strength HUD</string>
+    <string name="tab_workouts">Trainings</string>
+    <string name="tab_history">Verlauf</string>
+    <string name="tab_watch">Uhr &amp; Sprache</string>
+
+    <string name="workouts_new">Neues Training</string>
+    <string name="workouts_templates">Vorlagen</string>
+    <string name="workouts_import">Plan importieren</string>
+    <string name="workouts_sync_now">Auf Uhr senden</string>
+    <string name="workouts_duplicate">Duplizieren</string>
+    <string name="workouts_delete">Löschen</string>
+    <string name="workouts_export_json">JSON exportieren</string>
+    <string name="workouts_empty">Erstelle dein erstes Training oder wähle eine fertige Vorlage.</string>
+
+    <string name="editor_title">Training bearbeiten</string>
+    <string name="editor_plan_name">Trainingsname</string>
+    <string name="editor_warmup">Aufwärmen (Min.)</string>
+    <string name="editor_transition">Übergang (Sek.)</string>
+    <string name="editor_cooldown">Cooldown (Min.)</string>
+    <string name="editor_add_exercise">Übung hinzufügen</string>
+    <string name="editor_save">Speichern</string>
+    <string name="editor_cancel">Abbrechen</string>
+    <string name="editor_done">Fertig</string>
+    <string name="editor_working_sets">Arbeitssätze</string>
+    <string name="editor_warmup_sets">Aufwärmsätze</string>
+    <string name="editor_target_reps">Ziel-Wdh.</string>
+    <string name="editor_target_sec">Haltezeit (Sek.)</string>
+    <string name="editor_weight">Gewicht</string>
+    <string name="editor_rest_sec">Pause (Sek.)</string>
+    <string name="editor_unilateral">2 Arme nacheinander</string>
+    <string name="editor_bodyweight">Eigengewicht</string>
+    <string name="editor_timed">Auf Zeit / Isometrisch</string>
+    <string name="editor_superset">Supersatz-Gruppe</string>
+
+    <string name="library_title">Übungsbibliothek</string>
+    <string name="library_search">Übungen suchen…</string>
+    <string name="library_all">Alle</string>
+    <string name="library_custom_new">Neue eigene Übung</string>
+
+    <string name="import_title">Training importieren</string>
+    <string name="import_text_tab">Text einfügen</string>
+    <string name="import_file_tab">FIT / JSON Datei</string>
+    <string name="import_parse">Analysieren &amp; Vorschau</string>
+    <string name="import_pick_file">.fit- oder .json-Datei wählen</string>
+    <string name="import_add">Zu Trainings hinzufügen</string>
+
+    <string name="history_title">Verlauf &amp; Fortschritt</string>
+    <string name="history_sessions">Einheiten</string>
+    <string name="history_progress">Fortschritt</string>
+    <string name="history_export_csv">CSV exportieren</string>
+    <string name="history_empty">Beende ein Training in Strength HUD auf deiner Garmin-Uhr — Logs synchronisieren automatisch per BLE.</string>
+    <string name="history_pr_weight">Bestgewicht</string>
+    <string name="history_pr_1rm">Gesch. 1RM</string>
+
+    <string name="watch_ping">Ping</string>
+    <string name="watch_pull_logs">Logs laden</string>
+    <string name="watch_battery_title">BLE-Stabilität im Hintergrund</string>
+    <string name="watch_battery_desc">Deaktiviere die Akkuoptimierung, damit Sprachansagen &amp; Sync auch bei gesperrtem Bildschirm laufen.</string>
+    <string name="watch_battery_btn">Akkuoptimierung deaktivieren</string>
+    <string name="watch_voice_section">Voice Coach 2.0 (Kopfhörer)</string>
+    <string name="watch_voice_enable">Sprachansagen (Audio Ducking)</string>
+    <string name="watch_voice_rate">Sprechgeschwindigkeit</string>
+    <string name="watch_voice_test">Stimme testen</string>
+    <string name="watch_prefs_section">Einstellungen</string>
+    <string name="watch_units">Gewichtseinheiten</string>
+    <string name="watch_language">Sprache</string>
+    <string name="watch_smart_progression">Smarte Gewichtsprogression</string>
+    <string name="watch_live_log">Letzte Uhr-Ereignisse</string>
+    <string name="watch_cloud_section">Uhr-Kopplung &amp; Cloud-Sync</string>
+    <string name="watch_cloud_desc">Drücke auf deiner Garmin-Uhr MENU → Uhr koppeln und scanne den QR-Code oder gib den 6-stelligen Code einmalig ein.</string>
+    <string name="watch_cloud_generate">Pläne an gekoppelte Uhr senden (Cloud)</string>
+    <string name="watch_cloud_code_label">Dein Sync-Code</string>
+    <string name="watch_cloud_copy">Kopieren</string>
+    <string name="watch_cloud_copied">Sync-Code kopiert</string>
+    <string name="watch_pair_btn">Koppeln</string>
+    <string name="watch_pair_ble_auto">Verbundene Uhr automatisch koppeln</string>
+    <string name="watch_pair_linked">Uhr gekoppelt</string>
+</resources>

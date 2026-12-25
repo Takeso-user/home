@@ -3,6 +3,8 @@ import { KG_TO_LB, parseFitWorkoutBytes, parseTextWorkout, WEB_CATALOG } from ".
 const STORAGE_KEY = "strength_hud_web_v2";
 const MAX_WATCH_BYTES = 7800;
 
+const SUPPORTED_LANGS = ["en", "de", "es", "fr", "pl", "ru"];
+
 const I18N = {
   en: {
     tagline: "Web Companion · Zero-Install Garmin Sync",
@@ -18,18 +20,13 @@ const I18N = {
     pro_desc: "Unlock unlimited custom plans & cloud sync forever for your paired watch (100% free companions).",
     pro_cta: "Unlock Lifetime Pro",
     logs_heading: "Watch Workout History",
+    logs_empty: "No cloud workout logs received yet. Finish a workout on your watch!",
     btn_export_csv: "CSV",
-    legacy_summary: "Alternative: Sync via Connect IQ Settings code (without pairing)",
-    btn_legacy_code: "Generate Connect IQ Settings Code",
     push_ok: "✓ Plans saved for your paired watch! On your watch press MENU → Sync Plan.",
-    push_need_pair: "Pair your watch above first (MENU → Pair Watch on watch), or use the Connect IQ Settings code below.",
+    push_need_pair: "Pair your watch above first (MENU → Pair Watch on watch).",
     share_ok: "✓ Share link ready — send it to a friend or coach:",
-    your_code: "CONNECT IQ SETTINGS CODE",
     btn_copy: "Copy",
     share_link_label: "Share link:",
-    step_1: "Open Garmin Connect IQ app on your phone → Strength HUD → Settings.",
-    step_2: 'Enter the 6-character code into "Cloud Sync Code" and tap Save.',
-    step_3: "On your watch, press MENU → Sync Plan. Your workouts are cached offline!",
     workouts_heading: "My Workouts",
     btn_new_workout: "+ New",
     editor_heading: "Workout Editor",
@@ -41,9 +38,23 @@ const I18N = {
     field_cooldown: "Cool-down (min)",
     exercises_heading: "Exercises",
     btn_add_exercise: "+ Add Exercise",
+    ed_sets: "Sets",
+    ed_wu: "WU",
+    ed_reps: "Reps",
+    ed_sec: "Sec",
+    ed_wt: "Wt",
+    ed_rest: "Rest (s)",
+    ed_bw: "BW",
+    ed_2arms: "2 Arms",
+    ed_timed: "Timed",
+    ed_ss: "SS",
+    ex_short: "ex",
+    sets_short: "sets",
     link_support: "Support & Setup",
     link_privacy: "Privacy Policy",
     modal_catalog: "Exercise Library",
+    search_placeholder: "Search exercises...",
+    custom_ex_placeholder: "Custom exercise name...",
     btn_create_add: "+ Add Custom",
     modal_import: "Import Workout",
     import_hint: "Paste from Notes, Telegram, Strong, Hevy, or ChatGPT (e.g. Bench Press 4x10 60kg, A1. Lateral Raise 3x15 8kg, Plank 3x60s):",
@@ -51,6 +62,177 @@ const I18N = {
     btn_import_file: "Upload .FIT / .JSON",
     garmin_bm_title: "Export from Garmin Connect Web (zero passwords):",
     garmin_bm_desc: "Open your workout on connect.garmin.com, copy the exercise list text, and paste above — or upload any downloaded .FIT workout file."
+  },
+  de: {
+    tagline: "Web-Companion · Garmin-Sync ohne Installation",
+    sync_heading: "Garmin-Uhr koppeln & synchronisieren",
+    sync_desc: "Drücke auf deiner Garmin-Uhr MENU → Uhr koppeln, scanne den QR-Code oder gib den 6-stelligen Code einmalig ein — danach jederzeit Plan synchr. auf der Uhr drücken.",
+    btn_pair_watch: "Uhr koppeln",
+    btn_publish: "Pläne an Uhr senden",
+    btn_watch_logs: "Uhr-Verlauf",
+    btn_share_plan: "Link teilen",
+    btn_import: "Text / .FIT / JSON importieren",
+    btn_export: "JSON herunterladen",
+    pro_title: "Strength HUD Uhr — Lifetime Pro",
+    pro_desc: "Unbegrenzte eigene Trainingspläne & Cloud-Sync dauerhaft für deine gekoppelte Uhr freischalten (Companions 100 % kostenlos).",
+    pro_cta: "Lifetime Pro freischalten",
+    logs_heading: "Trainingsverlauf der Uhr",
+    logs_empty: "Noch keine Cloud-Trainingsdaten empfangen. Beende ein Training auf deiner Uhr!",
+    btn_export_csv: "CSV",
+    push_ok: "✓ Pläne für deine gekoppelte Uhr gespeichert! Drücke auf der Uhr MENU → Plan synchr.",
+    push_need_pair: "Kopple zuerst oben deine Uhr (auf der Uhr MENU → Uhr koppeln).",
+    share_ok: "✓ Freigabe-Link bereit — teile ihn mit Freunden oder deinem Coach:",
+    btn_copy: "Kopieren",
+    share_link_label: "Freigabe-Link:",
+    workouts_heading: "Meine Trainings",
+    btn_new_workout: "+ Neu",
+    editor_heading: "Trainings-Editor",
+    btn_duplicate: "Duplizieren",
+    btn_delete: "Löschen",
+    field_title: "Titel",
+    field_warmup: "Aufwärmen (Min.)",
+    field_transition: "Übergang (Sek.)",
+    field_cooldown: "Cooldown (Min.)",
+    exercises_heading: "Übungen",
+    btn_add_exercise: "+ Übung hinzu",
+    ed_sets: "Sätze",
+    ed_wu: "Aufw.",
+    ed_reps: "Wdh.",
+    ed_sec: "Sek.",
+    ed_wt: "Gew.",
+    ed_rest: "Pause (s)",
+    ed_bw: "EG",
+    ed_2arms: "2 Arme",
+    ed_timed: "Zeit",
+    ed_ss: "SS",
+    ex_short: "Üb.",
+    sets_short: "Sätze",
+    link_support: "Hilfe & Einrichtung",
+    link_privacy: "Datenschutz",
+    modal_catalog: "Übungsbibliothek",
+    search_placeholder: "Übungen suchen...",
+    custom_ex_placeholder: "Name der eigenen Übung...",
+    btn_create_add: "+ Eigene hinzu",
+    modal_import: "Training importieren",
+    import_hint: "Aus Notizen, Telegram, Strong, Hevy oder ChatGPT einfügen (z. B. Bankdrücken 4x10 60kg, A1. Seitheben 3x15 8kg, Plank 3x60s):",
+    btn_import_text: "Text importieren",
+    btn_import_file: ".FIT / .JSON hochladen",
+    garmin_bm_title: "Aus Garmin Connect Web übernehmen (ohne Passwort):",
+    garmin_bm_desc: "Öffne dein Training auf connect.garmin.com, kopiere die Übungsliste und füge sie oben ein — oder lade eine heruntergeladene .FIT-Datei hoch."
+  },
+  es: {
+    tagline: "Web Companion · Sincronización Garmin sin instalar",
+    sync_heading: "Vincular y sincronizar reloj Garmin",
+    sync_desc: "En tu reloj Garmin pulsa MENU → Vincular reloj, escanea el QR o introduce el código de 6 caracteres una vez — luego pulsa Sincr. plan en tu reloj cuando quieras.",
+    btn_pair_watch: "Vincular reloj",
+    btn_publish: "Enviar planes al reloj",
+    btn_watch_logs: "Historial del reloj",
+    btn_share_plan: "Compartir enlace",
+    btn_import: "Importar Texto / .FIT / JSON",
+    btn_export: "Descargar JSON",
+    pro_title: "Strength HUD Reloj — Lifetime Pro",
+    pro_desc: "Desbloquea planes personalizados ilimitados y sincronización en la nube para siempre en tu reloj vinculado (companions 100 % gratis).",
+    pro_cta: "Desbloquear Lifetime Pro",
+    logs_heading: "Historial de entrenamientos",
+    logs_empty: "Aún no hay entrenamientos en la nube. ¡Termina una sesión en tu reloj!",
+    btn_export_csv: "CSV",
+    push_ok: "✓ ¡Planes guardados para tu reloj vinculado! En el reloj pulsa MENU → Sincr. plan.",
+    push_need_pair: "Vincula primero tu reloj arriba (MENU → Vincular reloj en el reloj).",
+    share_ok: "✓ Enlace listo — envíalo a un amigo o entrenador:",
+    btn_copy: "Copiar",
+    share_link_label: "Enlace compartido:",
+    workouts_heading: "Mis rutinas",
+    btn_new_workout: "+ Nueva",
+    editor_heading: "Editor de rutina",
+    btn_duplicate: "Duplicar",
+    btn_delete: "Eliminar",
+    field_title: "Título",
+    field_warmup: "Calent. (min)",
+    field_transition: "Transición (seg)",
+    field_cooldown: "Enfriam. (min)",
+    exercises_heading: "Ejercicios",
+    btn_add_exercise: "+ Añadir ejerc.",
+    ed_sets: "Series",
+    ed_wu: "Cal.",
+    ed_reps: "Reps",
+    ed_sec: "Seg",
+    ed_wt: "Peso",
+    ed_rest: "Desc. (s)",
+    ed_bw: "PC",
+    ed_2arms: "2 brazos",
+    ed_timed: "Tiempo",
+    ed_ss: "SS",
+    ex_short: "ej.",
+    sets_short: "series",
+    link_support: "Soporte y configuración",
+    link_privacy: "Política de privacidad",
+    modal_catalog: "Biblioteca de ejercicios",
+    search_placeholder: "Buscar ejercicios...",
+    custom_ex_placeholder: "Nombre del ejercicio propio...",
+    btn_create_add: "+ Añadir propio",
+    modal_import: "Importar rutina",
+    import_hint: "Pega desde Notas, Telegram, Strong, Hevy o ChatGPT (ej. Press banca 4x10 60kg, A1. Elevaciones 3x15 8kg, Plancha 3x60s):",
+    btn_import_text: "Importar texto",
+    btn_import_file: "Subir .FIT / .JSON",
+    garmin_bm_title: "Exportar desde Garmin Connect Web (sin contraseñas):",
+    garmin_bm_desc: "Abre tu rutina en connect.garmin.com, copia la lista de ejercicios y pégala arriba — o sube cualquier archivo .FIT descargado."
+  },
+  fr: {
+    tagline: "Web Companion · Synchro Garmin sans installation",
+    sync_heading: "Appairer et synchroniser la montre Garmin",
+    sync_desc: "Sur votre montre Garmin appuyez sur MENU → Appairer montre, scannez le QR ou saisissez le code à 6 caractères une fois — puis appuyez sur Synchro plan à tout moment.",
+    btn_pair_watch: "Appairer montre",
+    btn_publish: "Envoyer les plans",
+    btn_watch_logs: "Historique montre",
+    btn_share_plan: "Partager le lien",
+    btn_import: "Importer Texte / .FIT / JSON",
+    btn_export: "Télécharger JSON",
+    pro_title: "Strength HUD Montre — Lifetime Pro",
+    pro_desc: "Débloquez les séances personnalisées illimitées et la synchro cloud à vie pour votre montre appairée (companions 100 % gratuits).",
+    pro_cta: "Débloquer Lifetime Pro",
+    logs_heading: "Historique des séances",
+    logs_empty: "Aucun historique cloud reçu pour le moment. Terminez une séance sur votre montre !",
+    btn_export_csv: "CSV",
+    push_ok: "✓ Plans enregistrés pour votre montre ! Sur la montre appuyez sur MENU → Synchro plan.",
+    push_need_pair: "Appairez d'abord votre montre ci-dessus (MENU → Appairer montre sur la montre).",
+    share_ok: "✓ Lien de partage prêt — envoyez-le à un ami ou coach :",
+    btn_copy: "Copier",
+    share_link_label: "Lien de partage :",
+    workouts_heading: "Mes séances",
+    btn_new_workout: "+ Nouvelle",
+    editor_heading: "Éditeur de séance",
+    btn_duplicate: "Dupliquer",
+    btn_delete: "Supprimer",
+    field_title: "Titre",
+    field_warmup: "Échauff. (min)",
+    field_transition: "Transition (sec)",
+    field_cooldown: "Retour calme (min)",
+    exercises_heading: "Exercices",
+    btn_add_exercise: "+ Ajouter exercice",
+    ed_sets: "Séries",
+    ed_wu: "Éch.",
+    ed_reps: "Reps",
+    ed_sec: "Sec",
+    ed_wt: "Charge",
+    ed_rest: "Repos (s)",
+    ed_bw: "PDC",
+    ed_2arms: "2 bras",
+    ed_timed: "Chrono",
+    ed_ss: "SS",
+    ex_short: "ex.",
+    sets_short: "séries",
+    link_support: "Aide & Configuration",
+    link_privacy: "Confidentialité",
+    modal_catalog: "Bibliothèque d'exercices",
+    search_placeholder: "Rechercher un exercice...",
+    custom_ex_placeholder: "Nom de l'exercice perso...",
+    btn_create_add: "+ Ajouter perso",
+    modal_import: "Importer une séance",
+    import_hint: "Collez depuis Notes, Telegram, Strong, Hevy ou ChatGPT (ex. Développé couché 4x10 60kg, A1. Élévations 3x15 8kg, Planche 3x60s) :",
+    btn_import_text: "Importer le texte",
+    btn_import_file: "Charger .FIT / .JSON",
+    garmin_bm_title: "Exporter depuis Garmin Connect Web (sans mot de passe) :",
+    garmin_bm_desc: "Ouvrez votre séance sur connect.garmin.com, copiez la liste des exercices et collez-la ci-dessus — ou importez un fichier .FIT."
   },
   ru: {
     tagline: "Веб-компаньон · Синхронизация Garmin без установки",
@@ -66,18 +248,13 @@ const I18N = {
     pro_desc: "Безлимитные кастомные программы и облачная синхронизация навсегда для привязанных часов (компаньоны 100% бесплатны).",
     pro_cta: "Открыть Lifetime Pro",
     logs_heading: "История тренировок с часов",
+    logs_empty: "Логи с часов ещё не приходили. Завершите тренировку на часах!",
     btn_export_csv: "CSV",
-    legacy_summary: "Альтернатива: резервный код для настроек Connect IQ (без привязки)",
-    btn_legacy_code: "Создать код для настроек Connect IQ",
     push_ok: "✓ Планы отправлены на ваши часы! На часах нажмите MENU → Синхр. план.",
-    push_need_pair: "Сначала привяжите часы выше (на часах MENU → Привязать часы) или откройте резервный способ ниже.",
+    push_need_pair: "Сначала привяжите часы выше (на часах MENU → Привязать часы).",
     share_ok: "✓ Ссылка для обмена готова — отправьте другу или тренеру:",
-    your_code: "КОД ДЛЯ НАСТРОЕК CONNECT IQ",
     btn_copy: "Копировать",
     share_link_label: "Ссылка для обмена:",
-    step_1: "Откройте приложение Garmin Connect IQ на телефоне → Strength HUD → Настройки.",
-    step_2: "Введите 6-значный код в поле «Код облач. синхр.» и нажмите Сохранить.",
-    step_3: "На часах нажмите MENU → Синхр. план. Планы сохранятся оффлайн!",
     workouts_heading: "Мои тренировки",
     btn_new_workout: "+ Новая",
     editor_heading: "Редактор тренировки",
@@ -89,9 +266,23 @@ const I18N = {
     field_cooldown: "Заминка (мин)",
     exercises_heading: "Упражнения",
     btn_add_exercise: "+ Добавить упр.",
+    ed_sets: "Сеты",
+    ed_wu: "Разм.",
+    ed_reps: "Повт.",
+    ed_sec: "Сек",
+    ed_wt: "Вес",
+    ed_rest: "Отдых (с)",
+    ed_bw: "Собств.",
+    ed_2arms: "2 руки",
+    ed_timed: "Таймер",
+    ed_ss: "СС",
+    ex_short: "упр.",
+    sets_short: "сетов",
     link_support: "Помощь и настройка",
     link_privacy: "Политика конфиденциальности",
     modal_catalog: "Каталог упражнений",
+    search_placeholder: "Поиск упражнений...",
+    custom_ex_placeholder: "Название своего упражнения...",
     btn_create_add: "+ Добавить своё",
     modal_import: "Импорт тренировки",
     import_hint: "Вставьте план из Заметок, Telegram, Strong, Hevy или ChatGPT (напр. Жим 4x10 60кг, A1. Махи 3x15 8кг, Планка 3x60с):",
@@ -114,18 +305,13 @@ const I18N = {
     pro_desc: "Odblokuj nielimitowane własne plany i synchronizację na zawsze dla sparowanego zegarka (aplikacje towarzyszące 100% darmowe).",
     pro_cta: "Odblokuj Lifetime Pro",
     logs_heading: "Historia treningów z zegarka",
+    logs_empty: "Brak jeszcze treningów w chmurze. Ukończ trening na zegarku!",
     btn_export_csv: "CSV",
-    legacy_summary: "Alternatywa: kod zapasowy do ustawień Connect IQ (bez parowania)",
-    btn_legacy_code: "Generuj kod do ustawień Connect IQ",
     push_ok: "✓ Plany wysłane na Twój zegarek! Naciśnij na zegarku MENU → Synchr. plan.",
-    push_need_pair: "Najpierw sparuj zegarek powyżej (MENU → Paruj zegarek) lub użyj kodu zapasowego poniżej.",
+    push_need_pair: "Najpierw sparuj zegarek powyżej (MENU → Paruj zegarek).",
     share_ok: "✓ Link gotowy — wyślij znajomemu lub trenerowi:",
-    your_code: "KOD DO USTAWIEŃ CONNECT IQ",
     btn_copy: "Kopiuj",
     share_link_label: "Link udostępniania:",
-    step_1: "Otwórz Garmin Connect IQ na telefonie → Strength HUD → Ustawienia.",
-    step_2: "Wpisz 6-znakowy kod w polu „Kod synchr. chmury” i zapisz.",
-    step_3: "Na zegarku naciśnij MENU → Synchr. plan. Plany zapiszą się offline!",
     workouts_heading: "Moje treningi",
     btn_new_workout: "+ Nowy",
     editor_heading: "Edytor treningu",
@@ -137,9 +323,23 @@ const I18N = {
     field_cooldown: "Schłodzenie (min)",
     exercises_heading: "Ćwiczenia",
     btn_add_exercise: "+ Dodaj ćwicz.",
+    ed_sets: "Serie",
+    ed_wu: "Rozgr.",
+    ed_reps: "Powt.",
+    ed_sec: "Sek",
+    ed_wt: "Ciężar",
+    ed_rest: "Przerwa (s)",
+    ed_bw: "Własny",
+    ed_2arms: "2 ręce",
+    ed_timed: "Na czas",
+    ed_ss: "SS",
+    ex_short: "ćw.",
+    sets_short: "serii",
     link_support: "Pomoc i konfiguracja",
     link_privacy: "Polityka prywatności",
     modal_catalog: "Katalog ćwiczeń",
+    search_placeholder: "Szukaj ćwiczeń...",
+    custom_ex_placeholder: "Nazwa własnego ćwiczenia...",
     btn_create_add: "+ Dodaj własne",
     modal_import: "Import treningu",
     import_hint: "Wklej plan z Notatek, Telegrama, Strong, Hevy lub ChatGPT (np. Wyciskanie 4x10 60kg, Deska 3x60s):",
@@ -149,6 +349,11 @@ const I18N = {
     garmin_bm_desc: "Otwórz trening na connect.garmin.com, skopiuj listę ćwiczeń i wklej powyżej — lub wgraj plik .FIT."
   }
 };
+
+function detectDefaultLang() {
+  const nav = String(navigator.language || "en").slice(0, 2).toLowerCase();
+  return SUPPORTED_LANGS.includes(nav) ? nav : "en";
+}
 
 function defaultWorkouts() {
   return [
@@ -190,7 +395,7 @@ function loadState() {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed.workouts) && parsed.workouts.length > 0) {
         return {
-          lang: parsed.lang || "en",
+          lang: SUPPORTED_LANGS.includes(parsed.lang) ? parsed.lang : detectDefaultLang(),
           unit: parsed.unit || "kg",
           code: parsed.code || "",
           editToken: parsed.editToken || "",
@@ -203,7 +408,7 @@ function loadState() {
       }
     }
   } catch {}
-  return { lang: "en", unit: "kg", code: "", editToken: "", workouts: defaultWorkouts() };
+  return { lang: detectDefaultLang(), unit: "kg", code: "", editToken: "", workouts: defaultWorkouts() };
 }
 
 function saveState() {
@@ -257,9 +462,14 @@ function updateByteBudget() {
 
 function applyI18n() {
   const dict = I18N[state.lang] || I18N.en;
+  document.documentElement.lang = state.lang;
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const key = el.getAttribute("data-i18n");
     if (dict[key]) el.textContent = dict[key];
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    const key = el.getAttribute("data-i18n-placeholder");
+    if (dict[key]) el.placeholder = dict[key];
   });
   document.querySelectorAll("#langSwitch button").forEach((b) => {
     b.classList.toggle("active", b.dataset.lang === state.lang);
@@ -271,13 +481,14 @@ function applyI18n() {
 
 function renderWorkoutsList() {
   const list = document.getElementById("workoutsList");
+  const dict = I18N[state.lang] || I18N.en;
   list.innerHTML = "";
   state.workouts.forEach((w, idx) => {
     const el = document.createElement("div");
     el.className = `workout-item${idx === activeIdx ? " active" : ""}`;
     el.innerHTML = `
       <div class="w-title">${escapeHtml(w.title)}</div>
-      <div class="w-meta">${w.exercises.length} ex · W ${Math.floor((w.warmupSec || 0) / 60)}m · C ${Math.floor((w.cooldownSec || 0) / 60)}m</div>
+      <div class="w-meta">${w.exercises.length} ${escapeHtml(dict.ex_short)} · W ${Math.floor((w.warmupSec || 0) / 60)}m · C ${Math.floor((w.cooldownSec || 0) / 60)}m</div>
     `;
     el.addEventListener("click", () => {
       activeIdx = idx;
@@ -289,6 +500,7 @@ function renderWorkoutsList() {
 
 function renderEditor() {
   const panel = document.getElementById("editorPanel");
+  const dict = I18N[state.lang] || I18N.en;
   const w = state.workouts[activeIdx];
   if (!w) {
     panel.classList.add("hidden");
@@ -308,7 +520,7 @@ function renderEditor() {
     const card = document.createElement("div");
     card.className = "ex-card";
     const unitLbl = state.unit;
-    const goalLabel = ex.timed ? "Sec" : "Reps";
+    const goalLabel = ex.timed ? dict.ed_sec : dict.ed_reps;
     const goalVal = ex.timed ? (ex.targetSec || 45) : ex.reps;
 
     card.innerHTML = `
@@ -321,17 +533,17 @@ function renderEditor() {
         </div>
       </div>
       <div class="ex-nums">
-        <label>Sets<input type="number" class="ex-sets" min="1" max="20" value="${ex.sets}" /></label>
-        <label>WU<input type="number" class="ex-wu" min="0" max="5" value="${ex.warmupSets || 0}" /></label>
-        <label>${goalLabel}<input type="number" class="ex-goal" min="1" max="600" value="${goalVal}" /></label>
-        <label>Wt (${unitLbl})<input type="number" class="ex-wt" min="0" max="500" step="0.5" value="${ex.bw ? 0 : kgToDisp(ex.weight || 0)}" ${ex.bw ? "disabled" : ""} /></label>
-        <label>Rest (s)<input type="number" class="ex-rest" min="0" max="600" step="15" value="${ex.restSec}" /></label>
+        <label>${escapeHtml(dict.ed_sets)}<input type="number" class="ex-sets" min="1" max="20" value="${ex.sets}" /></label>
+        <label>${escapeHtml(dict.ed_wu)}<input type="number" class="ex-wu" min="0" max="5" value="${ex.warmupSets || 0}" /></label>
+        <label>${escapeHtml(goalLabel)}<input type="number" class="ex-goal" min="1" max="600" value="${goalVal}" /></label>
+        <label>${escapeHtml(dict.ed_wt)} (${unitLbl})<input type="number" class="ex-wt" min="0" max="500" step="0.5" value="${ex.bw ? 0 : kgToDisp(ex.weight || 0)}" ${ex.bw ? "disabled" : ""} /></label>
+        <label>${escapeHtml(dict.ed_rest)}<input type="number" class="ex-rest" min="0" max="600" step="15" value="${ex.restSec}" /></label>
       </div>
       <div class="ex-flags">
-        <label><input type="checkbox" class="ex-bw" ${ex.bw ? "checked" : ""} /> BW</label>
-        <label><input type="checkbox" class="ex-uni" ${ex.uni ? "checked" : ""} /> 2 Arms</label>
-        <label><input type="checkbox" class="ex-timed" ${ex.timed ? "checked" : ""} /> Timed</label>
-        <label>SS
+        <label><input type="checkbox" class="ex-bw" ${ex.bw ? "checked" : ""} /> ${escapeHtml(dict.ed_bw)}</label>
+        <label><input type="checkbox" class="ex-uni" ${ex.uni ? "checked" : ""} /> ${escapeHtml(dict.ed_2arms)}</label>
+        <label><input type="checkbox" class="ex-timed" ${ex.timed ? "checked" : ""} /> ${escapeHtml(dict.ed_timed)}</label>
+        <label>${escapeHtml(dict.ed_ss)}
           <select class="ex-ss">
             <option value="" ${!ex.ss ? "selected" : ""}>-</option>
             <option value="A" ${ex.ss === "A" ? "selected" : ""}>A</option>
@@ -652,6 +864,9 @@ function renderPairStatus() {
     const shortId = `${state.watchId.slice(0, 6)}…${state.watchId.slice(-4)}`;
     const lbl = {
       en: state.isPro ? `✓ Paired Watch ${shortId} · PRO Lifetime` : `✓ Paired Watch ${shortId} · Trial (3 custom runs)`,
+      de: state.isPro ? `✓ Uhr gekoppelt (${shortId}) · PRO Lebenslang` : `✓ Uhr gekoppelt (${shortId}) · Test (3 eigene Starts)`,
+      es: state.isPro ? `✓ Reloj vinculado (${shortId}) · PRO De por vida` : `✓ Reloj vinculado (${shortId}) · Prueba (3 usos propios)`,
+      fr: state.isPro ? `✓ Montre appairée (${shortId}) · PRO À vie` : `✓ Montre appairée (${shortId}) · Essai (3 séances perso)`,
       ru: state.isPro ? `✓ Часы привязаны (${shortId}) · PRO Навсегда` : `✓ Часы привязаны (${shortId}) · Триал (3 кастомных запуска)`,
       pl: state.isPro ? `✓ Zegarek sparowany (${shortId}) · PRO Na zawsze` : `✓ Zegarek sparowany (${shortId}) · Trial (3 własne sesje)`
     }[state.lang] || `✓ Paired Watch ${shortId}`;
@@ -746,17 +961,18 @@ document.getElementById("btnLoadLogs").addEventListener("click", async () => {
       saveState();
       renderPairStatus();
     }
+    const dict = I18N[state.lang] || I18N.en;
     box.classList.remove("hidden");
     list.innerHTML = "";
     if (cachedLogs.length === 0) {
-      list.innerHTML = `<div class="muted">No cloud workout logs received yet. Finish a workout on your watch!</div>`;
+      list.innerHTML = `<div class="muted">${escapeHtml(dict.logs_empty)}</div>`;
       return;
     }
     cachedLogs.forEach((log) => {
       const row = document.createElement("div");
       row.className = "log-row";
       const vol = state.unit === "lb" ? `${Math.round((log.totalVolKg || 0) * KG_TO_LB)} lb` : `${Math.round(log.totalVolKg || 0)} kg`;
-      row.innerHTML = `<strong>${escapeHtml(log.title || log.planId)}</strong><span>${log.totalSets || 0} sets · ${vol}</span>`;
+      row.innerHTML = `<strong>${escapeHtml(log.title || log.planId)}</strong><span>${log.totalSets || 0} ${escapeHtml(dict.sets_short)} · ${vol}</span>`;
       list.appendChild(row);
     });
   } catch (err) {

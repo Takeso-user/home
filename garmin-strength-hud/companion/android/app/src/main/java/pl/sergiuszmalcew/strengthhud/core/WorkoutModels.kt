@@ -10,22 +10,31 @@ import kotlin.math.round
 enum class AppLanguage(val raw: String) {
     AUTO("auto"),
     EN("en"),
-    RU("ru"),
-    PL("pl");
+    DE("de"),
+    ES("es"),
+    FR("fr"),
+    PL("pl"),
+    RU("ru");
 
     fun resolvedCode(): String {
         if (this != AUTO) return raw
         val lang = Locale.getDefault().language.lowercase(Locale.US)
         return when {
-            lang.startsWith("ru") -> "ru"
+            lang.startsWith("de") -> "de"
+            lang.startsWith("es") -> "es"
+            lang.startsWith("fr") -> "fr"
             lang.startsWith("pl") -> "pl"
+            lang.startsWith("ru") -> "ru"
             else -> "en"
         }
     }
 
     fun bcp47(): String = when (resolvedCode()) {
-        "ru" -> "ru-RU"
+        "de" -> "de-DE"
+        "es" -> "es-ES"
+        "fr" -> "fr-FR"
         "pl" -> "pl-PL"
+        "ru" -> "ru-RU"
         else -> "en-US"
     }
 
@@ -69,6 +78,9 @@ enum class WeightUnitPref(val raw: String) {
     fun formatWeight(kg: Double, isBodyweight: Boolean, lang: String = "en"): String {
         if (isBodyweight) {
             return when (lang) {
+                "de" -> "EG"
+                "es" -> "PC"
+                "fr" -> "PDC"
                 "ru" -> "Собств."
                 "pl" -> "Własny"
                 else -> "BW"
@@ -104,6 +116,33 @@ enum class MuscleGroup(val raw: String) {
     FULL_BODY("Full Body");
 
     fun localizedName(lang: String): String = when (lang) {
+        "de" -> when (this) {
+            CHEST -> "Brust"
+            BACK -> "Rücken"
+            SHOULDERS -> "Schultern"
+            ARMS -> "Arme"
+            LEGS -> "Beine"
+            CORE -> "Core"
+            FULL_BODY -> "Ganzkörper"
+        }
+        "es" -> when (this) {
+            CHEST -> "Pecho"
+            BACK -> "Espalda"
+            SHOULDERS -> "Hombros"
+            ARMS -> "Brazos"
+            LEGS -> "Piernas"
+            CORE -> "Core"
+            FULL_BODY -> "Cuerpo completo"
+        }
+        "fr" -> when (this) {
+            CHEST -> "Pectoraux"
+            BACK -> "Dos"
+            SHOULDERS -> "Épaules"
+            ARMS -> "Bras"
+            LEGS -> "Jambes"
+            CORE -> "Gainage"
+            FULL_BODY -> "Corps entier"
+        }
         "ru" -> when (this) {
             CHEST -> "Грудь"
             BACK -> "Спина"

@@ -3,14 +3,20 @@ import Foundation
 public enum AppLanguage: String, Codable, CaseIterable, Identifiable {
     case auto = "auto"
     case en = "en"
-    case ru = "ru"
+    case de = "de"
+    case es = "es"
+    case fr = "fr"
     case pl = "pl"
+    case ru = "ru"
 
     public var id: String { rawValue }
 
     public var resolvedCode: String {
         if self != .auto { return rawValue }
         let preferred = Locale.preferredLanguages.first?.lowercased() ?? "en"
+        if preferred.hasPrefix("de") { return "de" }
+        if preferred.hasPrefix("es") { return "es" }
+        if preferred.hasPrefix("fr") { return "fr" }
         if preferred.hasPrefix("ru") { return "ru" }
         if preferred.hasPrefix("pl") { return "pl" }
         return "en"
@@ -18,6 +24,9 @@ public enum AppLanguage: String, Codable, CaseIterable, Identifiable {
 
     public var bcp47: String {
         switch resolvedCode {
+        case "de": return "de-DE"
+        case "es": return "es-ES"
+        case "fr": return "fr-FR"
         case "ru": return "ru-RU"
         case "pl": return "pl-PL"
         default: return "en-US"
@@ -66,6 +75,9 @@ public enum WeightUnitPref: String, Codable, CaseIterable, Identifiable {
     public func formatWeight(_ kg: Double, isBodyweight: Bool, lang: String = "en") -> String {
         if isBodyweight {
             switch lang {
+            case "de": return "EG"
+            case "es": return "PC"
+            case "fr": return "PDC"
             case "ru": return "Собств."
             case "pl": return "Własny"
             default: return "BW"
@@ -100,6 +112,36 @@ public enum MuscleGroup: String, Codable, CaseIterable, Identifiable {
 
     public func localizedName(lang: String) -> String {
         switch lang {
+        case "de":
+            switch self {
+            case .chest: return "Brust"
+            case .back: return "Rücken"
+            case .shoulders: return "Schultern"
+            case .arms: return "Arme"
+            case .legs: return "Beine"
+            case .core: return "Rumpf"
+            case .fullBody: return "Ganzkörper"
+            }
+        case "es":
+            switch self {
+            case .chest: return "Pecho"
+            case .back: return "Espalda"
+            case .shoulders: return "Hombros"
+            case .arms: return "Brazos"
+            case .legs: return "Piernas"
+            case .core: return "Core"
+            case .fullBody: return "Cuerpo entero"
+            }
+        case "fr":
+            switch self {
+            case .chest: return "Pectoraux"
+            case .back: return "Dos"
+            case .shoulders: return "Épaules"
+            case .arms: return "Bras"
+            case .legs: return "Jambes"
+            case .core: return "Abdos"
+            case .fullBody: return "Corps entier"
+            }
         case "ru":
             switch self {
             case .chest: return "Грудь"

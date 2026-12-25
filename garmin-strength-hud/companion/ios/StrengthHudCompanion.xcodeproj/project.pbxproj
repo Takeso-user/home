@@ -33,10 +33,13 @@
 		691D053D1AE5D90D2C936EFF /* StrengthHudCompanionApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrengthHudCompanionApp.swift; sourceTree = "<group>"; };
 		6D1C3976F85845F32F99D10F /* StrengthHudCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = StrengthHudCore; path = StrengthHudCore; sourceTree = SOURCE_ROOT; };
 		8C789476689ECA07AAF6E9CB /* WorkoutEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutEditorView.swift; sourceTree = "<group>"; };
+		92B40ACB563D98353D283D7F /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		97CBA5F017241C3E6DF8B392 /* GarminCompanionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminCompanionManager.swift; sourceTree = "<group>"; };
+		9EB0A39C15B0C57ADB761500 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
 		B8E39629562F1E799906DB23 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/Localizable.strings; sourceTree = "<group>"; };
 		C667DCBA2E9E5EFA01E06E67 /* VoiceSpeaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSpeaker.swift; sourceTree = "<group>"; };
 		D7E2F1FBC6A9B59D64533D75 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		E2757E43B6AF082D76E3A990 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
 		EE99576DF76A31BC9A51C212 /* WorkoutsTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutsTabView.swift; sourceTree = "<group>"; };
 		F6B767A1AF94EB9EE5CE011B /* QRCodeScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeScannerView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -162,7 +165,10 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
+				de,
 				en,
+				es,
+				fr,
 				pl,
 				ru,
 			);
@@ -217,7 +223,10 @@
 		E5C7B341422CD7BC79CCBFF0 /* Localizable.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				9EB0A39C15B0C57ADB761500 /* de */,
 				58E913B45B8A8A56B73F5108 /* en */,
+				E2757E43B6AF082D76E3A990 /* es */,
+				92B40ACB563D98353D283D7F /* fr */,
 				5AD7E51AEAFB73BA4EF68FEA /* pl */,
 				B8E39629562F1E799906DB23 /* ru */,
 			);

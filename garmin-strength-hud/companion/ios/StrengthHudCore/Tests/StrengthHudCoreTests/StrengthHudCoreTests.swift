@@ -40,6 +40,9 @@ final class StrengthHudCoreTests: XCTestCase {
         XCTAssertEqual(WeightUnitPref.kg.formatWeight(17.5, isBodyweight: false), "17.5 kg")
         XCTAssertEqual(WeightUnitPref.kg.formatWeight(0, isBodyweight: true, lang: "ru"), "Собств.")
         XCTAssertEqual(WeightUnitPref.kg.formatWeight(0, isBodyweight: true, lang: "pl"), "Własny")
+        XCTAssertEqual(WeightUnitPref.kg.formatWeight(0, isBodyweight: true, lang: "de"), "EG")
+        XCTAssertEqual(WeightUnitPref.kg.formatWeight(0, isBodyweight: true, lang: "es"), "PC")
+        XCTAssertEqual(WeightUnitPref.kg.formatWeight(0, isBodyweight: true, lang: "fr"), "PDC")
         XCTAssertEqual(WeightUnitPref.kg.formatWeight(0, isBodyweight: true, lang: "en"), "BW")
 
         let kgFor45Lb = WeightUnitPref.lb.displayToKg(45.0)
@@ -161,23 +164,35 @@ final class StrengthHudCoreTests: XCTestCase {
         XCTAssertEqual(transport.sentPayloads.last?["logId"] as? String, "log_999")
     }
 
-    // MARK: - 5. Voice Coach 2.0 Multilingual Phrase Builder (EN / RU / PL)
+    // MARK: - 5. Voice Coach 2.0 Multilingual Phrase Builder (EN / DE / ES / FR / PL / RU)
 
-    func testVoicePhraseBuilderENRUPL() {
+    func testVoicePhraseBuilderSixLanguages() {
         let restEvt = VoiceEventPayload(event: "rest_start", setNum: 2, totalSets: 4, unit: "kg", restSec: 90)
         let enRest = VoicePhraseBuilder.buildPhrase(for: restEvt, language: .en)
-        let ruRest = VoicePhraseBuilder.buildPhrase(for: restEvt, language: .ru)
+        let deRest = VoicePhraseBuilder.buildPhrase(for: restEvt, language: .de)
+        let esRest = VoicePhraseBuilder.buildPhrase(for: restEvt, language: .es)
+        let frRest = VoicePhraseBuilder.buildPhrase(for: restEvt, language: .fr)
         let plRest = VoicePhraseBuilder.buildPhrase(for: restEvt, language: .pl)
+        let ruRest = VoicePhraseBuilder.buildPhrase(for: restEvt, language: .ru)
 
         XCTAssertEqual(enRest.bcp47, "en-US")
         XCTAssertTrue(enRest.text.contains("Set 2 complete"))
         XCTAssertTrue(enRest.text.contains("1 min 30 sec"))
 
-        XCTAssertEqual(ruRest.bcp47, "ru-RU")
-        XCTAssertTrue(ruRest.text.contains("Подход 2 завершён"))
+        XCTAssertEqual(deRest.bcp47, "de-DE")
+        XCTAssertTrue(deRest.text.contains("Satz 2 fertig"))
+
+        XCTAssertEqual(esRest.bcp47, "es-ES")
+        XCTAssertTrue(esRest.text.contains("Serie 2 completada"))
+
+        XCTAssertEqual(frRest.bcp47, "fr-FR")
+        XCTAssertTrue(frRest.text.contains("Série 2 terminée"))
 
         XCTAssertEqual(plRest.bcp47, "pl-PL")
         XCTAssertTrue(plRest.text.contains("Seria 2 zakończona"))
+
+        XCTAssertEqual(ruRest.bcp47, "ru-RU")
+        XCTAssertTrue(ruRest.text.contains("Подход 2 завершён"))
 
         // Timed warmup set
         let timedEvt = VoiceEventPayload(

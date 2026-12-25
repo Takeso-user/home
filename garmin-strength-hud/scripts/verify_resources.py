@@ -38,11 +38,20 @@ def load_strings(path: Path) -> dict[str, str]:
 
 def test_i18n_parity() -> dict[str, str]:
     en = load_strings(ROOT / "resources/strings/strings.xml")
-    ru = load_strings(ROOT / "resources-rus/strings/strings.xml")
-    pl = load_strings(ROOT / "resources-pol/strings/strings.xml")
+    locales = {
+        "DE": ROOT / "resources-deu/strings/strings.xml",
+        "ES": ROOT / "resources-spa/strings/strings.xml",
+        "FR": ROOT / "resources-fre/strings/strings.xml",
+        "PL": ROOT / "resources-pol/strings/strings.xml",
+        "RU": ROOT / "resources-rus/strings/strings.xml",
+    }
 
-    en_keys, ru_keys, pl_keys = set(en), set(ru), set(pl)
-    for lang, keys in [("RU", ru_keys), ("PL", pl_keys)]:
+    en_keys = set(en)
+    for lang, path in locales.items():
+        if not path.exists():
+            fail(f"Missing Watch strings.xml for {lang}: {path}")
+            continue
+        keys = set(load_strings(path))
         missing = sorted(en_keys - keys)
         extra = sorted(keys - en_keys)
         if missing:
@@ -51,7 +60,7 @@ def test_i18n_parity() -> dict[str, str]:
             fail(f"{lang} strings.xml has extra keys not in EN: {extra}")
 
     if not ERRORS:
-        ok(f"i18n parity verified across EN/RU/PL ({len(en_keys)} string keys each)")
+        ok(f"i18n parity verified across EN/DE/ES/FR/PL/RU ({len(en_keys)} string keys each)")
     return en
 
 
@@ -131,7 +140,7 @@ def test_watch_uuid_consistency() -> None:
 
 def test_ios_localization_and_bundle_id() -> None:
     ios_res = ROOT / "companion/ios/StrengthHudCompanion/Resources"
-    langs = ["en", "ru", "pl"]
+    langs = ["en", "de", "es", "fr", "pl", "ru"]
     parsed: dict[str, set[str]] = {}
     for lang in langs:
         path = ios_res / f"{lang}.lproj/Localizable.strings"
@@ -143,7 +152,7 @@ def test_ios_localization_and_bundle_id() -> None:
 
     if "en" in parsed:
         en_keys = parsed["en"]
-        for lang in ["ru", "pl"]:
+        for lang in ["de", "es", "fr", "pl", "ru"]:
             if lang in parsed:
                 missing = sorted(en_keys - parsed[lang])
                 extra = sorted(parsed[lang] - en_keys)
@@ -151,7 +160,7 @@ def test_ios_localization_and_bundle_id() -> None:
                     fail(f"iOS {lang}.lproj missing keys: {missing}")
                 if extra:
                     fail(f"iOS {lang}.lproj extra keys: {extra}")
-        ok(f"iOS Localizable.strings EN/RU/PL parity verified ({len(en_keys)} keys each)")
+        ok(f"iOS Localizable.strings EN/DE/ES/FR/PL/RU parity verified ({len(en_keys)} keys each)")
 
     proj_yml = (ROOT / "companion/ios/project.yml").read_text(encoding="utf-8")
     if "pl.sergiuszmalcew.strengthhud" not in proj_yml:
@@ -164,8 +173,11 @@ def test_android_localization_and_app_id() -> None:
     res_dir = ROOT / "companion/android/app/src/main/res"
     files = {
         "en": res_dir / "values/strings.xml",
-        "ru": res_dir / "values-ru/strings.xml",
+        "de": res_dir / "values-de/strings.xml",
+        "es": res_dir / "values-es/strings.xml",
+        "fr": res_dir / "values-fr/strings.xml",
         "pl": res_dir / "values-pl/strings.xml",
+        "ru": res_dir / "values-ru/strings.xml",
     }
     parsed: dict[str, set[str]] = {}
     for lang, path in files.items():
@@ -177,7 +189,7 @@ def test_android_localization_and_app_id() -> None:
 
     if "en" in parsed:
         en_keys = parsed["en"]
-        for lang in ["ru", "pl"]:
+        for lang in ["de", "es", "fr", "pl", "ru"]:
             if lang in parsed:
                 missing = sorted(en_keys - parsed[lang])
                 extra = sorted(parsed[lang] - en_keys)
@@ -185,7 +197,7 @@ def test_android_localization_and_app_id() -> None:
                     fail(f"Android values-{lang}/strings.xml missing keys: {missing}")
                 if extra:
                     fail(f"Android values-{lang}/strings.xml extra keys: {extra}")
-        ok(f"Android strings.xml EN/RU/PL parity verified ({len(en_keys)} keys each)")
+        ok(f"Android strings.xml EN/DE/ES/FR/PL/RU parity verified ({len(en_keys)} keys each)")
 
     gradle_txt = (ROOT / "companion/android/app/build.gradle.kts").read_text(encoding="utf-8")
     if 'applicationId = "pl.sergiuszmalcew.strengthhud"' not in gradle_txt:

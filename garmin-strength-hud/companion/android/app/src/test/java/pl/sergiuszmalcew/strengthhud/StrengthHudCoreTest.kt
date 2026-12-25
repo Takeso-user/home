@@ -56,6 +56,9 @@ class StrengthHudCoreTest {
         assertEquals("17.5 kg", WeightUnitPref.KG.formatWeight(17.5, false))
         assertEquals("Собств.", WeightUnitPref.KG.formatWeight(0.0, true, "ru"))
         assertEquals("Własny", WeightUnitPref.KG.formatWeight(0.0, true, "pl"))
+        assertEquals("EG", WeightUnitPref.KG.formatWeight(0.0, true, "de"))
+        assertEquals("PC", WeightUnitPref.KG.formatWeight(0.0, true, "es"))
+        assertEquals("PDC", WeightUnitPref.KG.formatWeight(0.0, true, "fr"))
         assertEquals("BW", WeightUnitPref.KG.formatWeight(0.0, true, "en"))
 
         val kg45Lb = WeightUnitPref.LB.displayToKg(45.0)
@@ -162,18 +165,27 @@ class StrengthHudCoreTest {
     }
 
     @Test
-    fun testVoicePhraseBuilderENRUPL() {
+    fun testVoicePhraseBuilderSixLanguages() {
         val rest = VoiceEventPayload(event = "rest_start", setNum = 2, totalSets = 4, restSec = 90)
         val en = VoicePhraseBuilder.buildPhrase(rest, AppLanguage.EN)
-        val ru = VoicePhraseBuilder.buildPhrase(rest, AppLanguage.RU)
+        val de = VoicePhraseBuilder.buildPhrase(rest, AppLanguage.DE)
+        val es = VoicePhraseBuilder.buildPhrase(rest, AppLanguage.ES)
+        val fr = VoicePhraseBuilder.buildPhrase(rest, AppLanguage.FR)
         val pl = VoicePhraseBuilder.buildPhrase(rest, AppLanguage.PL)
+        val ru = VoicePhraseBuilder.buildPhrase(rest, AppLanguage.RU)
 
         assertEquals("en-US", en.bcp47)
         assertTrue(en.text.contains("Set 2 complete"))
-        assertEquals("ru-RU", ru.bcp47)
-        assertTrue(ru.text.contains("Подход 2 завершён"))
+        assertEquals("de-DE", de.bcp47)
+        assertTrue(de.text.contains("Satz 2 geschafft"))
+        assertEquals("es-ES", es.bcp47)
+        assertTrue(es.text.contains("Serie 2 completada"))
+        assertEquals("fr-FR", fr.bcp47)
+        assertTrue(fr.text.contains("Série 2 terminée"))
         assertEquals("pl-PL", pl.bcp47)
         assertTrue(pl.text.contains("Seria 2 zakończona"))
+        assertEquals("ru-RU", ru.bcp47)
+        assertTrue(ru.text.contains("Подход 2 завершён"))
 
         val doneLb = VoicePhraseBuilder.buildPhrase(
             VoiceEventPayload(event = "workout_done", totalSets = 12, totalVolumeKg = 1000.0),

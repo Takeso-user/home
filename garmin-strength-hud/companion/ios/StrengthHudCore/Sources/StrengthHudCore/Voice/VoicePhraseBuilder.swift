@@ -23,6 +23,12 @@ public enum VoicePhraseBuilder {
 
         let text: String
         switch lang {
+        case "de":
+            text = buildGerman(payload, useLb: useLb)
+        case "es":
+            text = buildSpanish(payload, useLb: useLb)
+        case "fr":
+            text = buildFrench(payload, useLb: useLb)
         case "ru":
             text = buildRussian(payload, useLb: useLb)
         case "pl":
@@ -280,6 +286,135 @@ public enum VoicePhraseBuilder {
 
         default:
             return p.exName.isEmpty ? p.event : p.exName
+        }
+    }
+
+    // MARK: - German
+
+    private static func buildGerman(_ p: VoiceEventPayload, useLb: Bool) -> String {
+        let unitW = useLb ? "Pfund" : "Kilogramm"
+        let dur: (Int) -> String = { sec in
+            let m = sec / 60; let s = sec % 60
+            if m > 0 && s > 0 { return "\(m) Min \(s) Sek" }
+            if m > 0 { return "\(m) Minuten" }
+            return "\(s) Sekunden"
+        }
+        switch p.event {
+        case "workout_start":
+            if p.targetSec > 0 { return "Training startet: \(p.exName). Aufwärmen \(max(1, p.targetSec / 60)) Minuten." }
+            if !p.nextEx.isEmpty { return "Training startet: \(p.exName). Erste Übung: \(p.nextEx)." }
+            return "Training startet."
+        case "transition":
+            if p.toCooldown { return "Alle Übungen fertig. \(dur(p.restSec)) Übergang zum Cool-down." }
+            let goal = (p.isTimed && p.targetSec > 0) ? dur(p.targetSec) : "\(p.reps) Wiederholungen"
+            let w = p.bodyweight ? "Eigengewicht" : (p.weightKg > 0 ? "\(formatNum(displayWeight(p.weightKg, useLb: useLb))) \(unitW)" : "")
+            return "Nächste Übung: \(p.exName), \(p.totalSets) Sätze à \(goal)\(w.isEmpty ? "" : ", \(w)")."
+        case "set_start":
+            let kind = p.isWarmup ? "Aufwärmsatz" : "Satz"
+            if p.isTimed && p.targetSec > 0 { return "\(kind) \(p.setNum) von \(p.totalSets). \(p.exName), \(dur(p.targetSec)) halten." }
+            return "\(kind) \(p.setNum) von \(p.totalSets). \(p.exName)."
+        case "switch_arm": return "Seitenwechsel. Zweiter Arm ohne Pause."
+        case "superset_next": return "Supersatz: \(p.exName), Satz \(p.setNum) von \(p.totalSets)."
+        case "rest_start": return "Satz \(p.setNum) fertig. Pause \(dur(p.restSec)). Nächster Satz \(p.setNum + 1) von \(p.totalSets)."
+        case "warn_10s": return p.isTimed ? "Noch 10 Sekunden. Halten!" : "Noch 10 Sekunden bis Satz \(p.setNum)."
+        case "set_timer_done": return "Zeit abgelaufen. Satz beendet."
+        case "rest_done": return "Pause vorbei. Starte Satz \(p.setNum) von \(p.totalSets)."
+        case "transition_done": return "Übergang vorbei. Starte \(p.exName)."
+        case "warmup_done": return "Aufwärmen beendet."
+        case "cooldown_done": return "Cool-down beendet."
+        case "rest_minute": return "Pause \(max(1, p.restSec / 60)) Minuten."
+        case "pause": return "Training pausiert."
+        case "resume": return "Training wird fortgesetzt."
+        case "workout_done":
+            let v = Int((useLb ? p.totalVolumeKg * WeightUnitPref.kgToLb : p.totalVolumeKg).rounded())
+            return "Training abgeschlossen. \(p.totalSets) Sätze, Gesamtvolumen \(v) \(unitW)."
+        default: return p.exName.isEmpty ? p.event : p.exName
+        }
+    }
+
+    // MARK: - Spanish
+
+    private static func buildSpanish(_ p: VoiceEventPayload, useLb: Bool) -> String {
+        let unitW = useLb ? "libras" : "kilogramos"
+        let dur: (Int) -> String = { sec in
+            let m = sec / 60; let s = sec % 60
+            if m > 0 && s > 0 { return "\(m) min \(s) seg" }
+            if m > 0 { return "\(m) minutos" }
+            return "\(s) segundos"
+        }
+        switch p.event {
+        case "workout_start":
+            if p.targetSec > 0 { return "Empezando \(p.exName). Calentamiento \(max(1, p.targetSec / 60)) minutos." }
+            if !p.nextEx.isEmpty { return "Empezando \(p.exName). Primer ejercicio: \(p.nextEx)." }
+            return "Empezando entrenamiento."
+        case "transition":
+            if p.toCooldown { return "Ejercicios completados. Transición \(dur(p.restSec)) al enfriamiento." }
+            let goal = (p.isTimed && p.targetSec > 0) ? dur(p.targetSec) : "\(p.reps) repeticiones"
+            let w = p.bodyweight ? "peso corporal" : (p.weightKg > 0 ? "\(formatNum(displayWeight(p.weightKg, useLb: useLb))) \(unitW)" : "")
+            return "Siguiente ejercicio: \(p.exName), \(p.totalSets) series de \(goal)\(w.isEmpty ? "" : ", \(w)")."
+        case "set_start":
+            let kind = p.isWarmup ? "Serie de calentamiento" : "Serie"
+            if p.isTimed && p.targetSec > 0 { return "\(kind) \(p.setNum) de \(p.totalSets). \(p.exName), mantén \(dur(p.targetSec))." }
+            return "\(kind) \(p.setNum) de \(p.totalSets). \(p.exName)."
+        case "switch_arm": return "Cambia de lado. Segundo brazo sin descanso."
+        case "superset_next": return "Superserie: \(p.exName), serie \(p.setNum) de \(p.totalSets)."
+        case "rest_start": return "Serie \(p.setNum) completada. Descansa \(dur(p.restSec)). Siguiente serie \(p.setNum + 1) de \(p.totalSets)."
+        case "warn_10s": return p.isTimed ? "Quedan 10 segundos. ¡Aguanta!" : "Quedan 10 segundos para la serie \(p.setNum)."
+        case "set_timer_done": return "Tiempo terminado. Serie completada."
+        case "rest_done": return "Fin del descanso. Empieza serie \(p.setNum) de \(p.totalSets)."
+        case "transition_done": return "Transición terminada. Empieza \(p.exName)."
+        case "warmup_done": return "Calentamiento terminado."
+        case "cooldown_done": return "Enfriamiento terminado."
+        case "rest_minute": return "Descanso \(max(1, p.restSec / 60)) minutos."
+        case "pause": return "Entrenamiento en pausa."
+        case "resume": return "Reanudando entrenamiento."
+        case "workout_done":
+            let v = Int((useLb ? p.totalVolumeKg * WeightUnitPref.kgToLb : p.totalVolumeKg).rounded())
+            return "Entrenamiento finalizado. \(p.totalSets) series, volumen total \(v) \(unitW)."
+        default: return p.exName.isEmpty ? p.event : p.exName
+        }
+    }
+
+    // MARK: - French
+
+    private static func buildFrench(_ p: VoiceEventPayload, useLb: Bool) -> String {
+        let unitW = useLb ? "livres" : "kilogrammes"
+        let dur: (Int) -> String = { sec in
+            let m = sec / 60; let s = sec % 60
+            if m > 0 && s > 0 { return "\(m) min \(s) sec" }
+            if m > 0 { return "\(m) minutes" }
+            return "\(s) secondes"
+        }
+        switch p.event {
+        case "workout_start":
+            if p.targetSec > 0 { return "Début de \(p.exName). Échauffement \(max(1, p.targetSec / 60)) minutes." }
+            if !p.nextEx.isEmpty { return "Début de \(p.exName). Premier exercice: \(p.nextEx)." }
+            return "Début de la séance."
+        case "transition":
+            if p.toCooldown { return "Exercices terminés. Transition \(dur(p.restSec)) vers le retour au calme." }
+            let goal = (p.isTimed && p.targetSec > 0) ? dur(p.targetSec) : "\(p.reps) répétitions"
+            let w = p.bodyweight ? "poids de corps" : (p.weightKg > 0 ? "\(formatNum(displayWeight(p.weightKg, useLb: useLb))) \(unitW)" : "")
+            return "Prochain exercice: \(p.exName), \(p.totalSets) séries de \(goal)\(w.isEmpty ? "" : ", \(w)")."
+        case "set_start":
+            let kind = p.isWarmup ? "Série d'échauffement" : "Série"
+            if p.isTimed && p.targetSec > 0 { return "\(kind) \(p.setNum) sur \(p.totalSets). \(p.exName), tenez \(dur(p.targetSec))." }
+            return "\(kind) \(p.setNum) sur \(p.totalSets). \(p.exName)."
+        case "switch_arm": return "Changez de côté. Deuxième bras sans repos."
+        case "superset_next": return "Superset: \(p.exName), série \(p.setNum) sur \(p.totalSets)."
+        case "rest_start": return "Série \(p.setNum) terminée. Repos \(dur(p.restSec)). Prochaine série \(p.setNum + 1) sur \(p.totalSets)."
+        case "warn_10s": return p.isTimed ? "10 secondes restantes. Tenez bon !" : "10 secondes avant la série \(p.setNum)."
+        case "set_timer_done": return "Temps écoulé. Série terminée."
+        case "rest_done": return "Fin du repos. Lancez la série \(p.setNum) sur \(p.totalSets)."
+        case "transition_done": return "Transition terminée. Commencez \(p.exName)."
+        case "warmup_done": return "Échauffement terminé."
+        case "cooldown_done": return "Retour au calme terminé."
+        case "rest_minute": return "Repos \(max(1, p.restSec / 60)) minutes."
+        case "pause": return "Séance en pause."
+        case "resume": return "Reprise de la séance."
+        case "workout_done":
+            let v = Int((useLb ? p.totalVolumeKg * WeightUnitPref.kgToLb : p.totalVolumeKg).rounded())
+            return "Séance terminée. \(p.totalSets) séries, volume total \(v) \(unitW)."
+        default: return p.exName.isEmpty ? p.event : p.exName
         }
     }
 

@@ -7,7 +7,7 @@ import kotlin.math.round
 
 /**
  * Voice Coach 2.0: converts compact Protocol v2 `voice_event` payloads into natural
- * localized coaching phrases in EN, RU, and PL (parity with iOS VoicePhraseBuilder.swift).
+ * localized coaching phrases in EN, DE, ES, FR, PL, and RU (parity with iOS VoicePhraseBuilder.swift).
  */
 object VoicePhraseBuilder {
 
@@ -27,6 +27,9 @@ object VoicePhraseBuilder {
         val useLb = unitOverride?.isImperial ?: (payload.unit.lowercase(Locale.US) == "lb")
 
         val text = when (lang) {
+            "de" -> buildGerman(payload, useLb)
+            "es" -> buildSpanish(payload, useLb)
+            "fr" -> buildFrench(payload, useLb)
             "ru" -> buildRussian(payload, useLb)
             "pl" -> buildPolish(payload, useLb)
             else -> buildEnglish(payload, useLb)
@@ -148,6 +151,120 @@ object VoicePhraseBuilder {
         else -> p.exName.ifEmpty { p.event }
     }
 
+    private fun buildGerman(p: VoiceEventPayload, useLb: Boolean): String = when (p.event) {
+        "workout_start" -> when {
+            p.targetSec > 0 -> "Starte ${p.exName}. Aufwärmen ${max(1, p.targetSec / 60)} Minuten."
+            p.nextEx.isNotEmpty() -> "Starte ${p.exName}. Erste Übung: ${p.nextEx}."
+            else -> "Starte ${p.exName.ifEmpty { "Training" }}."
+        }
+        "transition" -> if (p.toCooldown) {
+            "Alle Übungen geschafft. ${durDe(p.restSec)} Übergang zum Cooldown."
+        } else {
+            val goal = if (p.isTimed && p.targetSec > 0) "à ${durDe(p.targetSec)}" else "à ${p.reps} Wiederholungen"
+            val w = weightDe(p.weightKg, p.bodyweight, useLb)
+            "Nächste Übung: ${p.exName}, ${p.totalSets} Sätze $goal${if (w.isNotEmpty()) ", $w" else ""}."
+        }
+        "set_start" -> {
+            val kind = if (p.isWarmup) "Aufwärmsatz" else "Satz"
+            if (p.isTimed && p.targetSec > 0) "$kind ${p.setNum} von ${p.totalSets}. ${p.exName}, ${durDe(p.targetSec)} halten."
+            else "$kind ${p.setNum} von ${p.totalSets}. ${p.exName}."
+        }
+        "switch_arm" -> "Seite wechseln. Zweiter Arm, ohne Pause."
+        "superset_next" -> "Supersatz weiter: ${p.exName}, Satz ${p.setNum} von ${p.totalSets}."
+        "rest_start" -> "Satz ${p.setNum} geschafft. Pause ${durDe(p.restSec)}. Als Nächstes Satz ${p.setNum + 1} von ${p.totalSets}."
+        "warn_10s" -> when {
+            p.isTimed -> "Noch 10 Sekunden. Durchhalten!"
+            p.setNum > 0 && p.totalSets > 0 -> "Noch 10 Sekunden. Bereit für Satz ${p.setNum} von ${p.totalSets}."
+            else -> "Noch 10 Sekunden."
+        }
+        "set_timer_done" -> "Zeit um. Satz beendet."
+        "rest_done" -> "Pause vorbei. Starte Satz ${p.setNum} von ${p.totalSets}."
+        "transition_done" -> "Übergang vorbei. Starte ${p.exName}."
+        "warmup_done" -> "Aufwärmen beendet."
+        "cooldown_done" -> "Cooldown beendet."
+        "rest_minute" -> "Pause ${max(1, p.restSec / 60)} Minuten."
+        "pause" -> "Training pausiert."
+        "resume" -> "Training fortgesetzt."
+        "workout_done" -> "Training beendet. ${p.totalSets} Sätze absolviert. Gesamtvolumen ${volDe(p.totalVolumeKg, useLb)}."
+        else -> p.exName.ifEmpty { p.event }
+    }
+
+    private fun buildSpanish(p: VoiceEventPayload, useLb: Boolean): String = when (p.event) {
+        "workout_start" -> when {
+            p.targetSec > 0 -> "Iniciando ${p.exName}. Calentamiento ${max(1, p.targetSec / 60)} minutos."
+            p.nextEx.isNotEmpty() -> "Iniciando ${p.exName}. Primer ejercicio: ${p.nextEx}."
+            else -> "Iniciando ${p.exName.ifEmpty { "entrenamiento" }}."
+        }
+        "transition" -> if (p.toCooldown) {
+            "Todos los ejercicios completados. ${durEs(p.restSec)} hacia el enfriamiento."
+        } else {
+            val goal = if (p.isTimed && p.targetSec > 0) "de ${durEs(p.targetSec)}" else "de ${p.reps} repeticiones"
+            val w = weightEs(p.weightKg, p.bodyweight, useLb)
+            "Siguiente ejercicio: ${p.exName}, ${p.totalSets} series $goal${if (w.isNotEmpty()) ", $w" else ""}."
+        }
+        "set_start" -> {
+            val kind = if (p.isWarmup) "Serie de calentamiento" else "Serie"
+            if (p.isTimed && p.targetSec > 0) "$kind ${p.setNum} de ${p.totalSets}. ${p.exName}, mantén ${durEs(p.targetSec)}."
+            else "$kind ${p.setNum} de ${p.totalSets}. ${p.exName}."
+        }
+        "switch_arm" -> "Cambia de lado. Segundo brazo, sin descanso."
+        "superset_next" -> "Superserie siguiente: ${p.exName}, serie ${p.setNum} de ${p.totalSets}."
+        "rest_start" -> "Serie ${p.setNum} completada. Descansa ${durEs(p.restSec)}. Siguiente: serie ${p.setNum + 1} de ${p.totalSets}."
+        "warn_10s" -> when {
+            p.isTimed -> "Quedan 10 segundos. ¡Aguanta!"
+            p.setNum > 0 && p.totalSets > 0 -> "Quedan 10 segundos. Prepárate para la serie ${p.setNum} de ${p.totalSets}."
+            else -> "Quedan 10 segundos."
+        }
+        "set_timer_done" -> "Tiempo cumplido. Serie terminada."
+        "rest_done" -> "Descanso terminado. Empieza la serie ${p.setNum} de ${p.totalSets}."
+        "transition_done" -> "Transición terminada. Empieza ${p.exName}."
+        "warmup_done" -> "Calentamiento terminado."
+        "cooldown_done" -> "Enfriamiento terminado."
+        "rest_minute" -> "Descanso ${max(1, p.restSec / 60)} minutos."
+        "pause" -> "Entrenamiento en pausa."
+        "resume" -> "Reanudando entrenamiento."
+        "workout_done" -> "Entrenamiento finalizado. ${p.totalSets} series completadas. Volumen total ${volEs(p.totalVolumeKg, useLb)}."
+        else -> p.exName.ifEmpty { p.event }
+    }
+
+    private fun buildFrench(p: VoiceEventPayload, useLb: Boolean): String = when (p.event) {
+        "workout_start" -> when {
+            p.targetSec > 0 -> "Début de ${p.exName}. Échauffement ${max(1, p.targetSec / 60)} minutes."
+            p.nextEx.isNotEmpty() -> "Début de ${p.exName}. Premier exercice : ${p.nextEx}."
+            else -> "Début de ${p.exName.ifEmpty { "la séance" }}."
+        }
+        "transition" -> if (p.toCooldown) {
+            "Tous les exercices sont terminés. ${durFr(p.restSec)} vers le retour au calme."
+        } else {
+            val goal = if (p.isTimed && p.targetSec > 0) "de ${durFr(p.targetSec)}" else "de ${p.reps} répétitions"
+            val w = weightFr(p.weightKg, p.bodyweight, useLb)
+            "Exercice suivant : ${p.exName}, ${p.totalSets} séries $goal${if (w.isNotEmpty()) ", $w" else ""}."
+        }
+        "set_start" -> {
+            val kind = if (p.isWarmup) "Série d'échauffement" else "Série"
+            if (p.isTimed && p.targetSec > 0) "$kind ${p.setNum} sur ${p.totalSets}. ${p.exName}, tenez ${durFr(p.targetSec)}."
+            else "$kind ${p.setNum} sur ${p.totalSets}. ${p.exName}."
+        }
+        "switch_arm" -> "Changez de côté. Deuxième bras, sans repos."
+        "superset_next" -> "Superset suivant : ${p.exName}, série ${p.setNum} sur ${p.totalSets}."
+        "rest_start" -> "Série ${p.setNum} terminée. Repos ${durFr(p.restSec)}. Ensuite, série ${p.setNum + 1} sur ${p.totalSets}."
+        "warn_10s" -> when {
+            p.isTimed -> "Plus que 10 secondes. Tenez bon !"
+            p.setNum > 0 && p.totalSets > 0 -> "Plus que 10 secondes. Préparez la série ${p.setNum} sur ${p.totalSets}."
+            else -> "Plus que 10 secondes."
+        }
+        "set_timer_done" -> "Temps écoulé. Série terminée."
+        "rest_done" -> "Fin du repos. Lancez la série ${p.setNum} sur ${p.totalSets}."
+        "transition_done" -> "Transition terminée. Commencez ${p.exName}."
+        "warmup_done" -> "Échauffement terminé."
+        "cooldown_done" -> "Retour au calme terminé."
+        "rest_minute" -> "Repos ${max(1, p.restSec / 60)} minutes."
+        "pause" -> "Séance en pause."
+        "resume" -> "Reprise de la séance."
+        "workout_done" -> "Séance terminée. ${p.totalSets} séries effectuées. Volume total ${volFr(p.totalVolumeKg, useLb)}."
+        else -> p.exName.ifEmpty { p.event }
+    }
+
     private fun fmtNum(v: Double): String =
         if (abs(round(v) - v) < 0.05) "${round(v).toInt()}" else String.format(Locale.US, "%.1f", v)
 
@@ -207,4 +324,58 @@ object VoicePhraseBuilder {
 
     private fun volPl(kg: Double, useLb: Boolean): String =
         "${round(if (useLb) kg * WeightUnitPref.KG_TO_LB else kg).toInt()} ${if (useLb) "funtów" else "kilogramów"}"
+
+    private fun durDe(sec: Int): String {
+        val m = sec / 60; val s = sec % 60
+        return when {
+            m > 0 && s > 0 -> "$m Min. $s Sek."
+            m > 0 -> "$m ${if (m == 1) "Minute" else "Minuten"}"
+            else -> "$s Sekunden"
+        }
+    }
+
+    private fun durEs(sec: Int): String {
+        val m = sec / 60; val s = sec % 60
+        return when {
+            m > 0 && s > 0 -> "$m min $s seg"
+            m > 0 -> "$m ${if (m == 1) "minuto" else "minutos"}"
+            else -> "$s segundos"
+        }
+    }
+
+    private fun durFr(sec: Int): String {
+        val m = sec / 60; val s = sec % 60
+        return when {
+            m > 0 && s > 0 -> "$m min $s sec"
+            m > 0 -> "$m ${if (m == 1) "minute" else "minutes"}"
+            else -> "$s secondes"
+        }
+    }
+
+    private fun weightDe(kg: Double, bw: Boolean, useLb: Boolean): String = when {
+        bw -> "Eigengewicht"
+        kg <= 0.0 -> ""
+        else -> "${fmtNum(dispWeight(kg, useLb))} ${if (useLb) "Pfund" else "Kilogramm"}"
+    }
+
+    private fun weightEs(kg: Double, bw: Boolean, useLb: Boolean): String = when {
+        bw -> "peso corporal"
+        kg <= 0.0 -> ""
+        else -> "${fmtNum(dispWeight(kg, useLb))} ${if (useLb) "libras" else "kilos"}"
+    }
+
+    private fun weightFr(kg: Double, bw: Boolean, useLb: Boolean): String = when {
+        bw -> "poids du corps"
+        kg <= 0.0 -> ""
+        else -> "${fmtNum(dispWeight(kg, useLb))} ${if (useLb) "livres" else "kilos"}"
+    }
+
+    private fun volDe(kg: Double, useLb: Boolean): String =
+        "${round(if (useLb) kg * WeightUnitPref.KG_TO_LB else kg).toInt()} ${if (useLb) "Pfund" else "Kilogramm"}"
+
+    private fun volEs(kg: Double, useLb: Boolean): String =
+        "${round(if (useLb) kg * WeightUnitPref.KG_TO_LB else kg).toInt()} ${if (useLb) "libras" else "kilos"}"
+
+    private fun volFr(kg: Double, useLb: Boolean): String =
+        "${round(if (useLb) kg * WeightUnitPref.KG_TO_LB else kg).toInt()} ${if (useLb) "livres" else "kilos"}"
 }

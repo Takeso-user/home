@@ -5,7 +5,7 @@
     <string id="SettingSyncCodeTitle">Cloud Sync Code (6 chars)</string>
     <string id="SettingSyncCodePrompt">e.g. K7M492</string>
     <string id="SettingApiUrlTitle">Sync API Base URL</string>
-    <string id="SettingApiUrlPrompt">https://api.strengthhud.app</string>
+    <string id="SettingApiUrlPrompt">https://strengthhud.link</string>
     <string id="SettingScheduleUrlTitle">Direct Schedule JSON URL</string>
     <string id="SettingScheduleUrlPrompt">https://.../schedule.json</string>
     <string id="SettingWeightUnitsTitle">Weight Units</string>
