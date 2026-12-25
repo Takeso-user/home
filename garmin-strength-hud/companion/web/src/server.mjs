@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import http from "node:http";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -14,6 +15,8 @@ import { verifyFirebaseToken } from "./firebaseAuth.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, "../public");
+const PAIR_CODE_TTL_MS = 15 * 60 * 1000; // 15 minutes
+const MAX_CLOUD_LOGS = 200;
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -33,7 +36,7 @@ function sendJson(res, status, obj, extraHeaders = {}) {
     "Cache-Control": "no-store",
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Edit-Token",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Edit-Token, X-Signature, X-Billing-Signature",
     ...extraHeaders
   });
   res.end(body);
@@ -48,7 +51,7 @@ function sendRawJson(res, status, rawJson) {
   res.end(rawJson);
 }
 
-async function readJsonBody(req, maxBytes = MAX_SHARE_BYTES) {
+async function readRawBody(req, maxBytes = MAX_SHARE_BYTES) {
   const chunks = [];
   let total = 0;
   for await (const chunk of req) {
@@ -60,7 +63,12 @@ async function readJsonBody(req, maxBytes = MAX_SHARE_BYTES) {
     }
     chunks.push(chunk);
   }
-  const text = Buffer.concat(chunks).toString("utf8");
+  return Buffer.concat(chunks);
+}
+
+async function readJsonBody(req, maxBytes = MAX_SHARE_BYTES) {
+  const raw = await readRawBody(req, maxBytes);
+  const text = raw.toString("utf8");
   if (!text.trim()) {
     const err = new Error("Empty request body");
     err.statusCode = 400;
@@ -73,6 +81,36 @@ async function readJsonBody(req, maxBytes = MAX_SHARE_BYTES) {
     err.statusCode = 400;
     throw err;
   }
+}
+
+function sanitizeWatchId(raw) {
+  if (typeof raw !== "string") return "";
+  const cleaned = raw.trim().replace(/[^A-Za-z0-9_-]/g, "");
+  return cleaned.length >= 8 && cleaned.length <= 80 ? cleaned : "";
+}
+
+function sanitizeWorkspaceId(raw) {
+  if (typeof raw !== "string") return "";
+  const cleaned = raw.trim().replace(/[^A-Za-z0-9_-]/g, "");
+  return cleaned.length >= 6 && cleaned.length <= 64 ? cleaned : "";
+}
+
+function verifyHmacSignature(rawBuf, secret, signatureHeader) {
+  if (!secret || !signatureHeader) return false;
+  const provided = String(signatureHeader).trim().replace(/^sha256=/i, "");
+  const expected = crypto.createHmac("sha256", secret).update(rawBuf).digest("hex");
+  const a = Buffer.from(provided, "utf8");
+  const b = Buffer.from(expected, "utf8");
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+async function getLicenseForWatch(store, watchId) {
+  const record = await store.getJson(`licenses/${watchId}`);
+  if (record && record.pro === true) {
+    return { pro: true, plan: record.plan || "lifetime", updatedAt: record.updatedAt || null };
+  }
+  return { pro: false, plan: "free", updatedAt: null };
 }
 
 async function serveStaticFile(res, relPath) {
@@ -97,7 +135,13 @@ async function serveStaticFile(res, relPath) {
   }
 }
 
-export function createAppServer({ storage, firebaseProjectId = process.env.FIREBASE_PROJECT_ID || "", tokenVerifier = null } = {}) {
+export function createAppServer({
+  storage,
+  firebaseProjectId = process.env.FIREBASE_PROJECT_ID || "",
+  billingWebhookSecret = process.env.BILLING_WEBHOOK_SECRET || "",
+  proCheckoutUrl = process.env.PRO_CHECKOUT_URL || "",
+  tokenVerifier = null
+} = {}) {
   const store = storage || createStorageFromEnv();
 
   return http.createServer(async (req, res) => {
@@ -109,26 +153,347 @@ export function createAppServer({ storage, firebaseProjectId = process.env.FIREB
       res.writeHead(204, {
         "Access-Control-Allow-Origin": "*",
         "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Edit-Token"
+        "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Edit-Token, X-Signature, X-Billing-Signature"
       });
       res.end();
       return;
     }
 
     try {
-      // 1. Health endpoint for Railway
+      // 1. Health & Web Config
       if (method === "GET" && pathname === "/health") {
         sendJson(res, 200, {
           ok: true,
           service: "strength-hud-sync",
-          version: "2.0.0",
+          version: "2.1.0",
           storage: store.name,
-          firebaseAuth: Boolean(firebaseProjectId || tokenVerifier)
+          firebaseAuth: Boolean(firebaseProjectId || tokenVerifier),
+          billingWebhook: Boolean(billingWebhookSecret)
         });
         return;
       }
 
-      // 2. POST /v1/sync-bundle -> Create or update a 6-char Sync Code bundle
+      if (method === "GET" && pathname === "/v1/config") {
+        sendJson(res, 200, {
+          version: "2.1.0",
+          checkoutUrl: proCheckoutUrl
+        });
+        return;
+      }
+
+      // =========================================================================
+      // WATCH-FIRST HARDWARE PAIRING & BIDIRECTIONAL CLOUD SYNC (v2.1)
+      // =========================================================================
+
+      // 2a. POST /v1/watch/pair/start -> Watch sends hardware uniqueIdentifier, gets 6-char pairCode
+      if (method === "POST" && pathname === "/v1/watch/pair/start") {
+        const body = await readJsonBody(req);
+        const watchId = sanitizeWatchId(body.watchId);
+        if (!watchId) {
+          sendJson(res, 400, { error: "Valid watchId required" });
+          return;
+        }
+
+        let pairCode = "";
+        for (let i = 0; i < 5; i++) {
+          const candidate = generateSyncCode(6);
+          const existing = await store.getJson(`pairs/${candidate}`);
+          if (!existing || existing.expiresAt < Date.now()) {
+            pairCode = candidate;
+            break;
+          }
+        }
+        if (!pairCode) pairCode = generateSyncCode(6);
+
+        const expiresAt = Date.now() + PAIR_CODE_TTL_MS;
+        await store.putJson(`pairs/${pairCode}`, {
+          pairCode,
+          watchId,
+          expiresAt,
+          createdAt: new Date().toISOString()
+        });
+
+        const watchLink = await store.getJson(`watches/${watchId}`);
+        const license = await getLicenseForWatch(store, watchId);
+
+        sendJson(res, 200, {
+          pairCode,
+          expiresAt,
+          paired: Boolean(watchLink && watchLink.workspaceId),
+          workspaceId: watchLink?.workspaceId || null,
+          license
+        });
+        return;
+      }
+
+      // 2b. POST /v1/watch/pair/claim -> Web / iOS / Android binds pairCode OR BLE watchId to workspaceId
+      if (method === "POST" && pathname === "/v1/watch/pair/claim") {
+        const body = await readJsonBody(req);
+        const pairCode = normalizeSyncCode(body.pairCode || "");
+        let watchId = sanitizeWatchId(body.watchId || "");
+
+        if (pairCode.length >= 6) {
+          const pairRec = await store.getJson(`pairs/${pairCode}`);
+          if (!pairRec || !pairRec.watchId || pairRec.expiresAt < Date.now()) {
+            sendJson(res, 404, { error: "Pairing code expired or not found" });
+            return;
+          }
+          watchId = sanitizeWatchId(pairRec.watchId);
+        }
+
+        if (!watchId) {
+          sendJson(res, 400, { error: "Provide a valid pairCode or watchId" });
+          return;
+        }
+
+        const reqWsId = sanitizeWorkspaceId(body.workspaceId || "");
+        const reqToken = String(req.headers["x-edit-token"] || body.editToken || "");
+
+        let workspaceId = "";
+        let editToken = "";
+
+        if (reqWsId) {
+          const existingWs = await store.getJson(`workspaces/${reqWsId}`);
+          if (existingWs && existingWs.editToken === reqToken) {
+            workspaceId = reqWsId;
+            editToken = existingWs.editToken;
+          }
+        }
+
+        if (!workspaceId) {
+          // Reuse existing workspace bound to this watch if caller doesn't own one yet, or mint new
+          const prevLink = await store.getJson(`watches/${watchId}`);
+          if (prevLink && prevLink.workspaceId) {
+            const prevWs = await store.getJson(`workspaces/${prevLink.workspaceId}`);
+            if (prevWs && (!reqWsId || prevWs.editToken === reqToken)) {
+              workspaceId = prevWs.workspaceId;
+              editToken = prevWs.editToken;
+            }
+          }
+        }
+
+        if (!workspaceId) {
+          workspaceId = `ws_${generateSyncCode(8).toLowerCase()}`;
+          editToken = generateEditToken();
+          await store.putJson(`workspaces/${workspaceId}`, {
+            workspaceId,
+            editToken,
+            watchIds: [watchId],
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          });
+        } else {
+          const ws = await store.getJson(`workspaces/${workspaceId}`);
+          const list = Array.isArray(ws.watchIds) ? ws.watchIds : [];
+          if (!list.includes(watchId)) list.push(watchId);
+          ws.watchIds = list;
+          ws.updatedAt = new Date().toISOString();
+          await store.putJson(`workspaces/${workspaceId}`, ws);
+        }
+
+        await store.putJson(`watches/${watchId}`, {
+          watchId,
+          workspaceId,
+          linkedAt: new Date().toISOString()
+        });
+
+        // Migrate any pre-pairing cloud logs sent by this watch into the workspace
+        const orphanLogs = await store.getJson(`watch_logs/${watchId}`);
+        if (orphanLogs && Array.isArray(orphanLogs.logs) && orphanLogs.logs.length > 0) {
+          const wsLogsRec = (await store.getJson(`workspace_logs/${workspaceId}`)) || { workspaceId, logs: [] };
+          const seen = new Set(wsLogsRec.logs.map((l) => l.logId));
+          for (const l of orphanLogs.logs) {
+            if (l && l.logId && !seen.has(l.logId)) {
+              wsLogsRec.logs.unshift(l);
+              seen.add(l.logId);
+            }
+          }
+          wsLogsRec.logs = wsLogsRec.logs.slice(0, MAX_CLOUD_LOGS);
+          await store.putJson(`workspace_logs/${workspaceId}`, wsLogsRec);
+        }
+
+        const license = await getLicenseForWatch(store, watchId);
+        sendJson(res, 200, {
+          workspaceId,
+          editToken,
+          watchId,
+          license
+        });
+        return;
+      }
+
+      // 2c. POST /v1/workspace/:workspaceId/plans -> Companion pushes plans for its paired watch
+      const wsPlansMatch = pathname.match(/^\/v1\/workspace\/([A-Za-z0-9_-]{6,64})\/plans$/);
+      if (method === "POST" && wsPlansMatch) {
+        const workspaceId = wsPlansMatch[1];
+        const ws = await store.getJson(`workspaces/${workspaceId}`);
+        const providedToken = String(req.headers["x-edit-token"] || "");
+        if (!ws || !providedToken || ws.editToken !== providedToken) {
+          sendJson(res, 401, { error: "Invalid workspace edit token" });
+          return;
+        }
+
+        const body = await readJsonBody(req);
+        const validation = validateAndNormalizeBundle(body);
+        if (!validation.ok) {
+          sendJson(res, 400, { error: validation.error });
+          return;
+        }
+
+        const updatedAt = new Date().toISOString();
+        ws.watchBundle = validation.watchBundle;
+        ws.shareBundle = validation.shareBundle;
+        ws.byteSize = validation.byteSize;
+        ws.workoutCount = validation.workoutCount;
+        ws.updatedAt = updatedAt;
+        await store.putJson(`workspaces/${workspaceId}`, ws);
+
+        sendJson(res, 200, {
+          ok: true,
+          workspaceId,
+          byteSize: validation.byteSize,
+          workoutCount: validation.workoutCount,
+          updatedAt
+        });
+        return;
+      }
+
+      // 2d. GET /v1/workspace/:workspaceId/logs -> Companion fetches cloud workout logs pushed by watch
+      const wsLogsMatch = pathname.match(/^\/v1\/workspace\/([A-Za-z0-9_-]{6,64})\/logs$/);
+      if (method === "GET" && wsLogsMatch) {
+        const workspaceId = wsLogsMatch[1];
+        const ws = await store.getJson(`workspaces/${workspaceId}`);
+        const providedToken = String(req.headers["x-edit-token"] || urlObj.searchParams.get("editToken") || "");
+        if (!ws || !providedToken || ws.editToken !== providedToken) {
+          sendJson(res, 401, { error: "Invalid workspace edit token" });
+          return;
+        }
+        const logsRec = (await store.getJson(`workspace_logs/${workspaceId}`)) || { workspaceId, logs: [] };
+        const watchLicenses = [];
+        for (const wid of ws.watchIds || []) {
+          watchLicenses.push({ watchId: wid, ...(await getLicenseForWatch(store, wid)) });
+        }
+        sendJson(res, 200, {
+          workspaceId,
+          logs: logsRec.logs,
+          watches: watchLicenses
+        });
+        return;
+      }
+
+      // 2e. GET /v1/watch/sync?watchId=<id> -> Watch pulls compact v2 plans + license status
+      if (method === "GET" && pathname === "/v1/watch/sync") {
+        const watchId = sanitizeWatchId(urlObj.searchParams.get("watchId") || "");
+        if (!watchId) {
+          sendJson(res, 400, { error: "Valid watchId query param required" });
+          return;
+        }
+        const license = await getLicenseForWatch(store, watchId);
+        const watchLink = await store.getJson(`watches/${watchId}`);
+        if (!watchLink || !watchLink.workspaceId) {
+          sendJson(res, 404, { error: "Watch not paired yet", license });
+          return;
+        }
+        const ws = await store.getJson(`workspaces/${watchLink.workspaceId}`);
+        if (!ws || !ws.watchBundle) {
+          sendJson(res, 404, { error: "No plans published to workspace yet", license });
+          return;
+        }
+        const payload = { ...ws.watchBundle, license: { pro: license.pro, plan: license.plan } };
+        sendRawJson(res, 200, JSON.stringify(payload));
+        return;
+      }
+
+      // 2f. POST /v1/watch/log -> Watch uploads completed workout log directly to cloud
+      if (method === "POST" && pathname === "/v1/watch/log") {
+        const body = await readJsonBody(req);
+        const watchId = sanitizeWatchId(body.watchId);
+        const log = body.log;
+        if (!watchId || !log || typeof log !== "object" || !log.logId) {
+          sendJson(res, 400, { error: "Valid watchId and log object with logId required" });
+          return;
+        }
+
+        const watchLink = await store.getJson(`watches/${watchId}`);
+        const storageKey = watchLink?.workspaceId ? `workspace_logs/${watchLink.workspaceId}` : `watch_logs/${watchId}`;
+        const rec = (await store.getJson(storageKey)) || { logs: [] };
+        const cleanLog = { ...log, receivedAt: new Date().toISOString(), watchId };
+
+        if (!rec.logs.some((item) => item && item.logId === cleanLog.logId)) {
+          rec.logs.unshift(cleanLog);
+          rec.logs = rec.logs.slice(0, MAX_CLOUD_LOGS);
+          await store.putJson(storageKey, rec);
+        }
+
+        const license = await getLicenseForWatch(store, watchId);
+        sendJson(res, 200, { ok: true, count: rec.logs.length, license });
+        return;
+      }
+
+      // 2g. GET /v1/watch/license?watchId=<id> & POST /v1/billing/webhook (LemonSqueezy / Paddle MoR)
+      if (method === "GET" && pathname === "/v1/watch/license") {
+        const watchId = sanitizeWatchId(urlObj.searchParams.get("watchId") || "");
+        if (!watchId) {
+          sendJson(res, 400, { error: "Valid watchId required" });
+          return;
+        }
+        const license = await getLicenseForWatch(store, watchId);
+        sendJson(res, 200, { watchId, ...license });
+        return;
+      }
+
+      if (method === "POST" && pathname === "/v1/billing/webhook") {
+        if (!billingWebhookSecret) {
+          sendJson(res, 503, { error: "Billing webhook secret not configured" });
+          return;
+        }
+        const rawBuf = await readRawBody(req, 128 * 1024);
+        const sig = req.headers["x-signature"] || req.headers["x-billing-signature"] || "";
+        if (!verifyHmacSignature(rawBuf, billingWebhookSecret, sig)) {
+          sendJson(res, 401, { error: "Invalid webhook signature" });
+          return;
+        }
+
+        let evt;
+        try {
+          evt = JSON.parse(rawBuf.toString("utf8"));
+        } catch {
+          sendJson(res, 400, { error: "Invalid webhook JSON" });
+          return;
+        }
+
+        const eventName = String(evt.meta?.event_name || evt.event_type || evt.event || "order_created").toLowerCase();
+        const rawWatchId =
+          evt.meta?.custom_data?.watchId ||
+          evt.data?.custom_data?.watchId ||
+          evt.custom_data?.watchId ||
+          evt.watchId ||
+          "";
+        const watchId = sanitizeWatchId(rawWatchId);
+        if (!watchId) {
+          sendJson(res, 400, { error: "Missing custom_data.watchId in webhook payload" });
+          return;
+        }
+
+        const isRevoke = eventName.includes("refund");
+        const licenseRecord = {
+          watchId,
+          pro: !isRevoke,
+          plan: isRevoke ? "revoked" : "lifetime",
+          orderId: String(evt.data?.id || evt.orderId || ""),
+          eventName,
+          updatedAt: new Date().toISOString()
+        };
+        await store.putJson(`licenses/${watchId}`, licenseRecord);
+
+        sendJson(res, 200, { ok: true, watchId, pro: licenseRecord.pro, plan: licenseRecord.plan });
+        return;
+      }
+
+      // =========================================================================
+      // LEGACY / DIRECT 6-CHAR SYNC CODE & SHARE LINKS (v2.0 compatibility)
+      // =========================================================================
+
       if (method === "POST" && pathname === "/v1/sync-bundle") {
         const body = await readJsonBody(req);
         const validation = validateAndNormalizeBundle(body);
@@ -193,7 +558,6 @@ export function createAppServer({ storage, firebaseProjectId = process.env.FIREB
         return;
       }
 
-      // 3. GET /v1/sync-bundle/:code -> EXACT Garmin Connect IQ makeWebRequest endpoint (< 8 KB)
       const syncMatch = pathname.match(/^\/v1\/sync-bundle\/([A-Za-z0-9_-]{4,16})$/);
       if (method === "GET" && syncMatch) {
         const code = normalizeSyncCode(syncMatch[1]);
@@ -206,7 +570,6 @@ export function createAppServer({ storage, firebaseProjectId = process.env.FIREB
         return;
       }
 
-      // 4. GET /v1/share/:code -> Full share bundle for Web / iOS / Android import
       const shareMatch = pathname.match(/^\/v1\/share\/([A-Za-z0-9_-]{4,16})$/);
       if (method === "GET" && shareMatch) {
         const code = normalizeSyncCode(shareMatch[1]);
@@ -223,7 +586,7 @@ export function createAppServer({ storage, firebaseProjectId = process.env.FIREB
         return;
       }
 
-      // 5. Optional Firebase Auth Cloud Backup (/v1/user/backup) stored in R2/FS
+      // Optional Firebase Auth Cloud Backup (/v1/user/backup) stored in R2/FS
       if (pathname === "/v1/user/backup" && (method === "GET" || method === "POST")) {
         const user = await verifyFirebaseToken(req.headers.authorization, firebaseProjectId, tokenVerifier);
         if (!user) {
@@ -251,7 +614,7 @@ export function createAppServer({ storage, firebaseProjectId = process.env.FIREB
         return;
       }
 
-      // 6. Store-required legal & support pages + Web Companion PWA static assets
+      // Static PWA + legal pages
       if (method === "GET") {
         if (pathname === "/" || pathname === "/index.html") {
           await serveStaticFile(res, "index.html");

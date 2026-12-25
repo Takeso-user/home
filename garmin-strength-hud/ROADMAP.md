@@ -213,32 +213,44 @@ flowchart LR
 
 ---
 
-## 5. Стратегия монетизации и публикации
+## 5. Стратегия монетизации, связи Watch ↔ Компаньоны и публикации
 
-- **Garmin Connect IQ Store:** публикация **Strength HUD** полностью **бесплатно** (максимальный органический трафик и установки).
-- **App Store + Google Play (`pl.sergiuszmalcew.strengthhud`):** **Freemium + только разовая покупка Lifetime Pro** (нативный **StoreKit 2** на iOS + **Google Play Billing v7** на Android, без подписок).
+### Надёжная связь «Watch-First Hardware Pairing» (без номера телефона и SMS)
+- **Аппаратный ID часов (`watchId`):** Connect IQ `System.getDeviceSettings().uniqueIdentifier` (постоянный хэш часов + нашего приложения; не меняется при переустановке).
+- **Привязка 1 раз и навсегда:**
+  - Часы жмут **«Привязать часы»** → `POST /v1/watch/pair/start` → показывают 6-значный код прямо на экране часов → пользователь 1 раз вводит его в Web / iOS / Android (`POST /v1/watch/pair/claim`).
+  - Если запущен iOS/Android компаньон по BLE, пакет `pong` передаёт `watchId` **автоматически без ввода кода**.
+- **Двусторонний Cloud Sync + BLE:**
+  - Часы тянут планы по `GET /v1/watch/sync?watchId=...` (без ручного ввода кода в настройках Connect IQ) и пушат завершённые логи `POST /v1/watch/log` в облако, если рядом нет мобильного компаньона (история появляется даже в Web-компаньоне).
+  - Локальный BLE остаётся быстрым каналом для **Voice Coach 2.0 в наушниках** и оффлайн-синка.
 
-| Функция | Free | Lifetime Pro (ориентир $4.99–$6.99 разово) |
+### Монетизация на стороне Garmin Watch App (Компаньоны — 100% бесплатные)
+- **iOS, Android и Web компаньоны (`pl.sergiuszmalcew.strengthhud`):** **полностью бесплатны**, без paywall, без подписок и **без упоминания покупок/цен внутри iOS/Android** (100% соответствие Apple App Store Guideline 3.1.1).
+- **Garmin Watch App (`Strength HUD`):** разовая покупка **Lifetime Pro**, привязанная навсегда к аппаратному `watchId` (с поддержкой флага сборки `PAID_STORE_BUILD` для нативного платного листинга в Garmin Connect IQ Store при желании):
+
+| Функция | Free (на часах) | Lifetime Pro (привязан к `watchId`, разово) |
 |---|---|---|
-| Watch App (полный HUD, пауза, откат, правки, FIT) | Да | Да |
-| 4 встроенных программы + Free Gym | Да | Да |
-| Свои кастомные тренировки в Компаньоне | До 2 программ | Безлимит |
-| Суперсеты, разминочные сеты, упражнения на время | Базово | Полностью |
-| Голосовые подсказки в наушники (BLE Voice Coach) | Тест / 3 тренировки | Безлимит + тонкие настройки |
-| История тренировок, графики 1RM, PR, экспорт CSV | Последние 7 дней | Полная история навсегда |
-| Импорт текста / `.fit` + Облачный Sync Code + R2 Бэкап | — | Да |
+| Watch App HUD (таймеры, авто-повторы, пауза, откат, FIT) | Да | Да |
+| 4 встроенные программы + Free Gym | Навсегда | Да |
+| Кастомные программы с компаньона / Web | **3 пробные тренировки** | Безлимит навсегда |
+| Сохранение шаблона на часах, двусторонний Cloud Sync | В триале | Безлимит навсегда |
+| iOS / Android / Web компаньоны (редактор, дневник, 1RM, Voice Coach) | **100% бесплатно** | **100% бесплатно** |
+
+- **Способы оплаты (без $100/год на старте):**
+  - **Web Unlock (Paddle / LemonSqueezy — MoR, ~5% + $0.50):** оплата картой / Apple Pay / Google Pay / BLIK, все налоги и VAT берёт на себя MoR, вебхук `POST /v1/billing/webhook` мгновенно активирует `pro = true` для `watchId`.
+  - **Опционально позже — Garmin Native Store (15% + $100/год):** сборка платного `Strength HUD Pro` с `PAID_STORE_BUILD = true` из той же кодовой базы.
 
 ### Store-требования перед публикацией
-- **Privacy Policy & Support URL** (хостится на Railway).
-- **Apple App Store:** описание и короткое видео для ревьюеров по `UIBackgroundModes: audio, bluetooth-central`, честное описание Restore Purchases для Lifetime Pro.
-- **Google Play:** декларация `ForegroundService` (`connectedDevice` + `mediaPlayback`), Data Safety form, закрытое тестирование (если аккаунт личный новый — 14 дней / 12 тестеров).
-- **Garmin Connect IQ Store:** скриншоты под MIP и AMOLED, честная заметка про FIT/карту мышц, ссылки на iOS и Android компаньоны.
+- **Privacy Policy & Support URL** (`/privacy` и `/support` на Railway).
+- **Apple App Store:** iOS-компаньон полностью бесплатен (0 ссылок на оплату / 0 цен — строгий compliance 3.1.1), описание `UIBackgroundModes: audio, bluetooth-central` для Voice Coach 2.0.
+- **Google Play:** декларация `ForegroundService` (`connectedDevice` + `mediaPlayback`), Data Safety form, закрытое тестирование.
+- **Garmin Connect IQ Store:** чёткие AMOLED иконки `60×60`/`65×65`/`70×70` (0 предупреждений `monkeyc -e`), скриншоты под MIP и AMOLED, честная заметка про FIT и ссылки на бесплатные компаньоны.
 
 ---
 
 ## 6. Поэтапная дорожная карта (Execution Roadmap)
 
-> **Текущий статус:** **Фазы 1–4 завершены** (`v2.0-phase-1`, `v2.0-phase-2`, `v2.0-phase-3`, `v2.0-phase-4`). Следующий шаг — **Фаза 5 (Lifetime Pro StoreKit 2 + Play Billing v7, AMOLED-иконки и ассеты сторов, релиз)**.
+> **Текущий статус:** **Все 5 фаз завершены!** (`v2.0-phase-1` … `v2.0-phase-5`). Продукт полностью собран, протестирован на всех 4 платформах и готов к деплою Railway и публикации в сторах по [store/RELEASE_CHECKLIST.md](./store/RELEASE_CHECKLIST.md).
 
 ### Фаза 1 — Фундамент Watch App + Protocol v2 *(ЗАВЕРШЕНА)*
 - [x] Спроектировать и зафиксировать спецификацию **Protocol v2** и схему данных планов в [PROTOCOL.md](./companion/PROTOCOL.md).
@@ -275,8 +287,9 @@ flowchart LR
 - [x] Подключён опциональный **Firebase Auth** (`firebaseAuth.mjs`, RS256 JWKS) для `/v1/user/backup` + добавлен **Cloud Sync Code Fallback** в iOS (`CloudSyncClient.swift`) и Android (`CloudSyncClient.kt`) компаньоны.
 - [x] **DoD Фазы 4 (Тесты и сборки):** `node --test` — **8/8 PASS**; `swift test` — **10/10 PASS** + `xcodebuild` PASS; `gradle testDebugUnitTest assembleDebug` — **10/10 PASS**; `verify_resources.py` — **PASS**.
 
-### Фаза 5 — Монетизация (Lifetime Pro) и публикация в сторах *(СЛЕДУЮЩИЙ ПРИОРИТЕТ — Тег: `v2.0-phase-5`)*
-- [ ] Интегрировать **Lifetime Pro** (StoreKit 2 на iOS + Google Play Billing v7 на Android, экран Paywall, Restore Purchases).
-- [ ] Подготовить ассеты для всех 3 сторов: иконки высокого разрешения для AMOLED часов (60×60 / 65×65 / 70×70, чтобы убрать warning масштабирования), скриншоты EN/RU/PL, описания.
-- [ ] Бета-тест (Connect IQ Beta + TestFlight + Google Play Closed Testing) и публичный релиз.
-- [ ] **DoD Фазы 5:** приложения доступны в Garmin Connect IQ Store, Apple App Store, Google Play + работает публичный Web-компаньон.
+### Фаза 5 — Watch-First Pairing, монетизация на часах (Lifetime Pro) и релиз *(ЗАВЕРШЕНА — Тег `v2.0-phase-5`)*
+- [x] Реализован **Watch-First Hardware Pairing** (`uniqueIdentifier` → `POST /v1/watch/pair/start` → 6-значный код на экране часов → `POST /v1/watch/pair/claim` в Web/iOS/Android + авто-линк через BLE `pong.watchId`).
+- [x] Реализован двусторонний Cloud Sync: `GET /v1/watch/sync?watchId=...` (планы + лицензия) и `POST /v1/watch/log` + `GET /v1/workspace/:id/logs` (облачная история тренировок + CSV в Web-компаньоне).
+- [x] Реализована **монетизация на стороне Garmin Watch App** (`LicenseService.mc`: 4 встроенных плана + Free Gym бесплатно навсегда + 3 пробные кастомные тренировки → Lifetime Pro по `watchId` через HMAC-SHA256 вебхук `POST /v1/billing/webhook` + флаг `PAID_STORE_BUILD`; iOS/Android компаньоны 100% бесплатны и прошли авто-аудит Apple 3.1.1).
+- [x] Сгенерированы пиксель-точные AMOLED иконки (`54/60/65/70px`) с **0 предупреждений `monkeyc -e`** на 44/44 устройствах и создан релизный пакет [store/RELEASE_CHECKLIST.md](./store/RELEASE_CHECKLIST.md).
+- [x] **DoD Фазы 5:** `monkeyc -e` 44/44 (0 warning), `13/13` Watch VM (`fenix7x` & `venu3`), `11/11` Node API, `10/10` iOS XCTest + `xcodebuild`, `10/10` Android JUnit + APK, `verify_resources.py` + Apple 3.1.1 аудит — **ALL PASS**.

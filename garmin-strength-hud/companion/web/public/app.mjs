@@ -6,11 +6,18 @@ const MAX_WATCH_BYTES = 7800;
 const I18N = {
   en: {
     tagline: "Web Companion · Zero-Install Garmin Sync",
-    sync_heading: "Sync to Garmin Watch",
-    sync_desc: "Generate a 6-character Cloud Sync Code, enter it once in Garmin Connect IQ Settings, and tap Sync Plan on your watch.",
-    btn_publish: "Publish & Get Sync Code",
+    sync_heading: "Pair & Sync Garmin Watch",
+    sync_desc: "On your Garmin watch press MENU → Pair Watch, enter the 6-char code below once, then tap Sync Plan on your watch anytime.",
+    btn_pair_watch: "Pair Watch",
+    btn_publish: "Push Plans to Watch",
+    btn_watch_logs: "Watch History",
     btn_import: "Import Text / .FIT / JSON",
     btn_export: "Download JSON",
+    pro_title: "Strength HUD Watch — Lifetime Pro",
+    pro_desc: "Unlock unlimited custom plans & cloud sync forever for your paired watch (100% free companions).",
+    pro_cta: "Unlock Lifetime Pro",
+    logs_heading: "Watch Workout History",
+    btn_export_csv: "CSV",
     your_code: "YOUR 6-CHAR SYNC CODE",
     btn_copy: "Copy",
     share_link_label: "Share link:",
@@ -41,11 +48,18 @@ const I18N = {
   },
   ru: {
     tagline: "Веб-компаньон · Синхронизация Garmin без установки",
-    sync_heading: "Отправка на часы Garmin",
-    sync_desc: "Получите 6-значный Sync Code, введите его 1 раз в настройках Garmin Connect IQ и нажмите «Синхр. план» на часах.",
-    btn_publish: "Опубликовать и получить код",
+    sync_heading: "Привязка и синхронизация часов",
+    sync_desc: "На часах Garmin нажмите MENU → Привязать часы, введите 6-значный код ниже 1 раз и дальше жмите «Синхр. план» на часах.",
+    btn_pair_watch: "Привязать часы",
+    btn_publish: "Отправить планы на часы",
+    btn_watch_logs: "История с часов",
     btn_import: "Импорт текста / .FIT / JSON",
     btn_export: "Скачать JSON",
+    pro_title: "Strength HUD на часы — Lifetime Pro",
+    pro_desc: "Безлимитные кастомные программы и облачная синхронизация навсегда для привязанных часов (компаньоны 100% бесплатны).",
+    pro_cta: "Открыть Lifetime Pro",
+    logs_heading: "История тренировок с часов",
+    btn_export_csv: "CSV",
     your_code: "ВАШ 6-ЗНАЧНЫЙ SYNC CODE",
     btn_copy: "Копировать",
     share_link_label: "Ссылка для обмена:",
@@ -76,11 +90,18 @@ const I18N = {
   },
   pl: {
     tagline: "Web Companion · Synchronizacja Garmin bez instalacji",
-    sync_heading: "Wyślij na zegarek Garmin",
-    sync_desc: "Wygeneruj 6-znakowy Sync Code, wpisz go raz w ustawieniach Garmin Connect IQ i kliknij Synchr. plan na zegarku.",
-    btn_publish: "Opublikuj i pobierz kod",
+    sync_heading: "Parowanie i synchronizacja zegarka",
+    sync_desc: "Na zegarku Garmin naciśnij MENU → Paruj zegarek, wpisz 6-znakowy kod poniżej raz i klikaj Synchr. plan na zegarku.",
+    btn_pair_watch: "Paruj zegarek",
+    btn_publish: "Wyślij plany na zegarek",
+    btn_watch_logs: "Historia z zegarka",
     btn_import: "Import tekstu / .FIT / JSON",
     btn_export: "Pobierz JSON",
+    pro_title: "Strength HUD Zegarek — Lifetime Pro",
+    pro_desc: "Odblokuj nielimitowane własne plany i synchronizację na zawsze dla sparowanego zegarka (aplikacje towarzyszące 100% darmowe).",
+    pro_cta: "Odblokuj Lifetime Pro",
+    logs_heading: "Historia treningów z zegarka",
+    btn_export_csv: "CSV",
     your_code: "TWÓJ 6-ZNAKOWY SYNC CODE",
     btn_copy: "Kopiuj",
     share_link_label: "Link udostępniania:",
@@ -155,6 +176,10 @@ function loadState() {
           unit: parsed.unit || "kg",
           code: parsed.code || "",
           editToken: parsed.editToken || "",
+          workspaceId: parsed.workspaceId || "",
+          workspaceToken: parsed.workspaceToken || "",
+          watchId: parsed.watchId || "",
+          isPro: Boolean(parsed.isPro),
           workouts: parsed.workouts
         };
       }
@@ -578,11 +603,156 @@ document.getElementById("btnExportJson").addEventListener("click", () => {
   a.click();
 });
 
-// Publish & Get 6-Char Sync Code
+// Publish & Push Plans (pushes to paired Watch Workspace if paired + updates Share Sync Code)
+let cachedCheckoutUrl = "";
+let cachedLogs = [];
+
+async function loadWebConfig() {
+  try {
+    const res = await fetch("/v1/config");
+    if (res.ok) {
+      const cfg = await res.json();
+      cachedCheckoutUrl = cfg.checkoutUrl || "";
+      renderPairStatus();
+    }
+  } catch {}
+}
+
+function renderPairStatus() {
+  const statusBox = document.getElementById("pairStatusBox");
+  const logsBtn = document.getElementById("btnLoadLogs");
+  const proBox = document.getElementById("proUnlockBox");
+  const proLink = document.getElementById("proCheckoutLink");
+
+  if (state.watchId && state.workspaceId) {
+    statusBox.classList.remove("hidden");
+    const shortId = `${state.watchId.slice(0, 6)}…${state.watchId.slice(-4)}`;
+    const badge = state.isPro ? " · PRO Lifetime" : " · Trial (3 custom runs)";
+    statusBox.textContent = `✓ Paired Watch ${shortId}${badge}`;
+    logsBtn.classList.remove("hidden");
+    if (!state.isPro && cachedCheckoutUrl) {
+      proBox.classList.remove("hidden");
+      const sep = cachedCheckoutUrl.includes("?") ? "&" : "?";
+      proLink.href = `${cachedCheckoutUrl}${sep}checkout[custom][watchId]=${encodeURIComponent(state.watchId)}`;
+    } else {
+      proBox.classList.add("hidden");
+    }
+  } else {
+    statusBox.classList.add("hidden");
+    logsBtn.classList.add("hidden");
+    proBox.classList.add("hidden");
+  }
+}
+
+document.getElementById("btnClaimPair").addEventListener("click", async () => {
+  const input = document.getElementById("pairCodeInput");
+  const cleanCode = input.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (cleanCode.length < 6) {
+    alert("Enter the 6-character code shown on your Garmin watch.");
+    return;
+  }
+  const btn = document.getElementById("btnClaimPair");
+  btn.disabled = true;
+  try {
+    const res = await fetch("/v1/watch/pair/claim", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(state.workspaceToken ? { "X-Edit-Token": state.workspaceToken } : {})
+      },
+      body: JSON.stringify({
+        pairCode: cleanCode,
+        workspaceId: state.workspaceId || undefined,
+        editToken: state.workspaceToken || undefined
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    state.workspaceId = data.workspaceId;
+    state.workspaceToken = data.editToken;
+    state.watchId = data.watchId;
+    state.isPro = Boolean(data.license?.pro);
+    input.value = "";
+    saveState();
+    renderPairStatus();
+    // Immediately push current workouts so the watch can pull them right away!
+    await pushPlansToPairedWorkspace();
+  } catch (err) {
+    alert(`Pairing failed: ${err.message}`);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+async function pushPlansToPairedWorkspace() {
+  if (!state.workspaceId || !state.workspaceToken) return null;
+  const res = await fetch(`/v1/workspace/${encodeURIComponent(state.workspaceId)}/plans`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Edit-Token": state.workspaceToken
+    },
+    body: JSON.stringify(buildPayload())
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+document.getElementById("btnLoadLogs").addEventListener("click", async () => {
+  if (!state.workspaceId || !state.workspaceToken) return;
+  const box = document.getElementById("watchLogsBox");
+  const list = document.getElementById("watchLogsList");
+  try {
+    const res = await fetch(`/v1/workspace/${encodeURIComponent(state.workspaceId)}/logs`, {
+      headers: { "X-Edit-Token": state.workspaceToken }
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    cachedLogs = Array.isArray(data.logs) ? data.logs : [];
+    const matchedWatch = (data.watches || []).find((w) => w.watchId === state.watchId);
+    if (matchedWatch) {
+      state.isPro = Boolean(matchedWatch.pro);
+      saveState();
+      renderPairStatus();
+    }
+    box.classList.remove("hidden");
+    list.innerHTML = "";
+    if (cachedLogs.length === 0) {
+      list.innerHTML = `<div class="muted">No cloud workout logs received yet. Finish a workout on your watch!</div>`;
+      return;
+    }
+    cachedLogs.forEach((log) => {
+      const row = document.createElement("div");
+      row.className = "log-row";
+      const vol = state.unit === "lb" ? `${Math.round((log.totalVolKg || 0) * KG_TO_LB)} lb` : `${Math.round(log.totalVolKg || 0)} kg`;
+      row.innerHTML = `<strong>${escapeHtml(log.title || log.planId)}</strong><span>${log.totalSets || 0} sets · ${vol}</span>`;
+      list.appendChild(row);
+    });
+  } catch (err) {
+    alert(`Failed to load logs: ${err.message}`);
+  }
+});
+
+document.getElementById("btnExportLogsCsv").addEventListener("click", () => {
+  const header = "log_id,title,started_at,duration_sec,total_sets,total_reps,total_volume_kg";
+  const rows = cachedLogs.map((l) =>
+    [l.logId, `"${String(l.title || "").replace(/"/g, '""')}"`, l.startedAt || 0, l.durSec || 0, l.totalSets || 0, l.totalReps || 0, l.totalVolKg || 0].join(",")
+  );
+  const blob = new Blob([[header, ...rows].join("\n")], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "strength-hud-watch-history.csv";
+  a.click();
+});
+
 document.getElementById("btnPublishSync").addEventListener("click", async () => {
   const btn = document.getElementById("btnPublishSync");
   btn.disabled = true;
   try {
+    if (state.workspaceId && state.workspaceToken) {
+      await pushPlansToPairedWorkspace();
+    }
     const body = {
       ...buildPayload(),
       code: state.code || undefined,
@@ -642,4 +812,6 @@ if ("serviceWorker" in navigator) {
 }
 
 renderAll();
+renderPairStatus();
+loadWebConfig();
 checkShareLink();

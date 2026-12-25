@@ -12,7 +12,41 @@
 | **Фаза 2: iOS Компаньон** | `v2.0-phase-2` | **Готово** | `pl.sergiuszmalcew.strengthhud`, SwiftUI 3 вкладки, 102 упражнения, BLE Sync v2, Voice Coach 2.0, 1RM/Charts/CSV, импорт текста/`.fit`/JSON, 9/9 XCTest + `xcodebuild` iOS PASS. |
 | **Фаза 3: Android Компаньон** | `v2.0-phase-3` | **Готово** | `pl.sergiuszmalcew.strengthhud`, Jetpack Compose M3 (3 вкладки), 102 упр., Half-Duplex BLE v2, Voice Coach 2.0, Battery Wizard, 9/9 JUnit + `app-debug.apk` PASS. |
 | **Фаза 4: Web-компаньон (PWA) + Backend** | `v2.0-phase-4` | **Готово** | Zero-dependency Node.js Sync API (Railway) + Cloudflare R2 SigV4 + Firebase Auth + Web Companion PWA (EN/RU/PL, `kg/lb`, 6-char Sync Code) + `/privacy` & `/support` + Cloud Sync fallback в iOS/Android. 8/8 Node + 10/10 XCTest + 10/10 JUnit PASS. |
-| **Фаза 5: Lifetime Pro + Релиз в сторах** | `v2.0-phase-5` | Ожидает | StoreKit 2 + Play Billing v7, ассеты сторов, AMOLED-иконки, бета-тест, публикация (Connect IQ, App Store, Google Play). |
+| **Фаза 5: Watch-First Pairing, Watch Pro и Релиз** | `v2.0-phase-5` | **Готово** | Аппаратная привязка `watchId` + 6-значный Pair Code + BLE auto-link, облачные логи часов, Watch-side Lifetime Pro (`LicenseService` + HMAC webhook, 100% бесплатные компаньоны — Apple 3.1.1 audit PASS), 44/44 устройств **0 warning**, 13 Watch + 11 Web + 10 iOS + 10 Android PASS, релизный пакет сторов. |
+
+---
+
+## Фаза 5 — Watch-First Pairing, монетизация на часах и релизный пакет (`v2.0-phase-5`)
+
+**Дата:** 2026-12-25  
+**Ветка:** `v2-extending-functionality-plus-comagion-apps`
+
+### Что сделано
+1. **Watch-First Hardware Pairing & Bidirectional Cloud Sync (v2.1 — [PROTOCOL.md](./companion/PROTOCOL.md)):**
+   - **Watch App ([LicenseService.mc](./source/services/LicenseService.mc), [SyncService.mc](./source/services/SyncService.mc), [PairWatchView.mc](./source/ui/PairWatchView.mc), [LaunchMenuDelegate.mc](./source/ui/LaunchMenuDelegate.mc)):**
+     - Постоянный аппаратный ID часов (`System.getDeviceSettings().uniqueIdentifier` → `watchId`) передаётся в BLE `pong` (для авто-привязки без ввода кодов в iOS/Android) и в HTTPS-запросах к Railway.
+     - Пункт меню **«Pair Watch / Привязать часы / Paruj zegarek»** запрашивает 6-значный `pairCode` (`POST /v1/watch/pair/start`) и показывает его крупно на экране часов.
+     - `Sync Plan` теперь автоматически тянет планы по `GET /v1/watch/sync?watchId=...` (без ручного ввода кода в настройках Connect IQ, с сохранением обратной совместимости с `syncCode`/`scheduleUrl`).
+     - После тренировки часы автоматически выгружают `workout_log` в облако (`POST /v1/watch/log`), чтобы Web-пользователи без мобильного приложения получали историю тренировок.
+2. **Монетизация на стороне Garmin Watch App + 100% бесплатные компаньоны (Apple 3.1.1 compliant):**
+   - **Watch App (`LicenseService.mc`):** 4 встроенных плана + Free Gym **бесплатно навсегда** + **3 пробные кастомные тренировки** → **Lifetime Pro** навсегда по `watchId` (с флагом сборки `PAID_STORE_BUILD` для опционального платного листинга в Garmin Native Store).
+   - **Railway Sync API & Web Companion ([server.mjs](./companion/web/src/server.mjs), [index.html](./companion/web/public/index.html), [app.mjs](./companion/web/public/app.mjs)):**
+     - Эндпоинты `/v1/watch/pair/start`, `/v1/watch/pair/claim`, `/v1/watch/sync`, `/v1/watch/log`, `/v1/workspace/:id/{plans,logs}`, `/v1/watch/license`, `/v1/config` и HMAC-SHA256 вебхук `/v1/billing/webhook` (LemonSqueezy / Paddle MoR).
+     - В Web-компаньоне добавлены: ввод 6-значного Pair Code, просмотр облачной истории тренировок с экспортом CSV и кнопка разблокировки Watch Lifetime Pro (строго только в Web!).
+   - **iOS & Android Компаньоны:** 100% бесплатные, 0 упоминаний цен/покупок, добавлена поддержка `pong.watchId` (BLE авто-привязка) и ввод 6-значного Pair Code (`CloudSyncClient.swift` / `CloudSyncClient.kt`, iOS 88 ключей, Android 71 ключ EN/RU/PL).
+3. **AMOLED-ассеты и релизный пакет сторов:**
+   - Сгенерированы пиксель-точные иконки запуска `54×54`, `60×60`, `65×65`, `70×70` (`resources-round-*` + `resources-icon-*` в [monkey.jungle](./monkey.jungle)) — **полностью устранены все предупреждения масштабирования на 44/44 устройствах**.
+   - Подготовлен [store/RELEASE_CHECKLIST.md](./store/RELEASE_CHECKLIST.md) (описания EN/RU/PL для Connect IQ, App Store, Google Play; App Review Notes для `UIBackgroundModes` и 3.1.1; Data Safety; инструкция деплоя Railway + R2 + Paddle/LemonSqueezy).
+
+### Результаты верификации и тестов
+| Проверка | Команда / Инструмент | Результат |
+|---|---|---|
+| **Сборка Garmin `.iq` (все 44 устройства)** | `monkeyc -e -l 3 -w -r` | **PASS** — `44 OUT OF 44 DEVICES BUILT`, **0 ошибок, 0 предупреждений** |
+| **Юнит-тесты Watch (`fenix7x` & `venu3`)** | `monkeydo ... -t` | **PASS** — `PASSED (passed=13, failed=0, errors=0)` на обоих устройствах |
+| **Тесты Web / Sync API + Pairing + Webhook** | `node --test companion/web/test/sync-api.test.mjs` | **PASS** — `tests 11, pass 11, fail 0` (190ms) |
+| **iOS `StrengthHudCore` + App (`arm64`)** | `swift test` + `xcodebuild` | **PASS** — `10/10 XCTest` + `** BUILD SUCCEEDED **` |
+| **Android JUnit + APK** | `gradle testDebugUnitTest assembleDebug --offline` | **PASS** — `10/10 JUnit` + `BUILD SUCCESSFUL` |
+| **Статический валидатор + аудит Apple 3.1.1** | `python3 scripts/verify_resources.py` | **PASS** — Watch (198) + iOS (88) + Android (71) + Web (15) + AMOLED иконки + **29 файлов iOS/Android чисты от ссылок на оплату** |
 
 ---
 

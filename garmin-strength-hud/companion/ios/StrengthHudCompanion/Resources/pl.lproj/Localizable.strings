@@ -89,3 +89,6 @@
 "watch.cloud_code_label" = "Twój Sync Code";
 "watch.cloud_copy" = "Kopiuj";
 "watch.cloud_copied" = "Sync Code skopiowany do schowka";
+"watch.pair_btn" = "Paruj";
+"watch.pair_ble_auto" = "Powiąż podłączony zegarek automatycznie";
+"watch.pair_linked" = "Zegarek sparowany (%@…)";

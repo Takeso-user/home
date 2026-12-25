@@ -11,6 +11,10 @@ struct WatchVoiceTabView: View {
     @AppStorage("cloud_sync_api_base") private var apiBaseUrl: String = CloudSyncClient.defaultApiBaseUrl
     @AppStorage("cloud_sync_code") private var cloudCode: String = ""
     @AppStorage("cloud_sync_edit_token") private var cloudEditToken: String = ""
+    @AppStorage("cloud_workspace_id") private var workspaceId: String = ""
+    @AppStorage("cloud_workspace_token") private var workspaceToken: String = ""
+    @AppStorage("cloud_paired_watch_id") private var pairedWatchId: String = ""
+    @State private var pairCodeInput: String = ""
     @State private var isUploadingCloud = false
     @State private var cloudStatus: String = ""
 
@@ -105,6 +109,42 @@ struct WatchVoiceTabView: View {
                         .autocorrectionDisabled()
                         .keyboardType(.URL)
                         .font(.footnote.monospaced())
+
+                    HStack {
+                        TextField("K7M-2P9", text: $pairCodeInput)
+                            .textInputAutocapitalization(.characters)
+                            .autocorrectionDisabled()
+                            .font(.subheadline.monospaced())
+                        Button {
+                            claimWatchPairing(useBleWatchId: false)
+                        } label: {
+                            Text(LocalizedStringKey("watch.pair_btn"))
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.cyan)
+                        .disabled(isUploadingCloud || pairCodeInput.trimmingCharacters(in: .whitespacesAndNewlines).count < 6)
+                    }
+
+                    if let bleWid = garmin.lastPong?.watchId, !bleWid.isEmpty, pairedWatchId != bleWid {
+                        Button {
+                            claimWatchPairing(useBleWatchId: true)
+                        } label: {
+                            Label(LocalizedStringKey("watch.pair_ble_auto"), systemImage: "link.badge.plus")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(.green)
+                        .disabled(isUploadingCloud)
+                    }
+
+                    if !pairedWatchId.isEmpty {
+                        Label(
+                            String(format: NSLocalizedString("watch.pair_linked", comment: ""), String(pairedWatchId.prefix(8))),
+                            systemImage: "checkmark.shield.fill"
+                        )
+                        .font(.caption.bold())
+                        .foregroundColor(.green)
+                    }
 
                     Button {
                         uploadCloudFallback()
@@ -239,6 +279,55 @@ struct WatchVoiceTabView: View {
         }
     }
 
+    private func claimWatchPairing(useBleWatchId: Bool) {
+        isUploadingCloud = true
+        cloudStatus = ""
+        let base = apiBaseUrl
+        let bleWid = useBleWatchId ? garmin.lastPong?.watchId : nil
+        let codeArg = useBleWatchId ? nil : pairCodeInput
+        let existingWs = workspaceId.isEmpty ? nil : workspaceId
+        let existingTok = workspaceToken.isEmpty ? nil : workspaceToken
+        let plans = store.plans
+        let catalog = store.allCatalogExercises
+        let lang = store.appLanguage.resolvedCode
+
+        Task {
+            do {
+                let res = try await CloudSyncClient.claimWatchPairing(
+                    apiBaseUrl: base,
+                    pairCode: codeArg,
+                    watchId: bleWid,
+                    workspaceId: existingWs,
+                    editToken: existingTok
+                )
+                var count = plans.count
+                if !plans.isEmpty {
+                    count = try await CloudSyncClient.pushWorkspacePlans(
+                        apiBaseUrl: base,
+                        workspaceId: res.workspaceId,
+                        editToken: res.editToken,
+                        plans: plans,
+                        catalog: catalog,
+                        lang: lang
+                    )
+                }
+                await MainActor.run {
+                    workspaceId = res.workspaceId
+                    workspaceToken = res.editToken
+                    pairedWatchId = res.watchId
+                    pairCodeInput = ""
+                    cloudStatus = "Paired · \(count) plans synced"
+                    isUploadingCloud = false
+                }
+            } catch {
+                await MainActor.run {
+                    cloudStatus = error.localizedDescription
+                    isUploadingCloud = false
+                }
+            }
+        }
+    }
+
     private func uploadCloudFallback() {
         isUploadingCloud = true
         cloudStatus = ""
@@ -248,9 +337,21 @@ struct WatchVoiceTabView: View {
         let lang = store.appLanguage.resolvedCode
         let existing = cloudCode.isEmpty ? nil : cloudCode
         let token = cloudEditToken.isEmpty ? nil : cloudEditToken
+        let wsId = workspaceId
+        let wsTok = workspaceToken
 
         Task {
             do {
+                if !wsId.isEmpty && !wsTok.isEmpty {
+                    _ = try? await CloudSyncClient.pushWorkspacePlans(
+                        apiBaseUrl: base,
+                        workspaceId: wsId,
+                        editToken: wsTok,
+                        plans: plans,
+                        catalog: catalog,
+                        lang: lang
+                    )
+                }
                 let res = try await CloudSyncClient.uploadBundle(
                     apiBaseUrl: base,
                     plans: plans,

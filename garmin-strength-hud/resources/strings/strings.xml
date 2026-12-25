@@ -205,4 +205,16 @@
     <string id="SummaryStartSave">START: Save FIT</string>
     <string id="SummaryDnDiscard">DN: Discard</string>
     <string id="SummaryRepsShort">Reps: </string>
+
+    <!-- Watch-First Pairing & License -->
+    <string id="LaunchPairWatch">Pair Watch</string>
+    <string id="LaunchPairSub">Get 6-char code</string>
+    <string id="PairTitle">PAIR CODE</string>
+    <string id="PairRequesting">Getting pair code...</string>
+    <string id="PairEnterHint">Enter in Web / App</string>
+    <string id="PairPairedOk">Watch paired</string>
+    <string id="LicenseProActive">PRO Lifetime</string>
+    <string id="LicenseTrialPrefix">Trial: </string>
+    <string id="LicenseTrialEnded">Trial ended</string>
+    <string id="LicenseUnlockHint">Pair &amp; unlock on Web</string>
 </strings>

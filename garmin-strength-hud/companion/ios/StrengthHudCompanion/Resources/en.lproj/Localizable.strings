@@ -89,3 +89,6 @@
 "watch.cloud_code_label" = "Your Sync Code";
 "watch.cloud_copy" = "Copy";
 "watch.cloud_copied" = "Sync Code copied to clipboard";
+"watch.pair_btn" = "Pair";
+"watch.pair_ble_auto" = "Link Connected Watch Automatically";
+"watch.pair_linked" = "Watch linked (%@…)";

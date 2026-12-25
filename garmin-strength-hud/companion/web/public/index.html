@@ -31,20 +31,43 @@
   </header>
 
   <main class="layout">
-    <!-- Left Column: Sync Card & Workouts List -->
+    <!-- Left Column: Watch-First Pairing, Sync & Workouts List -->
     <section class="panel sync-panel">
       <div class="panel-header">
-        <h2 data-i18n="sync_heading">Sync to Garmin Watch</h2>
+        <h2 data-i18n="sync_heading">Pair &amp; Sync Garmin Watch</h2>
         <span class="byte-badge" id="byteBudget">0 / 7800 B</span>
       </div>
       <p class="muted" data-i18n="sync_desc">
-        Generate a 6-character Cloud Sync Code, enter it once in Garmin Connect IQ Settings, and tap Sync Plan on your watch.
+        On your Garmin watch press MENU → Pair Watch, enter the 6-char code below once, then tap Sync Plan on your watch anytime.
       </p>
 
+      <div class="pair-row">
+        <input type="text" id="pairCodeInput" placeholder="K7M-2P9" maxlength="7" autocomplete="off" />
+        <button id="btnClaimPair" class="btn btn-cyan" data-i18n="btn_pair_watch">Pair Watch</button>
+      </div>
+      <div id="pairStatusBox" class="pair-status hidden"></div>
+
       <div class="sync-actions">
-        <button id="btnPublishSync" class="btn btn-green" data-i18n="btn_publish">Publish &amp; Get Sync Code</button>
+        <button id="btnPublishSync" class="btn btn-green" data-i18n="btn_publish">Push Plans to Watch</button>
+        <button id="btnLoadLogs" class="btn btn-outline hidden" data-i18n="btn_watch_logs">Watch History</button>
         <button id="btnImportOpen" class="btn btn-outline" data-i18n="btn_import">Import Text / .FIT / JSON</button>
         <button id="btnExportJson" class="btn btn-outline" data-i18n="btn_export">Download JSON</button>
+      </div>
+
+      <div id="proUnlockBox" class="pro-box hidden">
+        <div>
+          <strong data-i18n="pro_title">Strength HUD Watch — Lifetime Pro</strong>
+          <p class="muted" data-i18n="pro_desc">Unlock unlimited custom plans &amp; cloud sync forever for your paired watch (100% free companions).</p>
+        </div>
+        <a id="proCheckoutLink" href="#" target="_blank" rel="noopener" class="btn btn-green" data-i18n="pro_cta">Unlock Lifetime Pro</a>
+      </div>
+
+      <div id="watchLogsBox" class="logs-box hidden">
+        <div class="panel-header sub-header">
+          <h3 data-i18n="logs_heading">Watch Workout History</h3>
+          <button id="btnExportLogsCsv" class="btn-mini" data-i18n="btn_export_csv">CSV</button>
+        </div>
+        <div id="watchLogsList" class="logs-list"></div>
       </div>
 
       <div id="syncResultBox" class="sync-result hidden">

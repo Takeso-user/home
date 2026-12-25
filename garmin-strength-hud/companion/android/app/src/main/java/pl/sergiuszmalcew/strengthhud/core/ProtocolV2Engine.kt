@@ -15,6 +15,7 @@ sealed class SyncStatus {
 
 data class WatchPongInfo(
     val appVer: String,
+    val watchId: String = "",
     val planCount: Int,
     val pendingLogs: Int,
     val unit: String,
@@ -504,6 +505,7 @@ class ProtocolV2Engine(
     private fun handlePong(map: Map<*, *>) {
         val pong = WatchPongInfo(
             appVer = (map["appVer"] as? String) ?: "2.0.0",
+            watchId = (map["watchId"] as? String) ?: "",
             planCount = asInt(map["planCount"]),
             pendingLogs = asInt(map["pendingLogs"]),
             unit = (map["unit"] as? String) ?: "kg"

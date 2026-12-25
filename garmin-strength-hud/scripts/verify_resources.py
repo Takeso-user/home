@@ -225,6 +225,35 @@ def test_web_companion_and_legal_pages() -> None:
         ok(f"Web Companion PWA + Sync API + legal pages verified ({len(required_files)} files)")
 
 
+def test_amoled_icons_store_pack_and_apple_311() -> None:
+    # 1. AMOLED high-res launcher icons present
+    for folder in [
+        "resources-round-390x390/drawables/launcher_icon.png",
+        "resources-round-416x416/drawables/launcher_icon.png",
+        "resources-round-454x454/drawables/launcher_icon.png",
+    ]:
+        if not (ROOT / folder).exists():
+            fail(f"Missing AMOLED launcher icon: {folder}")
+
+    # 2. Store release pack present
+    if not (ROOT / "store/RELEASE_CHECKLIST.md").exists():
+        fail("Missing store/RELEASE_CHECKLIST.md")
+
+    # 3. Apple Guideline 3.1.1 audit: iOS & Android free companions must contain ZERO external checkout/payment links
+    forbidden = re.compile(r"(lemonsqueezy|paddle\.com|stripe\.com|kiezelpay|checkout\.|buy\s+pro|unlock\s+lifetime)", re.I)
+    scanned = 0
+    for base_rel in ["companion/ios/StrengthHudCompanion", "companion/android/app/src/main"]:
+        for path in (ROOT / base_rel).rglob("*"):
+            if path.is_file() and path.suffix in {".swift", ".kt", ".strings", ".xml"}:
+                scanned += 1
+                txt = path.read_text(encoding="utf-8", errors="ignore")
+                m = forbidden.search(txt)
+                if m:
+                    fail(f"Apple 3.1.1 violation in {path.relative_to(ROOT)}: matched '{m.group(0)}'")
+
+    ok(f"AMOLED icons, Store Release Pack, and Apple 3.1.1 audit PASS ({scanned} iOS/Android files clean)")
+
+
 def main() -> int:
     en = test_i18n_parity()
     test_code_and_xml_references(en)
@@ -233,6 +262,7 @@ def main() -> int:
     test_ios_localization_and_bundle_id()
     test_android_localization_and_app_id()
     test_web_companion_and_legal_pages()
+    test_amoled_icons_store_pack_and_apple_311()
 
     if ERRORS:
         print(f"\nFAILED: {len(ERRORS)} error(s) found.")

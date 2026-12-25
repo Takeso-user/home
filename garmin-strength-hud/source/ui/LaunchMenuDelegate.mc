@@ -59,11 +59,21 @@ class LaunchMenuDelegate extends WatchUi.BehaviorDelegate {
     }
 
     public function startWorkoutForDay(dayKey as String) as Void {
+        if (!LicenseService.canStartPlan(dayKey)) {
+            openPairWatchView(true);
+            return;
+        }
+        LicenseService.recordPlanStarted(dayKey);
         _syncService.clearCheckpoint();
         var plan = _syncService.createSessionPlan(dayKey);
         var workoutView = new MainWorkoutView(plan, _syncService, null);
         var workoutDelegate = new MainWorkoutDelegate(workoutView, _syncService);
         WatchUi.switchToView(workoutView, workoutDelegate, WatchUi.SLIDE_LEFT);
+    }
+
+    public function openPairWatchView(trialEndedPrompt as Boolean) as Void {
+        var pairView = new PairWatchView(_syncService, trialEndedPrompt);
+        WatchUi.pushView(pairView, new PairWatchDelegate(pairView), WatchUi.SLIDE_UP);
     }
 
     public function resumeFromCheckpoint() as Void {
@@ -137,6 +147,7 @@ class LaunchMenuDelegate extends WatchUi.BehaviorDelegate {
         menu.addItem(new WatchUi.MenuItem(I18n.str(Rez.Strings.LaunchStartSelected), selLabel, :start_selected, null));
         menu.addItem(new WatchUi.MenuItem(I18n.str(Rez.Strings.LaunchPickWorkout), I18n.str(Rez.Strings.LaunchPickSub), :pick_day, null));
         menu.addItem(new WatchUi.MenuItem(I18n.str(Rez.Strings.LaunchSyncPlan), _syncService.getLastSyncLabel(), :sync_now, null));
+        menu.addItem(new WatchUi.MenuItem(I18n.str(Rez.Strings.LaunchPairWatch), LicenseService.getStatusSummary(), :pair_watch, null));
 
         var restLabel = (_syncService.getConfiguredRestMode() == WorkoutModels.REST_MODE_COUNTDOWN)
             ? I18n.str(Rez.Strings.MenuRestCountdown)
@@ -220,6 +231,9 @@ class LaunchOptionsMenuDelegate extends WatchUi.Menu2InputDelegate {
         } else if (id == :sync_now) {
             WatchUi.popView(WatchUi.SLIDE_DOWN);
             _parent.triggerSync();
+        } else if (id == :pair_watch) {
+            WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
+            _parent.openPairWatchView(false);
         } else if (id == :toggle_rest) {
             var cur = _syncService.getConfiguredRestMode();
             var next = (cur == WorkoutModels.REST_MODE_COUNTDOWN)

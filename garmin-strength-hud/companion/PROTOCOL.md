@@ -284,3 +284,33 @@ Garmin Mobile SDK на Android может вызывать сбой («IQ!») п
 - **Фоновая работа**:
   - **iOS**: `UIBackgroundModes`: `audio`, `bluetooth-central`.
   - **Android**: `ForegroundService` (`foregroundServiceType="connectedDevice|mediaPlayback"`).
+
+---
+
+## 7. Watch-First Hardware Pairing, Cloud Logs & Watch-Side License (v2.1)
+
+Помимо локального BLE (для Voice Coach 2.0 и мгновенного оффлайн-синка), часы используют постоянный аппаратный идентификатор **`System.getDeviceSettings().uniqueIdentifier`** (`watchId`), передаваемый как в BLE-пакете `pong`, так и в HTTPS-запросах к Railway Sync API:
+
+### 7.1 Расширенный BLE `pong` (Watch → Phone)
+```json
+{
+  "v": 2,
+  "type": "pong",
+  "appVer": "2.1.0",
+  "watchId": "a1b2c3d4e5...",
+  "isPro": true,
+  "planCount": 4,
+  "pendingLogs": 0,
+  "unit": "kg",
+  "ts": 1798214000
+}
+```
+При получении `pong.watchId` мобильный компаньон может автоматически привязать часы к облачному `workspaceId` (`POST /v1/watch/pair/claim` с `{ watchId }`) без ручного ввода кодов.
+
+### 7.2 Облачные эндпоинты Watch ↔ Railway Sync API
+- `POST /v1/watch/pair/start` `{ watchId }` → `{ pairCode, expiresAt, paired, pro }` — часы показывают 6-значный `pairCode` прямо на экране.
+- `POST /v1/watch/pair/claim` `{ pairCode? | watchId?, workspaceId?, editToken? }` → `{ workspaceId, editToken, watchId, pro }` — Web / iOS / Android привязывают часы к рабочему пространству.
+- `GET /v1/watch/sync?watchId=<id>` → компактный v2 JSON (`< 7800 B`) планов привязанного workspace + блок `license: { pro, plan }`.
+- `POST /v1/watch/log` `{ watchId, log }` → сохраняет завершённый лог тренировки с часов в облако (для Web-компаньона и кросс-девайс истории).
+- `POST /v1/workspace/:workspaceId/plans` / `GET /v1/workspace/:workspaceId/logs` → запись планов и чтение истории тренировок компаньонами (защищено `X-Edit-Token`).
+- `GET /v1/watch/license?watchId=<id>` & `POST /v1/billing/webhook` → проверка и активация Lifetime Pro (HMAC-SHA256 подпись LemonSqueezy / Paddle). Компаньоны iOS/Android остаются на 100% бесплатными (без упоминания цен и ссылок на оплату — compliance Apple 3.1.1).

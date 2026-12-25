@@ -345,5 +345,15 @@ class StrengthHudCoreTest {
 
         val errRes = CloudSyncClient.parseUploadResponse("""{"error":"Too large"}""", 400)
         assertTrue(errRes.isFailure)
+
+        val claimPayload = CloudSyncClient.buildPairClaimPayload(pairCode = "k7m-2p9")
+        assertEquals("K7M2P9", claimPayload.getString("pairCode"))
+        val pairRes = CloudSyncClient.parsePairClaimResponse(
+            """{"workspaceId":"ws_abc12345","editToken":"tok_ws","watchId":"garmin_hw_12345678"}""",
+            200
+        )
+        assertTrue(pairRes.isSuccess)
+        assertEquals("ws_abc12345", pairRes.getOrThrow().workspaceId)
+        assertEquals("garmin_hw_12345678", pairRes.getOrThrow().watchId)
     }
 }

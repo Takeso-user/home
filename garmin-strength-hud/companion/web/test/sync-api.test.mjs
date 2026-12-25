@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -328,6 +329,169 @@ test("8. Static PWA and store-compliant /privacy & /support routes serve cleanly
       const text = await res.text();
       assert.ok(text.includes(r.contains), `Expected '${r.contains}' in ${r.url}`);
     }
+  } finally {
+    await srv.close();
+  }
+});
+
+test("9. Watch-First Hardware Pairing lifecycle (pair/start -> pair/claim -> workspace/plans -> watch/sync)", async () => {
+  const srv = await startTestServer();
+  try {
+    const watchId = "garmin_hw_sha1_998877665544";
+
+    // Step 1: Watch requests 6-char pairing code
+    const startRes = await fetch(`${srv.baseUrl}/v1/watch/pair/start`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ watchId })
+    });
+    assert.equal(startRes.status, 200);
+    const startData = await startRes.json();
+    assert.match(startData.pairCode, /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/);
+    assert.equal(startData.paired, false);
+    assert.equal(startData.license.pro, false);
+
+    // Step 2: Companion claims pairCode -> gets workspaceId & editToken
+    const claimRes = await fetch(`${srv.baseUrl}/v1/watch/pair/claim`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pairCode: startData.pairCode })
+    });
+    assert.equal(claimRes.status, 200);
+    const claimed = await claimRes.json();
+    assert.equal(claimed.watchId, watchId);
+    assert.ok(claimed.workspaceId.startsWith("ws_"));
+    assert.ok(claimed.editToken.length >= 16);
+
+    // Step 3: Companion pushes workouts to workspace (unauthorized rejected, authorized accepted)
+    const unauthPush = await fetch(`${srv.baseUrl}/v1/workspace/${claimed.workspaceId}/plans`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Edit-Token": "bad-token" },
+      body: JSON.stringify(sampleBundle())
+    });
+    assert.equal(unauthPush.status, 401);
+
+    const pushRes = await fetch(`${srv.baseUrl}/v1/workspace/${claimed.workspaceId}/plans`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Edit-Token": claimed.editToken },
+      body: JSON.stringify(sampleBundle())
+    });
+    assert.equal(pushRes.status, 200);
+
+    // Step 4: Watch pulls plans by hardware watchId (zero manual sync code!)
+    const watchSyncRes = await fetch(`${srv.baseUrl}/v1/watch/sync?watchId=${watchId}`);
+    assert.equal(watchSyncRes.status, 200);
+    const watchPayload = await watchSyncRes.json();
+    assert.equal(watchPayload.version, 2);
+    assert.equal(watchPayload.workouts[0].title, "Push A");
+    assert.equal(watchPayload.license.pro, false);
+  } finally {
+    await srv.close();
+  }
+});
+
+test("10. Watch Cloud Workout Log upload migrates on claim and serves Web/App history", async () => {
+  const srv = await startTestServer();
+  try {
+    const watchId = "garmin_hw_log_1122334455";
+    const sampleLog = {
+      logId: "log_1798225000_1",
+      planId: "push_a",
+      title: "Push A",
+      startedAt: 1798222000,
+      durSec: 3000,
+      totalSets: 12,
+      totalReps: 120,
+      totalVolKg: 4800
+    };
+
+    // Watch uploads log even before pairing
+    const logRes = await fetch(`${srv.baseUrl}/v1/watch/log`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ watchId, log: sampleLog })
+    });
+    assert.equal(logRes.status, 200);
+
+    // Claim via direct BLE watchId -> pre-pairing log automatically migrates into workspace
+    const claimRes = await fetch(`${srv.baseUrl}/v1/watch/pair/claim`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ watchId })
+    });
+    const claimed = await claimRes.json();
+
+    // Fetch workspace logs with editToken
+    const logsRes = await fetch(`${srv.baseUrl}/v1/workspace/${claimed.workspaceId}/logs`, {
+      headers: { "X-Edit-Token": claimed.editToken }
+    });
+    assert.equal(logsRes.status, 200);
+    const logsData = await logsRes.json();
+    assert.equal(logsData.logs.length, 1);
+    assert.equal(logsData.logs[0].logId, "log_1798225000_1");
+    assert.equal(logsData.logs[0].totalVolKg, 4800);
+  } finally {
+    await srv.close();
+  }
+});
+
+test("11. Billing Webhook HMAC-SHA256 activates & revokes watch-side Lifetime Pro", async () => {
+  const secret = "whsec_test_strengthhud_2026";
+  const srv = await startTestServer({
+    billingWebhookSecret: secret,
+    proCheckoutUrl: "https://checkout.example.com/pro"
+  });
+  try {
+    const watchId = "garmin_hw_pro_5566778899";
+
+    // Tampered signature must fail 401
+    const bodyStr = JSON.stringify({
+      meta: { event_name: "order_created", custom_data: { watchId } },
+      data: { id: "ord_101" }
+    });
+    const badRes = await fetch(`${srv.baseUrl}/v1/billing/webhook`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Signature": "deadbeef" },
+      body: bodyStr
+    });
+    assert.equal(badRes.status, 401);
+
+    // Valid HMAC-SHA256 signature unlocks Lifetime Pro permanently for watchId
+    const sig = crypto.createHmac("sha256", secret).update(bodyStr).digest("hex");
+    const okRes = await fetch(`${srv.baseUrl}/v1/billing/webhook`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Signature": sig },
+      body: bodyStr
+    });
+    assert.equal(okRes.status, 200);
+    const okData = await okRes.json();
+    assert.equal(okData.pro, true);
+    assert.equal(okData.plan, "lifetime");
+
+    // License endpoint reflects Pro
+    const licRes = await fetch(`${srv.baseUrl}/v1/watch/license?watchId=${watchId}`);
+    assert.equal(licRes.status, 200);
+    const licData = await licRes.json();
+    assert.equal(licData.pro, true);
+
+    // Refund webhook revokes Pro
+    const refundBody = JSON.stringify({
+      meta: { event_name: "order_refunded", custom_data: { watchId } },
+      data: { id: "ord_101" }
+    });
+    const refundSig = crypto.createHmac("sha256", secret).update(refundBody).digest("hex");
+    const refRes = await fetch(`${srv.baseUrl}/v1/billing/webhook`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Signature": refundSig },
+      body: refundBody
+    });
+    assert.equal(refRes.status, 200);
+    const afterLic = await (await fetch(`${srv.baseUrl}/v1/watch/license?watchId=${watchId}`)).json();
+    assert.equal(afterLic.pro, false);
+
+    // /v1/config exposes Web Checkout URL
+    const cfg = await (await fetch(`${srv.baseUrl}/v1/config`)).json();
+    assert.equal(cfg.checkoutUrl, "https://checkout.example.com/pro");
   } finally {
     await srv.close();
   }

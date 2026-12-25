@@ -205,4 +205,16 @@
     <string id="SummaryStartSave">START: Zapisz FIT</string>
     <string id="SummaryDnDiscard">DN: Odrzuć</string>
     <string id="SummaryRepsShort">Powt: </string>
+
+    <!-- Watch-First Pairing & License -->
+    <string id="LaunchPairWatch">Paruj zegarek</string>
+    <string id="LaunchPairSub">Kod 6 znaków</string>
+    <string id="PairTitle">KOD PAROWANIA</string>
+    <string id="PairRequesting">Pobieram kod...</string>
+    <string id="PairEnterHint">Wpisz w Web / App</string>
+    <string id="PairPairedOk">Zegarek sparowany</string>
+    <string id="LicenseProActive">PRO Na zawsze</string>
+    <string id="LicenseTrialPrefix">Trial: </string>
+    <string id="LicenseTrialEnded">Koniec triala</string>
+    <string id="LicenseUnlockHint">Odblokuj Pro w Web</string>
 </strings>

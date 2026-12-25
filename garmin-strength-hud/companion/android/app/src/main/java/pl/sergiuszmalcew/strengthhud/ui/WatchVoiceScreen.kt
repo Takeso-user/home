@@ -80,6 +80,10 @@ fun WatchVoiceScreen(
     }
     var cloudCode by remember { mutableStateOf(cloudPrefs.getString("sync_code", "") ?: "") }
     var cloudEditToken by remember { mutableStateOf(cloudPrefs.getString("edit_token", "") ?: "") }
+    var workspaceId by remember { mutableStateOf(cloudPrefs.getString("workspace_id", "") ?: "") }
+    var workspaceToken by remember { mutableStateOf(cloudPrefs.getString("workspace_token", "") ?: "") }
+    var pairedWatchId by remember { mutableStateOf(cloudPrefs.getString("paired_watch_id", "") ?: "") }
+    var pairCodeInput by remember { mutableStateOf("") }
     var isUploadingCloud by remember { mutableStateOf(false) }
     var cloudStatus by remember { mutableStateOf("") }
     val copiedLabel = stringResource(R.string.watch_cloud_copied)
@@ -152,6 +156,126 @@ fun WatchVoiceScreen(
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            OutlinedTextField(
+                                value = pairCodeInput,
+                                onValueChange = { pairCodeInput = it.uppercase(Locale.US).take(7) },
+                                placeholder = { Text("K7M-2P9") },
+                                singleLine = true,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Button(
+                                onClick = {
+                                    if (isUploadingCloud || pairCodeInput.trim().length < 6) return@Button
+                                    isUploadingCloud = true
+                                    cloudStatus = ""
+                                    val baseSnap = apiBaseUrl
+                                    val codeSnap = pairCodeInput
+                                    val wsSnap = workspaceId.ifBlank { null }
+                                    val wsTokSnap = workspaceToken.ifBlank { null }
+                                    val plansSnap = store.plans.toList()
+                                    val catSnap = store.allCatalogExercises
+                                    val langSnap = store.appLanguage.resolvedCode()
+
+                                    thread(name = "StrengthHudPair") {
+                                        val claim = CloudSyncClient.claimWatchPairingBlocking(
+                                            apiBaseUrl = baseSnap,
+                                            pairCode = codeSnap,
+                                            workspaceId = wsSnap,
+                                            editToken = wsTokSnap
+                                        )
+                                        var count = plansSnap.size
+                                        claim.onSuccess { res ->
+                                            if (plansSnap.isNotEmpty()) {
+                                                CloudSyncClient.pushWorkspacePlansBlocking(
+                                                    apiBaseUrl = baseSnap,
+                                                    workspaceId = res.workspaceId,
+                                                    editToken = res.editToken,
+                                                    plans = plansSnap,
+                                                    catalog = catSnap,
+                                                    lang = langSnap
+                                                ).onSuccess { count = it }
+                                            }
+                                        }
+                                        Handler(Looper.getMainLooper()).post {
+                                            isUploadingCloud = false
+                                            claim.onSuccess { res ->
+                                                workspaceId = res.workspaceId
+                                                workspaceToken = res.editToken
+                                                pairedWatchId = res.watchId
+                                                pairCodeInput = ""
+                                                cloudPrefs.edit()
+                                                    .putString("workspace_id", res.workspaceId)
+                                                    .putString("workspace_token", res.editToken)
+                                                    .putString("paired_watch_id", res.watchId)
+                                                    .apply()
+                                                cloudStatus = "Paired · $count plans synced"
+                                            }.onFailure { err ->
+                                                cloudStatus = err.message ?: "Pairing failed"
+                                            }
+                                        }
+                                    }
+                                },
+                                enabled = !isUploadingCloud && pairCodeInput.trim().length >= 6
+                            ) { Text(stringResource(R.string.watch_pair_btn)) }
+                        }
+
+                        val bleWatchId = uiState.lastPong?.watchId.orEmpty()
+                        if (bleWatchId.isNotBlank() && pairedWatchId != bleWatchId) {
+                            OutlinedButton(
+                                onClick = {
+                                    if (isUploadingCloud) return@OutlinedButton
+                                    isUploadingCloud = true
+                                    val baseSnap = apiBaseUrl
+                                    val wsSnap = workspaceId.ifBlank { null }
+                                    val wsTokSnap = workspaceToken.ifBlank { null }
+                                    val plansSnap = store.plans.toList()
+                                    val catSnap = store.allCatalogExercises
+                                    val langSnap = store.appLanguage.resolvedCode()
+                                    thread(name = "StrengthHudBlePair") {
+                                        val claim = CloudSyncClient.claimWatchPairingBlocking(
+                                            apiBaseUrl = baseSnap,
+                                            watchId = bleWatchId,
+                                            workspaceId = wsSnap,
+                                            editToken = wsTokSnap
+                                        )
+                                        claim.onSuccess { res ->
+                                            if (plansSnap.isNotEmpty()) {
+                                                CloudSyncClient.pushWorkspacePlansBlocking(
+                                                    baseSnap, res.workspaceId, res.editToken, plansSnap, catSnap, langSnap
+                                                )
+                                            }
+                                        }
+                                        Handler(Looper.getMainLooper()).post {
+                                            isUploadingCloud = false
+                                            claim.onSuccess { res ->
+                                                workspaceId = res.workspaceId
+                                                workspaceToken = res.editToken
+                                                pairedWatchId = res.watchId
+                                                cloudPrefs.edit()
+                                                    .putString("workspace_id", res.workspaceId)
+                                                    .putString("workspace_token", res.editToken)
+                                                    .putString("paired_watch_id", res.watchId)
+                                                    .apply()
+                                                cloudStatus = "Paired via BLE"
+                                            }.onFailure { err ->
+                                                cloudStatus = err.message ?: "Pairing failed"
+                                            }
+                                        }
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text(stringResource(R.string.watch_pair_ble_auto)) }
+                        }
+
+                        if (pairedWatchId.isNotBlank()) {
+                            Text(
+                                text = "${stringResource(R.string.watch_pair_linked)} (${pairedWatchId.take(8)}…)",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFF00DD66),
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                         OutlinedButton(
                             onClick = {
                                 if (isUploadingCloud || store.plans.isEmpty()) return@OutlinedButton

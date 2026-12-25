@@ -9,10 +9,27 @@ public enum SyncStatus: Equatable {
 
 public struct WatchPongInfo: Equatable {
     public let appVer: String
+    public let watchId: String
     public let planCount: Int
     public let pendingLogs: Int
     public let unit: String
     public let timestamp: Date
+
+    public init(
+        appVer: String,
+        watchId: String = "",
+        planCount: Int,
+        pendingLogs: Int,
+        unit: String,
+        timestamp: Date
+    ) {
+        self.appVer = appVer
+        self.watchId = watchId
+        self.planCount = planCount
+        self.pendingLogs = pendingLogs
+        self.unit = unit
+        self.timestamp = timestamp
+    }
 }
 
 public protocol ProtocolV2Transport: AnyObject {
@@ -291,6 +308,7 @@ public final class ProtocolV2Engine {
     private func handlePong(_ dict: [String: Any]) {
         let pong = WatchPongInfo(
             appVer: dict["appVer"] as? String ?? "2.0.0",
+            watchId: dict["watchId"] as? String ?? "",
             planCount: Self.asInt(dict["planCount"]) ?? 0,
             pendingLogs: Self.asInt(dict["pendingLogs"]) ?? 0,
             unit: dict["unit"] as? String ?? "kg",

@@ -205,4 +205,16 @@
     <string id="SummaryStartSave">START: Сохранить</string>
     <string id="SummaryDnDiscard">DN: Discard</string>
     <string id="SummaryRepsShort">Повт: </string>
+
+    <!-- Watch-First Pairing & License -->
+    <string id="LaunchPairWatch">Привязать часы</string>
+    <string id="LaunchPairSub">Код 6 знаков</string>
+    <string id="PairTitle">КОД ПРИВЯЗКИ</string>
+    <string id="PairRequesting">Получаю код...</string>
+    <string id="PairEnterHint">Введите в Web / App</string>
+    <string id="PairPairedOk">Часы привязаны</string>
+    <string id="LicenseProActive">PRO Навсегда</string>
+    <string id="LicenseTrialPrefix">Триал: </string>
+    <string id="LicenseTrialEnded">Триал завершён</string>
+    <string id="LicenseUnlockHint">Откройте Pro на Web</string>
 </strings>

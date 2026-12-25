@@ -25,7 +25,7 @@ class BleTransmitListener extends Communications.ConnectionListener {
 
 class SyncService {
 
-    public const APP_VERSION = "2.0.0";
+    public const APP_VERSION = "2.1.0";
     public const DEFAULT_API_BASE = "https://api.strengthhud.app";
 
     public const STORAGE_KEY_INDEX = "idx_workouts";
@@ -44,8 +44,12 @@ class SyncService {
 
     private var _bundle as WorkoutModels.ScheduleBundle;
     private var _syncCallback as (Method(success as Boolean, message as String) as Void)?;
+    private var _pairCallback as (Method(success as Boolean, codeOrErr as String, paired as Boolean) as Void)?;
     private var _bundleChangedCallback as (Method(message as String) as Void)?;
     private var _isWebSyncing as Boolean = false;
+    private var _isPairing as Boolean = false;
+    private var _cloudLogInFlight as Boolean = false;
+    private var _cloudLogIdInFlight as String = "";
 
     // BLE Protocol v2 state
     private var _bleListener as BleTransmitListener?;
@@ -142,6 +146,8 @@ class SyncService {
             "v" => 2,
             "type" => "pong",
             "appVer" => APP_VERSION,
+            "watchId" => LicenseService.getWatchId(),
+            "isPro" => LicenseService.isPro(),
             "planCount" => _bundle.dayOrder.size(),
             "pendingLogs" => pending.size(),
             "unit" => I18n.getUnitCode(),
@@ -418,6 +424,81 @@ class SyncService {
 
         if (!isBleSyncInProgress()) {
             flushNextPendingLog();
+        }
+        uploadPendingLogToCloud();
+    }
+
+    /**
+     * Pushes the oldest queued workout log to Railway Cloud Sync API (`POST /v1/watch/log`)
+     * so Web-only users (without iOS/Android BLE companion) still receive workout history.
+     * Does NOT delete the log from BLE queue unless acknowledged, or keeps it until synced.
+     */
+    public function uploadPendingLogToCloud() as Void {
+        if (_bleTestSink != null || _cloudLogInFlight) {
+            return;
+        }
+        if (!System.getDeviceSettings().phoneConnected) {
+            return;
+        }
+        var ids = getPendingLogIds();
+        if (ids.size() == 0) {
+            return;
+        }
+        var firstId = ids[0];
+        var raw = Application.Storage.getValue(STORAGE_KEY_LOG_PREFIX + firstId);
+        if (!(raw instanceof Dictionary)) {
+            return;
+        }
+        var logDict = raw as Dictionary;
+        if (WorkoutModels.parseBool(logDict, "cloudSent", false)) {
+            return;
+        }
+
+        _cloudLogInFlight = true;
+        _cloudLogIdInFlight = firstId;
+
+        var url = getApiBaseUrl() + "/v1/watch/log";
+        var params = {
+            "watchId" => LicenseService.getWatchId(),
+            "log" => logDict
+        };
+        var options = {
+            :method => Communications.HTTP_REQUEST_METHOD_POST,
+            :headers => { "Content-Type" => Communications.REQUEST_CONTENT_TYPE_JSON },
+            :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON
+        };
+        try {
+            Communications.makeWebRequest(url, params, options, method(:onCloudLogResponse));
+        } catch (ex) {
+            _cloudLogInFlight = false;
+            _cloudLogIdInFlight = "";
+        }
+    }
+
+    public function onCloudLogResponse(
+        responseCode as Number,
+        data as Dictionary or String or Null
+    ) as Void {
+        var uploadedId = _cloudLogIdInFlight;
+        _cloudLogInFlight = false;
+        _cloudLogIdInFlight = "";
+
+        if (responseCode == 200 && uploadedId.length() > 0) {
+            var raw = Application.Storage.getValue(STORAGE_KEY_LOG_PREFIX + uploadedId);
+            if (raw instanceof Dictionary) {
+                var logDict = raw as Dictionary;
+                logDict.put("cloudSent", true);
+                try {
+                    Application.Storage.setValue(STORAGE_KEY_LOG_PREFIX + uploadedId, logDict as Application.Storage.ValueType);
+                } catch (ex) {
+                }
+            }
+            if (data instanceof Dictionary) {
+                var lic = (data as Dictionary).get("license");
+                if (lic instanceof Dictionary) {
+                    LicenseService.applyServerLicense(lic as Dictionary);
+                }
+            }
         }
     }
 
@@ -948,8 +1029,62 @@ class SyncService {
     }
 
     // =========================================================================
-    // HTTPS FALLBACK SYNC (Direct scheduleUrl OR Railway syncCode)
+    // WATCH-FIRST HARDWARE PAIRING & HTTPS CLOUD SYNC
     // =========================================================================
+
+    public function startWatchPairing(
+        callback as Method(success as Boolean, codeOrErr as String, paired as Boolean) as Void
+    ) as Void {
+        if (_isPairing) {
+            return;
+        }
+        if (!System.getDeviceSettings().phoneConnected) {
+            callback.invoke(false, I18n.str(Rez.Strings.SyncNoPhone), false);
+            return;
+        }
+
+        _isPairing = true;
+        _pairCallback = callback;
+
+        var url = getApiBaseUrl() + "/v1/watch/pair/start";
+        var params = {
+            "watchId" => LicenseService.getWatchId(),
+            "appVer" => APP_VERSION
+        };
+        var options = {
+            :method => Communications.HTTP_REQUEST_METHOD_POST,
+            :headers => { "Content-Type" => Communications.REQUEST_CONTENT_TYPE_JSON },
+            :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON
+        };
+        Communications.makeWebRequest(url, params, options, method(:onPairResponse));
+    }
+
+    public function onPairResponse(
+        responseCode as Number,
+        data as Dictionary or String or Null
+    ) as Void {
+        _isPairing = false;
+        var cb = _pairCallback;
+        _pairCallback = null;
+
+        if (responseCode != 200 || !(data instanceof Dictionary)) {
+            if (cb != null) {
+                cb.invoke(false, formatCommError(responseCode), false);
+            }
+            return;
+        }
+
+        var d = data as Dictionary;
+        var lic = d.get("license");
+        if (lic instanceof Dictionary) {
+            LicenseService.applyServerLicense(lic as Dictionary);
+        }
+        var code = WorkoutModels.parseStr(d, "pairCode", "");
+        var paired = WorkoutModels.parseBool(d, "paired", false);
+        if (cb != null) {
+            cb.invoke(code.length() > 0, code.length() > 0 ? code : I18n.str(Rez.Strings.SyncNotJson), paired);
+        }
+    }
 
     public function syncFromWeb(callback as Method(success as Boolean, message as String) as Void) as Void {
         if (_isWebSyncing) {
@@ -959,16 +1094,15 @@ class SyncService {
         var url = getScheduleUrl();
         if (url.length() < 8) {
             var code = getSyncCode();
+            var base = getApiBaseUrl();
             if (code.length() >= 4) {
-                var base = getApiBaseUrl();
                 url = base + "/v1/sync-bundle/" + code;
+            } else {
+                // Watch-First Hardware Sync: zero manual settings required!
+                url = base + "/v1/watch/sync?watchId=" + LicenseService.getWatchId();
             }
         }
 
-        if (url.length() < 8) {
-            callback.invoke(false, I18n.str(Rez.Strings.SyncNoSource));
-            return;
-        }
         if (!System.getDeviceSettings().phoneConnected) {
             callback.invoke(false, I18n.str(Rez.Strings.SyncNoPhone));
             return;
@@ -1008,7 +1142,13 @@ class SyncService {
             return;
         }
 
-        var parsed = parseScheduleDict(data);
+        var rootDict = data as Dictionary;
+        var lic = rootDict.get("license");
+        if (lic instanceof Dictionary) {
+            LicenseService.applyServerLicense(lic as Dictionary);
+        }
+
+        var parsed = parseScheduleDict(rootDict);
         if (parsed == null) {
             if (cb != null) {
                 cb.invoke(false, I18n.str(Rez.Strings.SyncBadSchema));

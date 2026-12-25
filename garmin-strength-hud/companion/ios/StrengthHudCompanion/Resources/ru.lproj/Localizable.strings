@@ -89,3 +89,6 @@
 "watch.cloud_code_label" = "Ваш Sync Code";
 "watch.cloud_copy" = "Копировать";
 "watch.cloud_copied" = "Sync Code скопирован в буфер";
+"watch.pair_btn" = "Привязать";
+"watch.pair_ble_auto" = "Привязать подключённые часы автоматически";
+"watch.pair_linked" = "Часы привязаны (%@…)";

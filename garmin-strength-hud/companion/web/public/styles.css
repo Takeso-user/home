@@ -323,3 +323,65 @@ input[type="text"], input[type="number"], input[type="search"], select, textarea
 
 .footer nav { display: flex; gap: 16px; }
 .footer a { color: var(--cyan); text-decoration: none; }
+
+.pair-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.pair-row input {
+  flex: 1;
+  text-transform: uppercase;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 16px;
+  letter-spacing: 2px;
+}
+
+.pair-status {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #102418;
+  border: 1px solid #1f5c36;
+  color: #6df09f;
+  font-size: 13px;
+}
+
+.pro-box {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #151c24;
+  border: 1px solid #2b4358;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.logs-box {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.logs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.log-row {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}

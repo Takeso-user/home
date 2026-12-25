@@ -136,4 +136,113 @@ object CloudSyncClient {
             Result.failure(e)
         }
     }
+
+    // Watch-First Hardware Pairing (v2.1)
+
+    data class WatchPairResult(
+        val workspaceId: String,
+        val editToken: String,
+        val watchId: String
+    )
+
+    fun buildPairClaimPayload(
+        pairCode: String? = null,
+        watchId: String? = null,
+        workspaceId: String? = null,
+        editToken: String? = null
+    ): JSONObject {
+        val root = JSONObject()
+        if (!pairCode.isNullOrBlank()) {
+            root.put("pairCode", pairCode.trim().uppercase().replace("-", ""))
+        }
+        if (!watchId.isNullOrBlank()) root.put("watchId", watchId.trim())
+        if (!workspaceId.isNullOrBlank()) root.put("workspaceId", workspaceId.trim())
+        if (!editToken.isNullOrBlank()) root.put("editToken", editToken.trim())
+        return root
+    }
+
+    fun parsePairClaimResponse(body: String, statusCode: Int): Result<WatchPairResult> {
+        return try {
+            val json = JSONObject(body)
+            if (statusCode !in 200..299) {
+                return Result.failure(IllegalStateException(json.optString("error", "HTTP $statusCode")))
+            }
+            val ws = json.optString("workspaceId", "")
+            val wid = json.optString("watchId", "")
+            if (ws.isBlank() || wid.isBlank()) {
+                return Result.failure(IllegalStateException("Invalid pairing response"))
+            }
+            Result.success(WatchPairResult(ws, json.optString("editToken", ""), wid))
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    fun claimWatchPairingBlocking(
+        apiBaseUrl: String = DEFAULT_API_BASE_URL,
+        pairCode: String? = null,
+        watchId: String? = null,
+        workspaceId: String? = null,
+        editToken: String? = null
+    ): Result<WatchPairResult> {
+        return try {
+            val cleanBase = apiBaseUrl.trim().trimEnd('/')
+            val url = URL("$cleanBase/v1/watch/pair/claim")
+            val payload = buildPairClaimPayload(pairCode, watchId, workspaceId, editToken).toString()
+
+            val conn = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = 12_000
+                readTimeout = 15_000
+                doOutput = true
+                setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                if (!editToken.isNullOrBlank()) setRequestProperty("X-Edit-Token", editToken.trim())
+            }
+            OutputStreamWriter(conn.outputStream, Charsets.UTF_8).use { it.write(payload); it.flush() }
+            val code = conn.responseCode
+            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+            val responseBody = stream?.let { BufferedReader(InputStreamReader(it, Charsets.UTF_8)).use { r -> r.readText() } } ?: ""
+            conn.disconnect()
+            parsePairClaimResponse(responseBody, code)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    fun pushWorkspacePlansBlocking(
+        apiBaseUrl: String = DEFAULT_API_BASE_URL,
+        workspaceId: String,
+        editToken: String,
+        plans: List<WorkoutPlan>,
+        catalog: List<CatalogExercise>,
+        lang: String = "en"
+    ): Result<Int> {
+        return try {
+            val cleanBase = apiBaseUrl.trim().trimEnd('/')
+            val url = URL("$cleanBase/v1/workspace/$workspaceId/plans")
+            val payload = buildUploadPayload(plans, catalog, lang).toString()
+
+            val conn = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = 12_000
+                readTimeout = 15_000
+                doOutput = true
+                setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                setRequestProperty("X-Edit-Token", editToken.trim())
+            }
+            OutputStreamWriter(conn.outputStream, Charsets.UTF_8).use { it.write(payload); it.flush() }
+            val code = conn.responseCode
+            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+            val responseBody = stream?.let { BufferedReader(InputStreamReader(it, Charsets.UTF_8)).use { r -> r.readText() } } ?: ""
+            conn.disconnect()
+            if (code !in 200..299) {
+                val err = runCatching { JSONObject(responseBody).optString("error", "HTTP $code") }.getOrDefault("HTTP $code")
+                return Result.failure(IllegalStateException(err))
+            }
+            val count = runCatching { JSONObject(responseBody).optInt("workoutCount", plans.size) }.getOrDefault(plans.size)
+            Result.success(count)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 }

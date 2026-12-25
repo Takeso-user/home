@@ -406,6 +406,16 @@ final class StrengthHudCoreTests: XCTestCase {
 
         let errBody = #"{"error":"Payload too large"}"#.data(using: .utf8)!
         XCTAssertThrowsError(try CloudSyncClient.parseUploadResponse(data: errBody, statusCode: 400))
+
+        // Watch-First Pairing claim payload & response
+        let claimData = try CloudSyncClient.buildPairClaimPayload(pairCode: "k7m-2p9")
+        let claimJson = try JSONSerialization.jsonObject(with: claimData) as? [String: Any]
+        XCTAssertEqual(claimJson?["pairCode"] as? String, "K7M2P9")
+
+        let claimResp = #"{"workspaceId":"ws_abc12345","editToken":"tok_ws","watchId":"garmin_hw_12345678"}"#.data(using: .utf8)!
+        let pairRes = try CloudSyncClient.parsePairClaimResponse(data: claimResp, statusCode: 200)
+        XCTAssertEqual(pairRes.workspaceId, "ws_abc12345")
+        XCTAssertEqual(pairRes.watchId, "garmin_hw_12345678")
     }
 
     // MARK: - Binary FIT test helpers

@@ -2,3 +2,10 @@ project.manifest = manifest.xml
 project.typecheck = 3
 base.sourcePath = source
 base.resourcePath = resources
+
+# Pixel-exact AMOLED launcher icons (zero scaling warnings across all 44 devices)
+fr57042mm.resourcePath = $(fr57042mm.resourcePath);resources-icon-54
+fr265s.resourcePath = $(fr265s.resourcePath);resources-icon-60
+epix2pro51mm.resourcePath = $(epix2pro51mm.resourcePath);resources-icon-60
+venu3.resourcePath = $(venu3.resourcePath);resources-icon-70
+venu3s.resourcePath = $(venu3s.resourcePath);resources-icon-70

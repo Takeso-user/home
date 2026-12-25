@@ -73,4 +73,7 @@
     <string name="watch_cloud_code_label">Your Sync Code</string>
     <string name="watch_cloud_copy">Copy</string>
     <string name="watch_cloud_copied">Sync Code copied to clipboard</string>
+    <string name="watch_pair_btn">Pair</string>
+    <string name="watch_pair_ble_auto">Link Connected Watch Automatically</string>
+    <string name="watch_pair_linked">Watch linked</string>
 </resources>

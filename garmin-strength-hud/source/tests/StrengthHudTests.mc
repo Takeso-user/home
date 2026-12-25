@@ -715,4 +715,67 @@ module StrengthHudTests {
         logger.debug("WorkoutEngine supersets & timed sets OK");
         return true;
     }
+
+    // -------------------------------------------------------------------------
+    // 13. LicenseService (Built-in free forever, 3 custom trials, server Pro) & pong.watchId
+    // -------------------------------------------------------------------------
+    (:test)
+    function testLicenseServiceTrialAndWatchIdPong(logger as Test.Logger) as Boolean {
+        resetStorageAndPrefs();
+        LicenseService.resetForTest();
+
+        // Hardware watchId must be non-empty & deterministic
+        var wid1 = LicenseService.getWatchId();
+        var wid2 = LicenseService.getWatchId();
+        Test.assert(wid1.length() >= 8);
+        Test.assertEqual(wid1, wid2);
+
+        // Built-in plans & Free Gym are always free and do not consume trial
+        Test.assert(!LicenseService.isPro());
+        Test.assertEqual(LicenseService.FREE_TRIAL_CUSTOM_RUNS, LicenseService.getTrialRemaining());
+        Test.assert(LicenseService.canStartPlan("full_body"));
+        Test.assert(LicenseService.canStartPlan("free"));
+        LicenseService.recordPlanStarted("full_body");
+        Test.assertEqual(LicenseService.FREE_TRIAL_CUSTOM_RUNS, LicenseService.getTrialRemaining());
+
+        // Custom plan consumes 3 free trial sessions, then blocks until Pro
+        for (var i = 0; i < LicenseService.FREE_TRIAL_CUSTOM_RUNS; i++) {
+            Test.assert(LicenseService.canStartPlan("custom_ppl"));
+            LicenseService.recordPlanStarted("custom_ppl");
+        }
+        Test.assertEqual(0, LicenseService.getTrialRemaining());
+        Test.assert(!LicenseService.canStartPlan("custom_ppl"));
+        // Built-in still allowed even after trial ended!
+        Test.assert(LicenseService.canStartPlan("push"));
+
+        // Server license response unlocks Pro forever (even via onSyncResponse)
+        var sync = new SyncService();
+        sync.setBleTestSink(makeBleSink());
+        sync.onSyncResponse(200, {
+            "version" => 2,
+            "license" => { "pro" => true, "plan" => "lifetime" },
+            "workouts" => [
+                {
+                    "id" => "custom_ppl",
+                    "title" => "Custom PPL",
+                    "exercises" => [
+                        { "id" => "bp", "name" => "Bench", "sets" => 3, "reps" => 10, "weight" => 60.0f }
+                    ]
+                }
+            ]
+        });
+        Test.assert(LicenseService.isPro());
+        Test.assert(LicenseService.canStartPlan("custom_ppl"));
+
+        // BLE pong carries watchId & isPro=true
+        sync.processIncomingBleData({ "v" => 2, "type" => "ping", "ts" => 1700000001 });
+        Test.assertEqual(1, _capturedBle.size());
+        Test.assertEqual(wid1, WorkoutModels.parseStr(_capturedBle[0], "watchId", ""));
+        Test.assert(WorkoutModels.parseBool(_capturedBle[0], "isPro", false));
+
+        LicenseService.resetForTest();
+        resetStorageAndPrefs();
+        logger.debug("LicenseService & pong.watchId OK");
+        return true;
+    }
 }
