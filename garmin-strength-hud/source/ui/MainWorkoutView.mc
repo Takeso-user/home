@@ -344,6 +344,11 @@ class MainWorkoutView extends WatchUi.View {
     public function isPaused() as Boolean { return _isPaused; }
     public function getHeight() as Number { return _h; }
 
+    (:debug)
+    public function resetDebounceForTest() as Void {
+        _lastPrimaryActionMs = -10000;
+    }
+
     public function getCurrentExercise() as WorkoutModels.PlannedExercise? {
         if (_exerciseIdx >= 0 && _exerciseIdx < _plan.exercises.size()) {
             return _plan.exercises[_exerciseIdx];

@@ -130,6 +130,21 @@ class RepCounter {
             return;
         }
 
+        if (processAccelBatch(xs, ys, zs, System.getTimer()) && _onRepCallback != null) {
+            _onRepCallback.invoke();
+        }
+    }
+
+    public function processAccelBatch(
+        xs as Array<Number>,
+        ys as Array<Number>,
+        zs as Array<Number>,
+        nowMs as Number
+    ) as Boolean {
+        if (!_active || !_enabled) {
+            return false;
+        }
+
         var count = xs.size();
         if (ys.size() < count) {
             count = ys.size();
@@ -138,10 +153,9 @@ class RepCounter {
             count = zs.size();
         }
         if (count == 0) {
-            return;
+            return false;
         }
 
-        var nowMs = System.getTimer();
         var stepMs = (1000 / _sampleRate);
         var batchStartMs = nowMs - (count * stepMs);
         var repAdded = false;
@@ -187,8 +201,6 @@ class RepCounter {
             }
         }
 
-        if (repAdded && _onRepCallback != null) {
-            _onRepCallback.invoke();
-        }
+        return repAdded;
     }
 }

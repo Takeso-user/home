@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Static contract & integrity tests for Strength HUD resources, i18n, schema, and companion IDs."""
+
+import json
+import re
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+ERRORS: list[str] = []
+
+
+def fail(msg: str) -> None:
+    ERRORS.append(msg)
+    print(f"[FAIL] {msg}")
+
+
+def ok(msg: str) -> None:
+    print(f"[PASS] {msg}")
+
+
+def load_strings(path: Path) -> dict[str, str]:
+    tree = ET.parse(path)
+    result: dict[str, str] = {}
+    for elem in tree.getroot().findall("string"):
+        key = elem.attrib.get("id", "")
+        val = (elem.text or "").strip()
+        if not key:
+            fail(f"{path}: <string> missing id")
+        if key in result:
+            fail(f"{path}: duplicate string id '{key}'")
+        if not val:
+            fail(f"{path}: empty value for string id '{key}'")
+        result[key] = val
+    return result
+
+
+def test_i18n_parity() -> dict[str, str]:
+    en = load_strings(ROOT / "resources/strings/strings.xml")
+    ru = load_strings(ROOT / "resources-rus/strings/strings.xml")
+    pl = load_strings(ROOT / "resources-pol/strings/strings.xml")
+
+    en_keys, ru_keys, pl_keys = set(en), set(ru), set(pl)
+    for lang, keys in [("RU", ru_keys), ("PL", pl_keys)]:
+        missing = sorted(en_keys - keys)
+        extra = sorted(keys - en_keys)
+        if missing:
+            fail(f"{lang} strings.xml missing keys: {missing}")
+        if extra:
+            fail(f"{lang} strings.xml has extra keys not in EN: {extra}")
+
+    if not ERRORS:
+        ok(f"i18n parity verified across EN/RU/PL ({len(en_keys)} string keys each)")
+    return en
+
+
+def test_code_and_xml_references(en_strings: dict[str, str]) -> None:
+    # 1. Rez.Strings.* in Monkey C source
+    rez_refs: set[str] = set()
+    for mc_file in (ROOT / "source").rglob("*.mc"):
+        text = mc_file.read_text(encoding="utf-8")
+        for match in re.findall(r"Rez\.Strings\.([A-Za-z0-9_]+)", text):
+            rez_refs.add(match)
+            if match not in en_strings:
+                fail(f"{mc_file.relative_to(ROOT)} references missing Rez.Strings.{match}")
+
+    # 2. @Strings.* in manifest/settings/fit XMLs
+    for xml_rel in [
+        "manifest.xml",
+        "resources/settings/settings.xml",
+        "resources/fit/fit_contributions.xml",
+    ]:
+        xml_text = (ROOT / xml_rel).read_text(encoding="utf-8")
+        for match in re.findall(r"@Strings\.([A-Za-z0-9_]+)", xml_text):
+            if match not in en_strings:
+                fail(f"{xml_rel} references missing @Strings.{match}")
+
+    # 3. @Properties.* in settings.xml exist in properties.xml
+    props_root = ET.parse(ROOT / "resources/settings/properties.xml").getroot()
+    prop_ids = {el.attrib.get("id", "") for el in props_root.findall("property")}
+    settings_text = (ROOT / "resources/settings/settings.xml").read_text(encoding="utf-8")
+    for match in re.findall(r"@Properties\.([A-Za-z0-9_]+)", settings_text):
+        if match not in prop_ids:
+            fail(f"settings.xml references missing @Properties.{match}")
+
+    ok(f"All Rez.Strings ({len(rez_refs)}), @Strings, and @Properties references valid")
+
+
+def test_schedule_json_schema() -> None:
+    sched_path = ROOT / "schedule.json"
+    raw = sched_path.read_bytes()
+    if len(raw) >= 8192:
+        fail(f"schedule.json is {len(raw)} bytes (must stay < 8192 bytes for Connect IQ)")
+    data = json.loads(raw.decode("utf-8"))
+    if data.get("version") != 2:
+        fail(f"schedule.json expected version 2, got {data.get('version')}")
+    catalog = data.get("catalog", [])
+    workouts = data.get("workouts", [])
+    if not catalog or not workouts:
+        fail("schedule.json must contain non-empty catalog and workouts")
+    cat_ids = {item["id"] for item in catalog if "id" in item}
+    for w in workouts:
+        if not w.get("id") or not w.get("title"):
+            fail(f"schedule.json workout missing id/title: {w}")
+        for ex in w.get("exercises", []):
+            if ex.get("id") not in cat_ids:
+                fail(f"schedule.json workout '{w['id']}' references unknown catalog id '{ex.get('id')}'")
+    ok(f"schedule.json v2 valid ({len(raw)} bytes, {len(workouts)} workouts, {len(cat_ids)} catalog items)")
+
+
+def test_watch_uuid_consistency() -> None:
+    manifest_text = (ROOT / "manifest.xml").read_text(encoding="utf-8")
+    m = re.search(r'id="([0-9a-f-]{36})"', manifest_text)
+    if not m:
+        fail("Could not find Watch App UUID in manifest.xml")
+        return
+    uuid = m.group(1)
+
+    for rel in [
+        "companion/PROTOCOL.md",
+        "companion/ios/StrengthHudCompanion/Services/GarminCompanionManager.swift",
+        "companion/android/app/src/main/java/com/strengthhud/companion/GarminCompanionService.kt",
+    ]:
+        txt = (ROOT / rel).read_text(encoding="utf-8")
+        if uuid not in txt:
+            fail(f"{rel} does not contain Watch App UUID {uuid}")
+
+    ok(f"Watch App UUID ({uuid}) consistent across manifest, PROTOCOL.md, iOS, and Android")
+
+
+def main() -> int:
+    en = test_i18n_parity()
+    test_code_and_xml_references(en)
+    test_schedule_json_schema()
+    test_watch_uuid_consistency()
+
+    if ERRORS:
+        print(f"\nFAILED: {len(ERRORS)} error(s) found.")
+        return 1
+    print("\nALL STATIC & CONTRACT TESTS PASSED.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

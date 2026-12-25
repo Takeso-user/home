@@ -51,6 +51,8 @@ class SyncService {
     private var _bleListener as BleTransmitListener?;
     private var _bleOutQueue as Array<Dictionary>;
     private var _bleTxInFlight as Boolean = false;
+    private var _bleTestSink as (Method(payload as Dictionary) as Void)?;
+    private var _logSeq as Number = 0;
     private var _bleSyncActive as Boolean = false;
     private var _bleSyncId as String = "";
     private var _bleSyncStartedAt as Number = 0;
@@ -107,7 +109,10 @@ class SyncService {
         if (!(raw instanceof Dictionary)) {
             return;
         }
-        var data = raw as Dictionary;
+        processIncomingBleData(raw as Dictionary);
+    }
+
+    public function processIncomingBleData(data as Dictionary) as Void {
         var msgType = WorkoutModels.parseStr(data, "type", "");
 
         if (msgType.equals("ping")) {
@@ -125,6 +130,10 @@ class SyncService {
         } else if (msgType.equals("request_logs")) {
             flushNextPendingLog();
         }
+    }
+
+    public function getPendingLogCount() as Number {
+        return getPendingLogIds().size();
     }
 
     private function handlePing() as Void {
@@ -287,7 +296,16 @@ class SyncService {
         enqueueBleSend(ack);
     }
 
+    public function setBleTestSink(sink as (Method(payload as Dictionary) as Void)?) as Void {
+        _bleTestSink = sink;
+    }
+
     public function enqueueBleSend(payload as Dictionary) as Void {
+        var sink = _bleTestSink;
+        if (sink != null) {
+            sink.invoke(payload);
+            return;
+        }
         if (!(Communications has :transmit)) {
             return;
         }
@@ -351,7 +369,8 @@ class SyncService {
         totalVolumeKg as Float
     ) as Void {
         var nowSec = Time.now().value();
-        var logId = "log_" + nowSec.format("%d");
+        _logSeq += 1;
+        var logId = "log_" + nowSec.format("%d") + "_" + _logSeq.format("%d");
 
         var setDicts = [] as Array<Dictionary>;
         var limit = completedSets.size();
@@ -406,7 +425,7 @@ class SyncService {
         if (isBleSyncInProgress()) {
             return;
         }
-        if (!System.getDeviceSettings().phoneConnected) {
+        if (_bleTestSink == null && !System.getDeviceSettings().phoneConnected) {
             return;
         }
         var ids = getPendingLogIds();
