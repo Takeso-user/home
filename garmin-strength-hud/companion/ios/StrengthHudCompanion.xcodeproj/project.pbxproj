@@ -18,6 +18,7 @@
 		D6156012A3CF0320E9427A27 /* HistoryTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B57AB243F3EB129AA0EA39C /* HistoryTabView.swift */; };
 		D7125B1D6EEB432A3118B7F2 /* StrengthHudCompanionApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 691D053D1AE5D90D2C936EFF /* StrengthHudCompanionApp.swift */; };
 		F36B714851A00BBE69143AB6 /* WorkoutEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C789476689ECA07AAF6E9CB /* WorkoutEditorView.swift */; };
+		F3B127BDAFDE82BEFE487353 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D7E2F1FBC6A9B59D64533D75 /* Assets.xcassets */; };
 		FF3CD12FD00C6A8C643E9959 /* WorkoutsTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE99576DF76A31BC9A51C212 /* WorkoutsTabView.swift */; };
 /* End PBXBuildFile section */
 
@@ -35,6 +36,7 @@
 		97CBA5F017241C3E6DF8B392 /* GarminCompanionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminCompanionManager.swift; sourceTree = "<group>"; };
 		B8E39629562F1E799906DB23 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/Localizable.strings; sourceTree = "<group>"; };
 		C667DCBA2E9E5EFA01E06E67 /* VoiceSpeaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSpeaker.swift; sourceTree = "<group>"; };
+		D7E2F1FBC6A9B59D64533D75 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		EE99576DF76A31BC9A51C212 /* WorkoutsTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutsTabView.swift; sourceTree = "<group>"; };
 		F6B767A1AF94EB9EE5CE011B /* QRCodeScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeScannerView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -68,6 +70,7 @@
 		06D3F6FB1D1CDDDC4513E04E /* StrengthHudCompanion */ = {
 			isa = PBXGroup;
 			children = (
+				D7E2F1FBC6A9B59D64533D75 /* Assets.xcassets */,
 				4DFBCE9B735D441F196F8759 /* Info.plist */,
 				691D053D1AE5D90D2C936EFF /* StrengthHudCompanionApp.swift */,
 				6D7433C74804873D0DC8202D /* Resources */,
@@ -184,6 +187,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F3B127BDAFDE82BEFE487353 /* Assets.xcassets in Resources */,
 				84C295A7284EE17A2F23F72B /* Localizable.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

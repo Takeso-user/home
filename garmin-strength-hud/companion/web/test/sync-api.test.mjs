@@ -501,3 +501,47 @@ test("11. Billing Webhook HMAC-SHA256 activates & revokes watch-side Lifetime Pr
     await srv.close();
   }
 });
+
+test("12. Admin QA Tester License API enforces X-Admin-Key and toggles Pro for test watchId", async () => {
+  const adminKey = "qa_secret_admin_key_2026";
+  const srv = await startTestServer({ adminApiKey: adminKey });
+  try {
+    const watchId = "garmin_qa_watch_77778888";
+
+    // Wrong admin key -> 401
+    const unauth = await fetch(`${srv.baseUrl}/v1/admin/license`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Admin-Key": "wrong" },
+      body: JSON.stringify({ watchId, pro: true })
+    });
+    assert.equal(unauth.status, 401);
+
+    // Valid admin key grants QA Tester Pro
+    const grant = await fetch(`${srv.baseUrl}/v1/admin/license`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Admin-Key": adminKey },
+      body: JSON.stringify({ watchId, pro: true, plan: "qa_tester", note: "Developer Fenix 7X" })
+    });
+    assert.equal(grant.status, 200);
+    const grantData = await grant.json();
+    assert.equal(grantData.pro, true);
+    assert.equal(grantData.plan, "qa_tester");
+
+    // Watch license check returns Pro
+    const lic1 = await (await fetch(`${srv.baseUrl}/v1/watch/license?watchId=${watchId}`)).json();
+    assert.equal(lic1.pro, true);
+    assert.equal(lic1.plan, "qa_tester");
+
+    // Revoke back to free to re-test trial flow
+    const revoke = await fetch(`${srv.baseUrl}/v1/admin/license`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Admin-Key": adminKey },
+      body: JSON.stringify({ watchId, pro: false })
+    });
+    assert.equal(revoke.status, 200);
+    const lic2 = await (await fetch(`${srv.baseUrl}/v1/watch/license?watchId=${watchId}`)).json();
+    assert.equal(lic2.pro, false);
+  } finally {
+    await srv.close();
+  }
+});

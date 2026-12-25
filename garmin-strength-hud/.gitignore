@@ -1,16 +1,53 @@
+# Garmin Connect IQ build artifacts & signing keys
 bin/
 *.prg
+*.prg.debug.xml
 *.iq
 *.der
 *.pem
+*.p12
+*.key
+
+# Secrets & local environment files
+.env
+.env.*
+!.env.example
+google-services.json
+GoogleService-Info.plist
+key.properties
+*.jks
+*.keystore
+*.mobileprovision
+
+# macOS & IDE noise
 .DS_Store
+.idea/
+*.iml
 xcuserdata/
 *.xcuserstate
+DerivedData/
+*.xcarchive
+*.ipa
+
+# Android / Gradle build outputs
 companion/android/.gradle/
 companion/android/build/
 companion/android/app/build/
 companion/android/local.properties
+*.apk
+*.aab
+*.hprof
+
+# iOS / SwiftPM build outputs
 companion/ios/StrengthHudCore/.build/
 companion/ios/StrengthHudCore/.swiftpm/
+
+# Web Companion / Node local state
 companion/web/data/
-companion/web/.env
+companion/web/node_modules/
+npm-debug.log*
+.railway/
+
+# Python caches
+__pycache__/
+*.pyc

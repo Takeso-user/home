@@ -140,6 +140,7 @@ export function createAppServer({
   firebaseProjectId = process.env.FIREBASE_PROJECT_ID || "",
   billingWebhookSecret = process.env.BILLING_WEBHOOK_SECRET || "",
   proCheckoutUrl = process.env.PRO_CHECKOUT_URL || "",
+  adminApiKey = process.env.ADMIN_API_KEY || "",
   tokenVerifier = null
 } = {}) {
   const store = storage || createStorageFromEnv();
@@ -161,7 +162,7 @@ export function createAppServer({
 
     try {
       // 1. Health & Web Config
-      if (method === "GET" && pathname === "/health") {
+      if ((method === "GET" || method === "HEAD") && pathname === "/health") {
         sendJson(res, 200, {
           ok: true,
           service: "strength-hud-sync",
@@ -490,6 +491,41 @@ export function createAppServer({
         return;
       }
 
+      // 2h. POST /v1/admin/license -> Secure QA / Beta Tester Pro toggle (requires X-Admin-Key matching ADMIN_API_KEY)
+      if (method === "POST" && pathname === "/v1/admin/license") {
+        if (!adminApiKey) {
+          sendJson(res, 503, { error: "Admin API key not configured" });
+          return;
+        }
+        const providedKey = String(req.headers["x-admin-key"] || "");
+        const a = Buffer.from(providedKey, "utf8");
+        const b = Buffer.from(adminApiKey, "utf8");
+        if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+          sendJson(res, 401, { error: "Invalid admin key" });
+          return;
+        }
+        const body = await readJsonBody(req);
+        const watchId = sanitizeWatchId(body.watchId);
+        if (!watchId) {
+          sendJson(res, 400, { error: "Valid watchId required" });
+          return;
+        }
+        const pro = Boolean(body.pro);
+        const plan = typeof body.plan === "string" && body.plan.trim()
+          ? body.plan.trim().slice(0, 24)
+          : (pro ? "qa_tester" : "free");
+        const record = {
+          watchId,
+          pro,
+          plan,
+          note: typeof body.note === "string" ? body.note.slice(0, 80) : "",
+          updatedAt: new Date().toISOString()
+        };
+        await store.putJson(`licenses/${watchId}`, record);
+        sendJson(res, 200, { ok: true, watchId, pro, plan, updatedAt: record.updatedAt });
+        return;
+      }
+
       // =========================================================================
       // LEGACY / DIRECT 6-CHAR SYNC CODE & SHARE LINKS (v2.0 compatibility)
       // =========================================================================
@@ -615,7 +651,7 @@ export function createAppServer({
       }
 
       // Static PWA + legal pages + short QR pairing redirect (/p/:code -> /?pair=:code)
-      if (method === "GET") {
+      if (method === "GET" || method === "HEAD") {
         const pairShortMatch = pathname.match(/^\/p\/([A-Za-z0-9_-]{4,12})$/);
         if (pairShortMatch) {
           const cleanCode = normalizeSyncCode(pairShortMatch[1]);
