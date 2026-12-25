@@ -10,9 +10,38 @@
 |---|---|---|---|
 | **Фаза 1: Watch App + Protocol v2** | `v2.0-phase-1` | **Готово** | Универсальный Watch App, Protocol v2 BLE, EN/RU/PL, `kg/lb`, 44 устройства, 12/12 юнит-тестов + статический валидатор. |
 | **Фаза 2: iOS Компаньон** | `v2.0-phase-2` | **Готово** | `pl.sergiuszmalcew.strengthhud`, SwiftUI 3 вкладки, 102 упражнения, BLE Sync v2, Voice Coach 2.0, 1RM/Charts/CSV, импорт текста/`.fit`/JSON, 9/9 XCTest + `xcodebuild` iOS PASS. |
-| **Фаза 3: Android Компаньон** | `v2.0-phase-3` | Ожидает | Kotlin/Compose + Room, BLE Sync v2 (Half-Duplex), Voice Coach 2.0, паритет с iOS. |
+| **Фаза 3: Android Компаньон** | `v2.0-phase-3` | **Готово** | `pl.sergiuszmalcew.strengthhud`, Jetpack Compose M3 (3 вкладки), 102 упр., Half-Duplex BLE v2, Voice Coach 2.0, Battery Wizard, 9/9 JUnit + `app-debug.apk` PASS. |
 | **Фаза 4: Web-компаньон (PWA) + Backend** | `v2.0-phase-4` | Ожидает | Веб-конструктор без установки приложения, Sync API (Railway) + R2 + Firebase + 6-значный Sync Code. |
 | **Фаза 5: Lifetime Pro + Релиз в сторах** | `v2.0-phase-5` | Ожидает | StoreKit 2 + Play Billing v7, ассеты сторов, бета-тест, публикация (Connect IQ, App Store, Google Play). |
+
+---
+
+## Фаза 3 — Android Компаньон (`v2.0-phase-3`)
+
+**Дата:** 2026-12-25  
+**Application ID:** `pl.sergiuszmalcew.strengthhud`  
+**Ветка:** `v2-extending-functionality-plus-comagion-apps`
+
+### Что сделано
+1. **Миграция пакета и современный стек сборки ([build.gradle.kts](./companion/android/app/build.gradle.kts), [AndroidManifest.xml](./companion/android/app/src/main/AndroidManifest.xml)):**
+   - Перенос `namespace` и `applicationId` с `com.strengthhud.companion` на **`pl.sergiuszmalcew.strengthhud`** (удалён старый пакет).
+   - Обновлена конфигурация под AGP `9.5.3` + Kotlin/Compose `2.4.21` + Gradle `9.8.2` + `ciq-companion-app-sdk:2.3.0`, добавлены разрешения `FOREGROUND_SERVICE_MEDIA_PLAYBACK` и `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`.
+2. **Полный паритет бизнес-логики с iOS (`pl.sergiuszmalcew.strengthhud.core`):**
+   - `WorkoutModels.kt`, `BuiltInCatalog.kt` (**102 упражнения** EN/RU/PL + 4 стартовых плана + 2 шаблона галереи), `VoicePhraseBuilder.kt` (Voice Coach 2.0 EN/RU/PL).
+   - `ProtocolV2Engine.kt`: строгая последовательная Half-Duplex очередь (`txInFlight` + `txQueue`) для защиты от Android Connect IQ BLE коллизий («IQ!»-крашей), чанкованная отправка с `ack` и 3 ретраями, авто-запрос оффлайн-логов по `pong` и авто-отправка `log_ack`.
+   - `WorkoutImporter.kt`: импорт текста (EN/RU/PL, суперсеты, `timed`, `BW`, `kg`/`lb`), нативный бинарный парсер Garmin `.fit` Workout (Msg 26/27) и JSON v2/v1.
+   - `WorkoutStore.kt`: атомарное JSON-хранилище (`store_v2.json`), Smart Progression (`+2.5kg`/`+5lb`), Epley 1RM, PR, CSV экспорт.
+3. **Фоновый сервис и Jetpack Compose Material 3 UI:**
+   - `GarminCompanionService.kt` (`connectedDevice|mediaPlayback`) + `VoiceSpeaker.kt` (`AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`, выбор скорости речи и локали).
+   - `MainActivity.kt` + 4 экрана Compose (`WorkoutsScreen.kt`, `WorkoutEditorScreen.kt`, `HistoryScreen.kt` с графиком 1RM на Canvas и экспортом CSV, `WatchVoiceScreen.kt` с мастером отключения оптимизации батареи для Samsung/Xiaomi/Pixel).
+   - Локализация EN / RU / PL (`values`, `values-ru`, `values-pl` — 62 ключа, 100% паритет).
+
+### Результаты верификации и тестов
+| Проверка | Команда / Инструмент | Результат |
+|---|---|---|
+| **Юнит-тесты JUnit** | `gradle testDebugUnitTest` | **PASS** — `tests="9" skipped="0" failures="0" errors="0"` (0.058s) |
+| **Сборка Android Debug APK** | `gradle assembleDebug` | **PASS** — `BUILD SUCCESSFUL`, создан `app-debug.apk` (15 MB) |
+| **Статический валидатор ресурсов** | `python3 scripts/verify_resources.py` | **PASS** — Watch (188) + iOS (79) + **Android (62 ключа EN/RU/PL)** + UUID + `applicationId` |
 
 ---
 

@@ -1,0 +1,70 @@
+<resources>
+    <string name="app_name">Strength HUD</string>
+    <string name="tab_workouts">Workouts</string>
+    <string name="tab_history">History</string>
+    <string name="tab_watch">Watch &amp; Voice</string>
+
+    <string name="workouts_new">New Workout</string>
+    <string name="workouts_templates">Template Gallery</string>
+    <string name="workouts_import">Import Plan</string>
+    <string name="workouts_sync_now">Sync to Watch</string>
+    <string name="workouts_duplicate">Duplicate</string>
+    <string name="workouts_delete">Delete</string>
+    <string name="workouts_export_json">Export JSON</string>
+    <string name="workouts_empty">Create your first workout or pick a ready template.</string>
+
+    <string name="editor_title">Edit Workout</string>
+    <string name="editor_plan_name">Workout Title</string>
+    <string name="editor_warmup">Warm-up (min)</string>
+    <string name="editor_transition">Transition (sec)</string>
+    <string name="editor_cooldown">Cool-down (min)</string>
+    <string name="editor_add_exercise">Add Exercise</string>
+    <string name="editor_save">Save</string>
+    <string name="editor_cancel">Cancel</string>
+    <string name="editor_done">Done</string>
+    <string name="editor_working_sets">Working Sets</string>
+    <string name="editor_warmup_sets">Warm-up Sets</string>
+    <string name="editor_target_reps">Target Reps</string>
+    <string name="editor_target_sec">Hold Time (sec)</string>
+    <string name="editor_weight">Weight</string>
+    <string name="editor_rest_sec">Rest (sec)</string>
+    <string name="editor_unilateral">2 Arms in a Row</string>
+    <string name="editor_bodyweight">Bodyweight</string>
+    <string name="editor_timed">Timed / Isometric</string>
+    <string name="editor_superset">Superset Group</string>
+
+    <string name="library_title">Exercise Library</string>
+    <string name="library_search">Search exercises...</string>
+    <string name="library_all">All</string>
+    <string name="library_custom_new">New Custom Exercise</string>
+
+    <string name="import_title">Import Workout</string>
+    <string name="import_text_tab">Paste Text</string>
+    <string name="import_file_tab">FIT / JSON File</string>
+    <string name="import_parse">Parse &amp; Preview</string>
+    <string name="import_pick_file">Choose .fit or .json File</string>
+    <string name="import_add">Add to Workouts</string>
+
+    <string name="history_title">History &amp; Progress</string>
+    <string name="history_sessions">Sessions</string>
+    <string name="history_progress">Progress</string>
+    <string name="history_export_csv">Export CSV</string>
+    <string name="history_empty">Complete a workout in Strength HUD on your Garmin watch — logs sync automatically via BLE.</string>
+    <string name="history_pr_weight">Best Weight</string>
+    <string name="history_pr_1rm">Est. 1RM</string>
+
+    <string name="watch_ping">Ping</string>
+    <string name="watch_pull_logs">Pull Logs</string>
+    <string name="watch_battery_title">Background BLE Reliability</string>
+    <string name="watch_battery_desc">Disable battery optimization so Garmin voice prompts &amp; sync keep working with the screen locked.</string>
+    <string name="watch_battery_btn">Disable Battery Optimization</string>
+    <string name="watch_voice_section">Voice Coach 2.0 (Headphones)</string>
+    <string name="watch_voice_enable">Voice Prompts (Audio Ducking)</string>
+    <string name="watch_voice_rate">Speech Speed</string>
+    <string name="watch_voice_test">Test Voice</string>
+    <string name="watch_prefs_section">Preferences</string>
+    <string name="watch_units">Weight Units</string>
+    <string name="watch_language">Language</string>
+    <string name="watch_smart_progression">Smart Weight Progression</string>
+    <string name="watch_live_log">Recent Watch Events</string>
+</resources>

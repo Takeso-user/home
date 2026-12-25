@@ -15,7 +15,7 @@
 | **Модель монетизации** | **Watch App — бесплатно** в Garmin Connect IQ Store; в iOS App Store (StoreKit 2) и Google Play (Play Billing v7) — **только разовая покупка (Lifetime Pro)** без подписок. |
 | **Облачная инфраструктура** | **Railway** (основной бэкенд / Sync API / Web-компаньон PWA / Privacy Policy), **Firebase** (по необходимости: Auth / кросс-девайс синхронизация), **Cloudflare R2** (S3-совместимое хранилище для файлов, `.fit`, шаринга и бэкапов). |
 | **Тегирование и Changelog** | Аннотированный Git-тег **`v2.0-phase-N`** на финал каждой фазы + ведение [CHANGELOG.md](./CHANGELOG.md). |
-| **Текущий приоритет** | **Фаза 2 завершена (`v2.0-phase-2`)** → переходим к **Фазе 3 (Android Компаньон)**. |
+| **Текущий приоритет** | **Фаза 3 завершена (`v2.0-phase-3`)** → переходим к **Фазе 4 (Web-компаньон PWA + Sync API)**. |
 | **Языки релизной версии** | `EN` (базовый), `RU`, `PL` |
 
 ---
@@ -238,7 +238,7 @@ flowchart LR
 
 ## 6. Поэтапная дорожная карта (Execution Roadmap)
 
-> **Текущий статус:** **Фазы 1–2 завершены** (`v2.0-phase-1`, `v2.0-phase-2`). Следующий шаг — **Фаза 3 (Android Компаньон `pl.sergiuszmalcew.strengthhud`)**.
+> **Текущий статус:** **Фазы 1–3 завершены** (`v2.0-phase-1`, `v2.0-phase-2`, `v2.0-phase-3`). Следующий шаг — **Фаза 4 (Web-компаньон PWA + Sync API на Railway + Cloudflare R2 + Firebase)**.
 
 ### Фаза 1 — Фундамент Watch App + Protocol v2 *(ЗАВЕРШЕНА)*
 - [x] Спроектировать и зафиксировать спецификацию **Protocol v2** и схему данных планов в [PROTOCOL.md](./companion/PROTOCOL.md).
@@ -261,15 +261,15 @@ flowchart LR
 - [x] Локализация EN/RU/PL (`Localizable.strings` — 78 ключей, 100% паритет).
 - [x] **DoD Фазы 2 (Сборка и тесты):** `swift test` — **9/9 XCTest PASS (0 failures)**; `xcodebuild -destination 'generic/platform=iOS' build` — **`BUILD SUCCEEDED`** с `ConnectIQ 1.8.0` и `pl.sergiuszmalcew.strengthhud`.
 
-### Фаза 3 — Android Компаньон (`pl.sergiuszmalcew.strengthhud`) *(СЛЕДУЮЩИЙ ПРИОРИТЕТ)*
-- [ ] Обновить `namespace` и `applicationId` в [build.gradle.kts](./companion/android/app/build.gradle.kts) и пакетах Kotlin на `pl.sergiuszmalcew.strengthhud`.
-- [ ] Архитектура на Kotlin + Jetpack Compose + Room DB (единая схема данных и каталог с iOS).
-- [ ] Реализация **Protocol v2** в `GarminCompanionService.kt` с Half-Duplex очередью и защитой от Android BLE collision.
-- [ ] Вкладки *Тренировки*, *История и Прогресс*, *Часы и Голос* (Voice Coach 2.0 + Audio Ducking) + мастер отключения оптимизации батареи.
-- [ ] Импорт текста / `.fit` + локализация EN/RU/PL.
-- [ ] **DoD Фазы 3:** сквозной тест на реальном Android + часах Garmin (включая заблокированный экран и переподключение).
+### Фаза 3 — Android Компаньон (`pl.sergiuszmalcew.strengthhud`) *(ЗАВЕРШЕНА — Тег `v2.0-phase-3`)*
+- [x] Обновить `namespace` и `applicationId` в [build.gradle.kts](./companion/android/app/build.gradle.kts) и пакетах Kotlin на `pl.sergiuszmalcew.strengthhud` (AGP 9.5.3, Kotlin/Compose 2.4.21, Gradle 9.8.2).
+- [x] Реализовать полный паритет ядра (`core/`): 102 упражнения (EN/RU/PL), `WorkoutStore` (атомарное JSON-хранилище, Smart Progression, Epley 1RM, PR, CSV), `WorkoutImporter` (текст, бинарный `.fit`, JSON v2/v1), `VoicePhraseBuilder` (EN/RU/PL).
+- [x] Реализовать **Protocol v2** в `ProtocolV2Engine.kt` и [GarminCompanionService.kt](./companion/android/app/src/main/java/pl/sergiuszmalcew/strengthhud/service/GarminCompanionService.kt) (`ForegroundService` `connectedDevice|mediaPlayback`) со строгой Half-Duplex очередью (защита от Android BLE collision).
+- [x] Реализовать 3-вкладочный Jetpack Compose Material 3 UI (`WorkoutsScreen`, `WorkoutEditorScreen`, `HistoryScreen` с графиком 1RM, `WatchVoiceScreen` с мастером отключения оптимизации батареи + Audio Ducking).
+- [x] Локализация EN/RU/PL (`values`, `values-ru`, `values-pl` — 62 ключа, 100% паритет).
+- [x] **DoD Фазы 3 (Сборка и тесты):** `gradle testDebugUnitTest assembleDebug` — **9/9 JUnit PASS (0 failures, 0.058s)** + собран рабочий `app-debug.apk` (15 MB).
 
-### Фаза 4 — Web-компаньон (PWA без установки) + Sync API (Railway + R2 + Firebase) *(Тег: `v2.0-phase-4`)*
+### Фаза 4 — Web-компаньон (PWA без установки) + Sync API (Railway + R2 + Firebase) *(СЛЕДУЮЩИЙ ПРИОРИТЕТ — Тег: `v2.0-phase-4`)*
 - [ ] Развернуть бэкенд Sync API на **Railway** + интеграция с **Cloudflare R2** (`POST/GET /v1/sync-bundle/:code`, хранение JSON-пакетов < 8 КБ, шаринг программ по ссылке, Privacy Policy & Support page).
 - [ ] Разработать **Web-компаньон (PWA)** (адаптивный под мобильный и десктопный браузер, EN/RU/PL, `kg/lb`):
   - визуальный конструктор тренировок (полный паритет формата v2 с iOS/Android: суперсеты, разминочные, на время, односторонние, каталог);

@@ -120,7 +120,7 @@ def test_watch_uuid_consistency() -> None:
     for rel in [
         "companion/PROTOCOL.md",
         "companion/ios/StrengthHudCompanion/Services/GarminCompanionManager.swift",
-        "companion/android/app/src/main/java/com/strengthhud/companion/GarminCompanionService.kt",
+        "companion/android/app/src/main/java/pl/sergiuszmalcew/strengthhud/service/GarminCompanionService.kt",
     ]:
         txt = (ROOT / rel).read_text(encoding="utf-8")
         if uuid not in txt:
@@ -160,12 +160,47 @@ def test_ios_localization_and_bundle_id() -> None:
         ok("iOS Bundle ID pl.sergiuszmalcew.strengthhud verified")
 
 
+def test_android_localization_and_app_id() -> None:
+    res_dir = ROOT / "companion/android/app/src/main/res"
+    files = {
+        "en": res_dir / "values/strings.xml",
+        "ru": res_dir / "values-ru/strings.xml",
+        "pl": res_dir / "values-pl/strings.xml",
+    }
+    parsed: dict[str, set[str]] = {}
+    for lang, path in files.items():
+        if not path.exists():
+            fail(f"Missing Android strings.xml: {path}")
+            continue
+        tree = ET.parse(path)
+        parsed[lang] = {el.attrib.get("name", "") for el in tree.getroot().findall("string") if el.attrib.get("name")}
+
+    if "en" in parsed:
+        en_keys = parsed["en"]
+        for lang in ["ru", "pl"]:
+            if lang in parsed:
+                missing = sorted(en_keys - parsed[lang])
+                extra = sorted(parsed[lang] - en_keys)
+                if missing:
+                    fail(f"Android values-{lang}/strings.xml missing keys: {missing}")
+                if extra:
+                    fail(f"Android values-{lang}/strings.xml extra keys: {extra}")
+        ok(f"Android strings.xml EN/RU/PL parity verified ({len(en_keys)} keys each)")
+
+    gradle_txt = (ROOT / "companion/android/app/build.gradle.kts").read_text(encoding="utf-8")
+    if 'applicationId = "pl.sergiuszmalcew.strengthhud"' not in gradle_txt:
+        fail("Android build.gradle.kts missing applicationId pl.sergiuszmalcew.strengthhud")
+    else:
+        ok("Android applicationId pl.sergiuszmalcew.strengthhud verified")
+
+
 def main() -> int:
     en = test_i18n_parity()
     test_code_and_xml_references(en)
     test_schedule_json_schema()
     test_watch_uuid_consistency()
     test_ios_localization_and_bundle_id()
+    test_android_localization_and_app_id()
 
     if ERRORS:
         print(f"\nFAILED: {len(ERRORS)} error(s) found.")

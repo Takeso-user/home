@@ -1,0 +1,70 @@
+<resources>
+    <string name="app_name">Strength HUD</string>
+    <string name="tab_workouts">Treningi</string>
+    <string name="tab_history">Historia</string>
+    <string name="tab_watch">Zegarek i Głos</string>
+
+    <string name="workouts_new">Nowy trening</string>
+    <string name="workouts_templates">Galeria planów</string>
+    <string name="workouts_import">Importuj plan</string>
+    <string name="workouts_sync_now">Wyślij na zegarek</string>
+    <string name="workouts_duplicate">Duplikuj</string>
+    <string name="workouts_delete">Usuń</string>
+    <string name="workouts_export_json">Eksport JSON</string>
+    <string name="workouts_empty">Utwórz pierwszy plan lub wybierz gotowy szablon.</string>
+
+    <string name="editor_title">Edycja planu</string>
+    <string name="editor_plan_name">Nazwa treningu</string>
+    <string name="editor_warmup">Rozgrzewka (min)</string>
+    <string name="editor_transition">Przejście (sek)</string>
+    <string name="editor_cooldown">Schłodzenie (min)</string>
+    <string name="editor_add_exercise">Dodaj ćwiczenie</string>
+    <string name="editor_save">Zapisz</string>
+    <string name="editor_cancel">Anuluj</string>
+    <string name="editor_done">Gotowe</string>
+    <string name="editor_working_sets">Serie robocze</string>
+    <string name="editor_warmup_sets">Serie rozgrzewkowe</string>
+    <string name="editor_target_reps">Docelowe powt.</string>
+    <string name="editor_target_sec">Czas trwania (sek)</string>
+    <string name="editor_weight">Ciężar</string>
+    <string name="editor_rest_sec">Przerwa (sek)</string>
+    <string name="editor_unilateral">2 ręce z rzędu</string>
+    <string name="editor_bodyweight">Ciężar własny</string>
+    <string name="editor_timed">Na czas (stoper)</string>
+    <string name="editor_superset">Grupa superserii</string>
+
+    <string name="library_title">Katalog ćwiczeń</string>
+    <string name="library_search">Szukaj ćwiczenia...</string>
+    <string name="library_all">Wszystkie</string>
+    <string name="library_custom_new">Własne ćwiczenie</string>
+
+    <string name="import_title">Import treningu</string>
+    <string name="import_text_tab">Wklej tekst</string>
+    <string name="import_file_tab">Plik FIT / JSON</string>
+    <string name="import_parse">Rozpoznaj plan</string>
+    <string name="import_pick_file">Wybierz plik .fit lub .json</string>
+    <string name="import_add">Dodaj do treningów</string>
+
+    <string name="history_title">Historia i Postęp</string>
+    <string name="history_sessions">Sesje</string>
+    <string name="history_progress">Postęp</string>
+    <string name="history_export_csv">Eksport CSV</string>
+    <string name="history_empty">Zakończ trening w Strength HUD na zegarku Garmin — logi trafią tu przez BLE.</string>
+    <string name="history_pr_weight">Maks. ciężar</string>
+    <string name="history_pr_1rm">Szac. 1RM</string>
+
+    <string name="watch_ping">Ping</string>
+    <string name="watch_pull_logs">Pobierz logi</string>
+    <string name="watch_battery_title">Stabilność BLE w tle</string>
+    <string name="watch_battery_desc">Wyłącz optymalizację baterii, aby komunikaty głosowe i synchronizacja działały przy zablokowanym ekranie.</string>
+    <string name="watch_battery_btn">Wyłącz optymalizację baterii</string>
+    <string name="watch_voice_section">Voice Coach 2.0 (Słuchawki)</string>
+    <string name="watch_voice_enable">Komunikaty głosowe (Audio Ducking)</string>
+    <string name="watch_voice_rate">Tempo mowy</string>
+    <string name="watch_voice_test">Test głosu</string>
+    <string name="watch_prefs_section">Ustawienia</string>
+    <string name="watch_units">Jednostki wagi</string>
+    <string name="watch_language">Język</string>
+    <string name="watch_smart_progression">Auto-progresja ciężaru</string>
+    <string name="watch_live_log">Zdarzenia z zegarka</string>
+</resources>

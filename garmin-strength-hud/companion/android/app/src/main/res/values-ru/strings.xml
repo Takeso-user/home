@@ -1,0 +1,70 @@
+<resources>
+    <string name="app_name">Strength HUD</string>
+    <string name="tab_workouts">Тренировки</string>
+    <string name="tab_history">История</string>
+    <string name="tab_watch">Часы и Голос</string>
+
+    <string name="workouts_new">Новая тренировка</string>
+    <string name="workouts_templates">Галерея программ</string>
+    <string name="workouts_import">Импорт плана</string>
+    <string name="workouts_sync_now">Отправить на часы</string>
+    <string name="workouts_duplicate">Дублировать</string>
+    <string name="workouts_delete">Удалить</string>
+    <string name="workouts_export_json">Экспорт JSON</string>
+    <string name="workouts_empty">Создайте первую тренировку или выберите готовый шаблон.</string>
+
+    <string name="editor_title">Редактор плана</string>
+    <string name="editor_plan_name">Название тренировки</string>
+    <string name="editor_warmup">Разминка (мин)</string>
+    <string name="editor_transition">Переход (сек)</string>
+    <string name="editor_cooldown">Заминка (мин)</string>
+    <string name="editor_add_exercise">Добавить упражнение</string>
+    <string name="editor_save">Сохранить</string>
+    <string name="editor_cancel">Отмена</string>
+    <string name="editor_done">Готово</string>
+    <string name="editor_working_sets">Рабочие подходы</string>
+    <string name="editor_warmup_sets">Разминочные подходы</string>
+    <string name="editor_target_reps">Целевые повторы</string>
+    <string name="editor_target_sec">Длительность (сек)</string>
+    <string name="editor_weight">Вес</string>
+    <string name="editor_rest_sec">Отдых (сек)</string>
+    <string name="editor_unilateral">2 руки подряд</string>
+    <string name="editor_bodyweight">Собственный вес</string>
+    <string name="editor_timed">На время (таймер)</string>
+    <string name="editor_superset">Группа суперсета</string>
+
+    <string name="library_title">Каталог упражнений</string>
+    <string name="library_search">Поиск упражнения...</string>
+    <string name="library_all">Все</string>
+    <string name="library_custom_new">Своё упражнение</string>
+
+    <string name="import_title">Импорт тренировки</string>
+    <string name="import_text_tab">Из текста</string>
+    <string name="import_file_tab">Файл FIT / JSON</string>
+    <string name="import_parse">Разобрать план</string>
+    <string name="import_pick_file">Выбрать .fit или .json</string>
+    <string name="import_add">Добавить в тренировки</string>
+
+    <string name="history_title">История и Прогресс</string>
+    <string name="history_sessions">Тренировки</string>
+    <string name="history_progress">Прогресс</string>
+    <string name="history_export_csv">Экспорт CSV</string>
+    <string name="history_empty">Завершите тренировку в Strength HUD на часах Garmin — история прилетит сюда по BLE.</string>
+    <string name="history_pr_weight">Макс. вес</string>
+    <string name="history_pr_1rm">Расч. 1RM</string>
+
+    <string name="watch_ping">Пинг</string>
+    <string name="watch_pull_logs">Забрать логи</string>
+    <string name="watch_battery_title">Стабильность BLE в фоне</string>
+    <string name="watch_battery_desc">Отключите оптимизацию батареи, чтобы голос в наушники и синк работали с выключенным экраном.</string>
+    <string name="watch_battery_btn">Отключить оптимизацию батареи</string>
+    <string name="watch_voice_section">Voice Coach 2.0 (Наушники)</string>
+    <string name="watch_voice_enable">Голос (Audio Ducking)</string>
+    <string name="watch_voice_rate">Скорость речи</string>
+    <string name="watch_voice_test">Тест голоса</string>
+    <string name="watch_prefs_section">Настройки</string>
+    <string name="watch_units">Единицы веса</string>
+    <string name="watch_language">Язык</string>
+    <string name="watch_smart_progression">Умная прогрессия весов</string>
+    <string name="watch_live_log">События с часов</string>
+</resources>
