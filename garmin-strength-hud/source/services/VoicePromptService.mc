@@ -1,37 +1,18 @@
-import Toybox.Communications;
 import Toybox.Lang;
 import Toybox.System;
 import Toybox.Time;
 
-class VoiceTransmitListener extends Communications.ConnectionListener {
-
-    private var _service as VoicePromptService;
-
-    public function initialize(service as VoicePromptService) {
-        ConnectionListener.initialize();
-        _service = service;
-    }
-
-    public function onComplete() as Void {
-        _service.onTransmitDone(true);
-    }
-
-    public function onError() as Void {
-        _service.onTransmitDone(false);
-    }
-}
-
-// Sends structured Russian TTS voice prompt events to a companion phone app
-// over Bluetooth using Communications.transmit(). Watch itself stays vibrate-only.
+// Protocol v2 Voice Coach emitter: sends compact structured `voice_event` payloads
+// to the iOS / Android Companion App over BLE. Companion generates localized TTS
+// phrases (EN / RU / PL) with Audio Ducking. Watch stays strictly vibrate-only.
 class VoicePromptService {
 
-    private var _enabled as Boolean = true;
-    private var _inFlight as Boolean = false;
-    private var _listener as VoiceTransmitListener?;
+    private var _enabled as Boolean = false;
+    private var _syncService as SyncService;
 
-    public function initialize(enabled as Boolean) {
+    public function initialize(enabled as Boolean, syncService as SyncService) {
         _enabled = enabled;
-        _listener = new VoiceTransmitListener(self);
+        _syncService = syncService;
     }
 
     public function isEnabled() as Boolean {
@@ -42,148 +23,148 @@ class VoicePromptService {
         _enabled = enabled;
     }
 
-    public function onTransmitDone(success as Boolean) as Void {
-        _inFlight = false;
-    }
-
-    public function speak(eventName as String, text as String) as Void {
-        if (!_enabled || text.length() == 0) {
+    private function emit(eventName as String, extra as Dictionary) as Void {
+        if (!_enabled) {
             return;
         }
-        // Visible in Garmin simulator console for live verification
-        System.println("[VOICE:" + eventName + "] " + text);
-
-        if (!(Communications has :transmit)) {
-            return;
-        }
-        if (!System.getDeviceSettings().phoneConnected) {
-            return;
-        }
-        if (_inFlight) {
-            return;
-        }
-
-        var listener = _listener;
-        if (listener == null) {
+        // Respect half-duplex discipline during active Phone->Watch plan transfer
+        if (_syncService.isBleSyncInProgress()) {
             return;
         }
 
         var payload = {
-            "v" => 1,
-            "type" => "voice_prompt",
+            "v" => 2,
+            "type" => "voice_event",
             "event" => eventName,
-            "lang" => "ru-RU",
-            "text" => text,
+            "unit" => I18n.getUnitCode(),
             "ts" => Time.now().value()
-        };
+        } as Dictionary;
 
-        _inFlight = true;
-        try {
-            Communications.transmit(payload, null, listener);
-        } catch (ex) {
-            _inFlight = false;
+        var keys = extra.keys();
+        for (var i = 0; i < keys.size(); i++) {
+            var k = keys[i];
+            payload.put(k, extra.get(k));
         }
+
+        System.println("[VOICE_V2:" + eventName + "] " + payload.toString());
+        _syncService.enqueueBleSend(payload);
     }
 
-    // --- High-level Russian gym voice prompt builders ---
+    // --- High-level Protocol v2 structured event builders ---
 
     public function sayWorkoutStart(plan as WorkoutModels.DayPlan) as Void {
-        if (plan.warmupSec > 0) {
-            speak("workout_start", "Начинаем тренировку. " + plan.title + ". Разминка " + (plan.warmupSec / 60).format("%d") + " минут.");
-        } else if (plan.exercises.size() > 0) {
-            var ex = plan.exercises[0];
-            speak("workout_start", "Начинаем тренировку. " + plan.title + ". Первое упражнение: " + ex.name + ".");
-        } else {
-            speak("workout_start", "Начинаем свободную тренировку.");
-        }
+        var firstEx = (plan.exercises.size() > 0) ? plan.exercises[0].name : "";
+        emit("workout_start", {
+            "exName" => plan.title,
+            "nextEx" => firstEx,
+            "targetSec" => plan.warmupSec
+        });
     }
 
     public function sayTransition(nextEx as WorkoutModels.PlannedExercise?, toCooldown as Boolean, sec as Number) as Void {
-        var mins = sec / 60;
         if (toCooldown) {
-            speak("transition", "Все упражнения выполнены. Переход " + mins.format("%d") + " минуты к заминке.");
+            emit("transition", {
+                "toCooldown" => true,
+                "restSec" => sec
+            });
             return;
         }
         if (nextEx != null) {
-            var wPart = nextEx.bodyweight
-                ? "собственный вес"
-                : ((nextEx.weightKg > 0.0f) ? (formatWeightSpoken(nextEx.weightKg) + " килограммов") : "");
-            var msg = "Переход " + mins.format("%d") + " минуты. Следующее: " + nextEx.name
-                + ", " + nextEx.targetSets.format("%d") + " по " + nextEx.targetReps.format("%d");
-            if (wPart.length() > 0) {
-                msg = msg + ", " + wPart;
-            }
-            speak("transition", msg + ".");
+            emit("transition", {
+                "toCooldown" => false,
+                "restSec" => sec,
+                "exName" => nextEx.name,
+                "sets" => nextEx.targetSets,
+                "reps" => nextEx.targetReps,
+                "weightKg" => nextEx.weightKg,
+                "bw" => nextEx.bodyweight,
+                "isTimed" => nextEx.timed,
+                "targetSec" => nextEx.targetSec
+            });
         }
     }
 
-    public function saySetStart(ex as WorkoutModels.PlannedExercise, setNum as Number) as Void {
-        var msg = "Подход " + setNum.format("%d") + " из " + ex.targetSets.format("%d") + ". " + ex.name + ".";
-        speak("set_start", msg);
+    public function saySetStart(ex as WorkoutModels.PlannedExercise, setNum as Number, totalSets as Number, isWarmup as Boolean) as Void {
+        emit("set_start", {
+            "exName" => ex.name,
+            "set" => setNum,
+            "sets" => totalSets,
+            "isWarmup" => isWarmup,
+            "isTimed" => ex.timed,
+            "targetSec" => ex.targetSec
+        });
     }
 
     public function saySwitchArm() as Void {
-        speak("switch_arm", "Смена руки. Вторая рука без паузы.");
+        emit("switch_arm", {});
     }
 
-    public function sayRestStart(restSec as Number, completedSet as Number, targetSets as Number) as Void {
-        var nextSet = completedSet + 1;
-        speak("rest_start", "Подход " + completedSet.format("%d") + " завершен. Отдых " + formatSecSpoken(restSec) + ". Далее подход " + nextSet.format("%d") + " из " + targetSets.format("%d") + ".");
+    public function saySupersetNext(nextEx as WorkoutModels.PlannedExercise) as Void {
+        var nextSet = nextEx.isInWarmupSet() ? (nextEx.completedWarmupSets + 1) : (nextEx.completedSets + 1);
+        var total = nextEx.isInWarmupSet() ? nextEx.warmupSets : nextEx.targetSets;
+        emit("superset_next", {
+            "exName" => nextEx.name,
+            "set" => nextSet,
+            "sets" => total,
+            "isWarmup" => nextEx.isInWarmupSet()
+        });
+    }
+
+    public function sayRestStart(restSec as Number, completedSet as Number, targetSets as Number, isWarmup as Boolean) as Void {
+        emit("rest_start", {
+            "restSec" => restSec,
+            "set" => completedSet,
+            "sets" => targetSets,
+            "isWarmup" => isWarmup
+        });
     }
 
     public function sayWarn10(state as WorkoutModels.WorkoutState, ex as WorkoutModels.PlannedExercise?) as Void {
-        if (state == WorkoutModels.STATE_REST && ex != null) {
-            var nextSet = ex.completedSets + 1;
-            speak("warn_10s", "Осталось 10 секунд. Готовься к подходу " + nextSet.format("%d") + " из " + ex.targetSets.format("%d") + ".");
-        } else if (state == WorkoutModels.STATE_TRANSITION && ex != null) {
-            speak("warn_10s", "Осталось 10 секунд. Следующее упражнение: " + ex.name + ".");
-        } else {
-            speak("warn_10s", "Осталось 10 секунд.");
+        var extra = {} as Dictionary;
+        if (ex != null) {
+            var nextSet = ex.isInWarmupSet() ? (ex.completedWarmupSets + 1) : (ex.completedSets + 1);
+            var total = ex.isInWarmupSet() ? ex.warmupSets : ex.targetSets;
+            extra.put("exName", ex.name);
+            extra.put("set", nextSet);
+            extra.put("sets", total);
+            extra.put("isTimed", (state == WorkoutModels.STATE_ACTIVE_SET && ex.timed));
         }
+        emit("warn_10s", extra);
     }
 
     public function sayTimerDone(state as WorkoutModels.WorkoutState, ex as WorkoutModels.PlannedExercise?) as Void {
-        if (state == WorkoutModels.STATE_REST && ex != null) {
-            var nextSet = ex.completedSets + 1;
-            speak("rest_done", "Отдых окончен. Подход " + nextSet.format("%d") + " из " + ex.targetSets.format("%d") + ".");
+        if (state == WorkoutModels.STATE_ACTIVE_SET && ex != null) {
+            emit("set_timer_done", { "exName" => ex.name });
+        } else if (state == WorkoutModels.STATE_REST && ex != null) {
+            var nextSet = ex.isInWarmupSet() ? (ex.completedWarmupSets + 1) : (ex.completedSets + 1);
+            var total = ex.isInWarmupSet() ? ex.warmupSets : ex.targetSets;
+            emit("rest_done", {
+                "exName" => ex.name,
+                "set" => nextSet,
+                "sets" => total,
+                "isWarmup" => ex.isInWarmupSet()
+            });
         } else if (state == WorkoutModels.STATE_TRANSITION && ex != null) {
-            speak("transition_done", "Переход окончен. Начинаем " + ex.name + ".");
+            emit("transition_done", { "exName" => ex.name });
         } else if (state == WorkoutModels.STATE_WARMUP) {
-            speak("warmup_done", "Разминка окончена.");
+            emit("warmup_done", {});
         } else if (state == WorkoutModels.STATE_COOLDOWN) {
-            speak("cooldown_done", "Заминка окончена.");
+            emit("cooldown_done", {});
         }
     }
 
     public function sayFreeRestMinute(elapsedSec as Number) as Void {
-        var mins = elapsedSec / 60;
-        speak("rest_minute", "Отдых " + mins.format("%d") + " минут.");
+        emit("rest_minute", { "restSec" => elapsedSec });
     }
 
     public function sayPause(paused as Boolean) as Void {
-        speak(paused ? "pause" : "resume", paused ? "Пауза." : "Продолжаем тренировку.");
+        emit(paused ? "pause" : "resume", {});
     }
 
     public function sayWorkoutDone(totalSets as Number, totalVolumeKg as Float) as Void {
-        speak("workout_done", "Тренировка завершена. Выполнено подходов: " + totalSets.format("%d") + ". Тоннаж " + totalVolumeKg.format("%.0f") + " килограммов.");
-    }
-
-    private function formatSecSpoken(sec as Number) as String {
-        var mins = sec / 60;
-        var rem = sec % 60;
-        if (mins > 0 && rem > 0) {
-            return mins.format("%d") + " мин " + rem.format("%d") + " сек";
-        } else if (mins > 0) {
-            return mins.format("%d") + " мин";
-        }
-        return rem.format("%d") + " сек";
-    }
-
-    private function formatWeightSpoken(w as Float) as String {
-        var tenths = ((w * 10.0f) + 0.5f).toNumber();
-        if ((tenths % 10) == 0) {
-            return (tenths / 10).format("%d");
-        }
-        return w.format("%.1f");
+        emit("workout_done", {
+            "totalSets" => totalSets,
+            "totalVolKg" => totalVolumeKg
+        });
     }
 }

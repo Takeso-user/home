@@ -2,8 +2,16 @@
     <string id="AppName">Strength HUD</string>
 
     <!-- Settings Strings -->
-    <string id="SettingScheduleUrlTitle">Schedule JSON URL (HTTPS)</string>
-    <string id="SettingScheduleUrlPrompt">https://gist.githubusercontent.com/.../schedule.json</string>
+    <string id="SettingSyncCodeTitle">Cloud Sync Code (6 chars)</string>
+    <string id="SettingSyncCodePrompt">e.g. K7M492</string>
+    <string id="SettingApiUrlTitle">Sync API Base URL</string>
+    <string id="SettingApiUrlPrompt">https://api.strengthhud.app</string>
+    <string id="SettingScheduleUrlTitle">Direct Schedule JSON URL</string>
+    <string id="SettingScheduleUrlPrompt">https://.../schedule.json</string>
+    <string id="SettingWeightUnitsTitle">Weight Units</string>
+    <string id="SettingUnitsAuto">Auto (Watch Setting)</string>
+    <string id="SettingUnitsKg">Kilograms (kg)</string>
+    <string id="SettingUnitsLb">Pounds (lb)</string>
     <string id="SettingDefaultRestTitle">Default Set Rest (sec)</string>
     <string id="SettingTransitionRestTitle">Exercise Transition Rest (sec)</string>
     <string id="SettingRestModeTitle">Rest Timer Mode</string>
@@ -31,4 +39,170 @@
     <string id="FitTotalVolumeUnits">kg</string>
     <string id="FitTotalSetsLabel">Total Sets</string>
     <string id="FitTotalSetsUnits">sets</string>
+
+    <!-- Common & Units -->
+    <string id="UnitKg">kg</string>
+    <string id="UnitLb">lb</string>
+    <string id="UnitBodyweight">BW</string>
+    <string id="UnitMinShort">m</string>
+    <string id="UnitSecShort">s</string>
+    <string id="StateOn">ON</string>
+    <string id="StateOff">OFF</string>
+    <string id="LabelCurrent">Now: </string>
+
+    <!-- Launch Screen -->
+    <string id="LaunchUpPrev">^ UP: Prev</string>
+    <string id="LaunchDnNext">v DN: Next</string>
+    <string id="LaunchBadgeFmt">WORKOUT </string>
+    <string id="LaunchFreeTitle">Free Gym</string>
+    <string id="LaunchFreeMeta">Open session</string>
+    <string id="LaunchFreePreview">Pick any catalog exercise</string>
+    <string id="LaunchStartCta">START: Begin</string>
+    <string id="LaunchMenuHint">MENU: Options</string>
+    <string id="LaunchExShort">ex</string>
+    <string id="LaunchWarmShort">W</string>
+    <string id="LaunchCoolShort">C</string>
+    <string id="LaunchStartSelected">Start Selected</string>
+    <string id="LaunchPickWorkout">All Workouts</string>
+    <string id="LaunchPickSub">Choose from list</string>
+    <string id="LaunchSyncPlan">Sync Plan</string>
+    <string id="LaunchRestTimer">Rest Timer</string>
+    <string id="LaunchAutoRep">Auto Rep Count</string>
+    <string id="LaunchVoiceBle">Voice (BLE)</string>
+    <string id="LaunchWeightUnits">Weight Units</string>
+    <string id="LaunchResumeTitle">Resume Workout?</string>
+    <string id="LaunchResumeItem">Resume Session</string>
+    <string id="LaunchResumeDiscard">Discard Saved</string>
+    <string id="LaunchBuiltIn">Built-in</string>
+    <string id="LaunchBleSynced">BLE Sync</string>
+
+    <!-- Sync Status -->
+    <string id="SyncInProgress">Syncing...</string>
+    <string id="SyncNoSource">Set Code/URL in CIQ</string>
+    <string id="SyncNoPhone">No phone link</string>
+    <string id="SyncNotJson">Err: Not JSON</string>
+    <string id="SyncBadSchema">Err: Bad schema</string>
+    <string id="SyncOkPrefix">Synced (</string>
+    <string id="SyncBleReceived">BLE Sync OK!</string>
+    <string id="SyncErrNoPhone">Err: No Phone (-104)</string>
+    <string id="SyncErrTimeout">Err: Timeout (-300)</string>
+    <string id="SyncErrBadJson">Err: Bad JSON (-400)</string>
+    <string id="SyncErrTooLarge">Err: Too large (-402)</string>
+
+    <!-- Workout HUD -->
+    <string id="HudTotal">TOT </string>
+    <string id="HudWarmup">WARM-UP</string>
+    <string id="HudCooldown">COOL-DOWN</string>
+    <string id="HudEx">EX </string>
+    <string id="HudCardioTitle">Cardio / Walk</string>
+    <string id="HudNextCooldown">Next: Cool-down</string>
+    <string id="HudTransCooldown">TO COOL-DOWN</string>
+    <string id="HudTrans">NEXT</string>
+    <string id="HudSet">SET </string>
+    <string id="HudWarmupSet">WU </string>
+    <string id="HudReady">READY</string>
+    <string id="HudWork">WORK</string>
+    <string id="HudRest">REST</string>
+    <string id="HudAfter">AFTER </string>
+    <string id="HudSetTime">SET TIME</string>
+    <string id="HudHoldLeft">TIME LEFT</string>
+    <string id="HudHoldOver">OVERTIME</string>
+    <string id="HudAutoReps">AUTO REPS</string>
+    <string id="HudRepsTarget">REPS / GOAL</string>
+    <string id="HudUpDnReps">UP/DN Reps: </string>
+    <string id="HudRestOvertime">OVERTIME REST</string>
+    <string id="HudRestFree">REST STOPWATCH</string>
+    <string id="HudRestLeft">REST REMAINING</string>
+    <string id="HudGoal">Goal: </string>
+    <string id="HudRepsUnit"> reps</string>
+    <string id="HudTwoArms"> x2 arms</string>
+    <string id="HudElapsed">Elapsed: </string>
+    <string id="HudSecRest">Rest: </string>
+    <string id="HudSecSet">Set: </string>
+    <string id="HudSecPrev">Prev: </string>
+    <string id="HudSecPlan">Plan: </string>
+    <string id="HudSecNext">Next: </string>
+    <string id="HudSecSets">Sets: </string>
+    <string id="HudPausedBadge">PAUSED</string>
+    <string id="HudPausedBanner">|| WORKOUT PAUSED ||</string>
+    <string id="HudTimersStopped">Timers frozen</string>
+    <string id="HudStartResume">START: Resume</string>
+    <string id="HudBackMenuDiscard">BACK: Menu / Discard</string>
+    <string id="HudHintActive">START: Stop · MENU</string>
+    <string id="HudHintRest">START: Set · BACK</string>
+    <string id="HudHintReady">UP/DN: Wt · BACK</string>
+    <string id="HudHintMenu">START · BACK: Menu</string>
+
+    <!-- Action Menu & Live Editor -->
+    <string id="MenuControl">Control</string>
+    <string id="MenuPauseTitle">Paused</string>
+    <string id="MenuResume">Resume</string>
+    <string id="MenuResumeSub">Continue workout</string>
+    <string id="MenuPause">Pause</string>
+    <string id="MenuPauseSub">Freeze timers &amp; FIT</string>
+    <string id="MenuRestartSet">Restart Set</string>
+    <string id="MenuRestartSetSub">Reset 00:00 &amp; reps</string>
+    <string id="MenuCancelToRest">Cancel -> Rest</string>
+    <string id="MenuBackToRest">Back to Rest</string>
+    <string id="MenuBackToRestSub">Restore rest timer</string>
+    <string id="MenuRedoSet">Redo Last Set</string>
+    <string id="MenuRedoSetSub">Undo &amp; start again</string>
+    <string id="MenuEditEx">Edit Exercise</string>
+    <string id="MenuSwitchAdd">Switch / Add</string>
+    <string id="MenuHistory">Set History</string>
+    <string id="MenuDeleteLast">Delete Last Set</string>
+    <string id="MenuDeleteLastSub">Undo 1 set</string>
+    <string id="MenuSkipPhase">Skip Phase</string>
+    <string id="MenuSkipPhaseSub">Go to next</string>
+    <string id="MenuSaveTemplate">Save Template</string>
+    <string id="MenuSaveTemplateSub">Keep edits offline</string>
+    <string id="MenuFinish">Finish</string>
+    <string id="MenuFinishSub">Summary &amp; Save FIT</string>
+    <string id="MenuDiscard">Discard</string>
+    <string id="MenuDiscardSub">Delete without save</string>
+    <string id="MenuDiscardTitle">Discard Workout?</string>
+    <string id="MenuDiscardNo">No — Go Back</string>
+    <string id="MenuDiscardYes">YES — Discard</string>
+    <string id="MenuRestCountdown">Countdown (+Over)</string>
+    <string id="MenuRestFree">Stopwatch (Up)</string>
+    <string id="MenuAutoOn">ON (Accel)</string>
+    <string id="MenuAutoOff">OFF (Manual)</string>
+    <string id="MenuVoiceOn">ON (BLE Audio)</string>
+    <string id="MenuVoiceOff">OFF (Silent)</string>
+    <string id="EditWeight">Weight</string>
+    <string id="EditSetsPlus">Sets +1</string>
+    <string id="EditSetsMinus">Sets -1</string>
+    <string id="EditRepsPlus">Goal +1</string>
+    <string id="EditRepsMinus">Goal -1</string>
+    <string id="EditRestPlus">Rest +15s</string>
+    <string id="EditRestMinus">Rest -15s</string>
+    <string id="EditUnilateral">2 Arms in a Row</string>
+    <string id="EditTimed">Timed Exercise</string>
+    <string id="EditRemoveEx">Remove Exercise</string>
+    <string id="EditRemoveExSub">Skip in plan</string>
+    <string id="EditToggleBw">Bodyweight</string>
+    <string id="EditPlanCatalog">Plan / Catalog</string>
+    <string id="EditAddCatalog">+ Add Exercise</string>
+    <string id="EditCatalogTitle">Exercise Catalog</string>
+    <string id="EditRepsPlus1">Reps +1</string>
+    <string id="EditRepsMinus1">Reps -1</string>
+    <string id="EditDeleteSet">Delete Set</string>
+
+    <!-- Toasts -->
+    <string id="ToastResumed">Resumed!</string>
+    <string id="ToastRestarted">Set restarted!</string>
+    <string id="ToastBackRest">Back to rest</string>
+    <string id="ToastNoRest">No rest to restore</string>
+    <string id="ToastSwitchArm">Switch arm: 2/2</string>
+    <string id="ToastSupersetNext">Superset next!</string>
+    <string id="ToastSetDeleted">Set deleted</string>
+    <string id="ToastNoSets">No sets yet</string>
+    <string id="ToastExSkipped">Exercise skipped</string>
+    <string id="ToastSavedTemplate">Template saved!</string>
+
+    <!-- Summary -->
+    <string id="SummaryTitle">SUMMARY</string>
+    <string id="SummaryStartSave">START: Save FIT</string>
+    <string id="SummaryDnDiscard">DN: Discard</string>
+    <string id="SummaryRepsShort">Reps: </string>
 </strings>

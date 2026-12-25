@@ -1,7 +1,10 @@
 <properties xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
+    <property id="syncCode" type="string"></property>
+    <property id="apiBaseUrl" type="string"></property>
     <property id="scheduleUrl" type="string"></property>
+    <property id="weightUnits" type="number">0</property>
     <property id="defaultRestSec" type="number">90</property>
-    <property id="transitionRestSec" type="number">240</property>
+    <property id="transitionRestSec" type="number">120</property>
     <property id="restMode" type="number">0</property>
     <property id="autoRepCount" type="boolean">true</property>
     <property id="voicePrompts" type="boolean">false</property>

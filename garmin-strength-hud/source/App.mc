@@ -15,7 +15,11 @@ class GymHudApp extends Application.AppBase {
     public function onStart(state as Dictionary?) as Void {
         // Enable optical heart rate sensor for live HR on the HUD
         Sensor.setEnabledSensors([Sensor.SENSOR_HEARTRATE]);
-        _syncService = new SyncService();
+        var sync = getSyncService();
+        sync.registerBleListener();
+        sync.setBundleChangedCallback(method(:onBleBundleUpdated));
+        // Opportunistically flush any queued offline workout logs to companion
+        sync.flushNextPendingLog();
     }
 
     public function onStop(state as Dictionary?) as Void {
@@ -30,6 +34,14 @@ class GymHudApp extends Application.AppBase {
             _launchView.refreshFromBundle();
         }
         WatchUi.requestUpdate();
+    }
+
+    public function onBleBundleUpdated(message as String) as Void {
+        var lv = _launchView;
+        if (lv != null) {
+            lv.refreshFromBundle();
+            lv.setStatusMessage(message, false);
+        }
     }
 
     public function getSyncService() as SyncService {

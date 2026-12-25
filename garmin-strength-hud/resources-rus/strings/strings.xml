@@ -1,0 +1,208 @@
+<strings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
+    <string id="AppName">Strength HUD</string>
+
+    <!-- Settings Strings -->
+    <string id="SettingSyncCodeTitle">Код облач. синхр. (6 симв.)</string>
+    <string id="SettingSyncCodePrompt">напр. K7M492</string>
+    <string id="SettingApiUrlTitle">URL сервера Sync API</string>
+    <string id="SettingApiUrlPrompt">https://api.strengthhud.app</string>
+    <string id="SettingScheduleUrlTitle">Прямой URL JSON расписания</string>
+    <string id="SettingScheduleUrlPrompt">https://.../schedule.json</string>
+    <string id="SettingWeightUnitsTitle">Единицы веса</string>
+    <string id="SettingUnitsAuto">Авто (настройка часов)</string>
+    <string id="SettingUnitsKg">Килограммы (kg)</string>
+    <string id="SettingUnitsLb">Фунты (lb)</string>
+    <string id="SettingDefaultRestTitle">Отдых между подходами (сек)</string>
+    <string id="SettingTransitionRestTitle">Переход между упр. (сек)</string>
+    <string id="SettingRestModeTitle">Режим таймера отдыха</string>
+    <string id="SettingRestModeCountdown">Обратный (+перебор)</string>
+    <string id="SettingRestModeFree">Секундомер (вверх)</string>
+    <string id="SettingAutoRepTitle">Авто-счёт повторов</string>
+    <string id="SettingVoicePromptsTitle">Голос в наушники (BLE)</string>
+
+    <!-- FIT Contributor Strings -->
+    <string id="FitExerciseHashLabel">ID упражнения</string>
+    <string id="FitExerciseHashUnits">id</string>
+    <string id="FitSetNumLabel">Номер подхода</string>
+    <string id="FitSetNumUnits">сет</string>
+    <string id="FitRepsLabel">Повторы</string>
+    <string id="FitRepsChart">Повторы по подходам</string>
+    <string id="FitRepsUnits">повт</string>
+    <string id="FitWeightLabel">Вес</string>
+    <string id="FitWeightChart">Рабочий вес</string>
+    <string id="FitWeightUnits">kg</string>
+    <string id="FitSetDurationLabel">Время подхода</string>
+    <string id="FitSetDurationUnits">сек</string>
+    <string id="FitRestDurationLabel">Время отдыха</string>
+    <string id="FitRestDurationUnits">сек</string>
+    <string id="FitTotalVolumeLabel">Общий тоннаж</string>
+    <string id="FitTotalVolumeUnits">kg</string>
+    <string id="FitTotalSetsLabel">Всего подходов</string>
+    <string id="FitTotalSetsUnits">сет</string>
+
+    <!-- Common & Units -->
+    <string id="UnitKg">kg</string>
+    <string id="UnitLb">lb</string>
+    <string id="UnitBodyweight">Собств.</string>
+    <string id="UnitMinShort">м</string>
+    <string id="UnitSecShort">с</string>
+    <string id="StateOn">ВКЛ</string>
+    <string id="StateOff">ВЫКЛ</string>
+    <string id="LabelCurrent">Сейчас: </string>
+
+    <!-- Launch Screen -->
+    <string id="LaunchUpPrev">^ UP: Пред.</string>
+    <string id="LaunchDnNext">v DN: След.</string>
+    <string id="LaunchBadgeFmt">ТРЕНИРОВКА </string>
+    <string id="LaunchFreeTitle">Свободная трен.</string>
+    <string id="LaunchFreeMeta">Без таймера разминки</string>
+    <string id="LaunchFreePreview">Любые тренажёры каталога</string>
+    <string id="LaunchStartCta">START: Начать</string>
+    <string id="LaunchMenuHint">MENU: Опции</string>
+    <string id="LaunchExShort">упр</string>
+    <string id="LaunchWarmShort">Разм</string>
+    <string id="LaunchCoolShort">Зам</string>
+    <string id="LaunchStartSelected">Старт выбранного</string>
+    <string id="LaunchPickWorkout">Все тренировки</string>
+    <string id="LaunchPickSub">Выбрать из списка</string>
+    <string id="LaunchSyncPlan">Синхр. план</string>
+    <string id="LaunchRestTimer">Таймер отдыха</string>
+    <string id="LaunchAutoRep">Авто-счёт повт.</string>
+    <string id="LaunchVoiceBle">Голос (BLE)</string>
+    <string id="LaunchWeightUnits">Единицы веса</string>
+    <string id="LaunchResumeTitle">Продолжить?</string>
+    <string id="LaunchResumeItem">Продолжить трен.</string>
+    <string id="LaunchResumeDiscard">Удалить черновик</string>
+    <string id="LaunchBuiltIn">Встроен.</string>
+    <string id="LaunchBleSynced">BLE Синхр.</string>
+
+    <!-- Sync Status -->
+    <string id="SyncInProgress">Синхронизация...</string>
+    <string id="SyncNoSource">Укажите код/URL в CIQ</string>
+    <string id="SyncNoPhone">Нет связи с тел.</string>
+    <string id="SyncNotJson">Ошибка: не JSON</string>
+    <string id="SyncBadSchema">Ошибка схемы JSON</string>
+    <string id="SyncOkPrefix">Синхр. ОК (</string>
+    <string id="SyncBleReceived">План получен (BLE)</string>
+    <string id="SyncErrNoPhone">Err: Нет тел. (-104)</string>
+    <string id="SyncErrTimeout">Err: Таймаут (-300)</string>
+    <string id="SyncErrBadJson">Err: Плохой JSON (-400)</string>
+    <string id="SyncErrTooLarge">Err: Слишком большой</string>
+
+    <!-- Workout HUD -->
+    <string id="HudTotal">ОБЩ </string>
+    <string id="HudWarmup">РАЗМИНКА</string>
+    <string id="HudCooldown">ЗАМИНКА</string>
+    <string id="HudEx">УПР </string>
+    <string id="HudCardioTitle">Кардио / Дорожка</string>
+    <string id="HudNextCooldown">Далее: Заминка</string>
+    <string id="HudTransCooldown">ПЕРЕХОД К ЗАМИНКЕ</string>
+    <string id="HudTrans">ПЕРЕХОД</string>
+    <string id="HudSet">ПОДХОД </string>
+    <string id="HudWarmupSet">РАЗМ </string>
+    <string id="HudReady">ГОТОВ</string>
+    <string id="HudWork">РАБОТА</string>
+    <string id="HudRest">ОТДЫХ</string>
+    <string id="HudAfter">ПОСЛЕ </string>
+    <string id="HudSetTime">ВРЕМЯ ПОДХ.</string>
+    <string id="HudHoldLeft">ОСТАЛОСЬ</string>
+    <string id="HudHoldOver">СВЕРХ ПЛАНА</string>
+    <string id="HudAutoReps">АВТО ПОВТ</string>
+    <string id="HudRepsTarget">ПОВТ / ЦЕЛЬ</string>
+    <string id="HudUpDnReps">UP/DN Повт: </string>
+    <string id="HudRestOvertime">ПЕРЕБОР ОТДЫХА</string>
+    <string id="HudRestFree">СЕКУНДОМЕР ОТДЫХА</string>
+    <string id="HudRestLeft">ОСТАЛОСЬ ОТДЫХА</string>
+    <string id="HudGoal">Цель: </string>
+    <string id="HudRepsUnit"> повт</string>
+    <string id="HudTwoArms"> x2 руки</string>
+    <string id="HudElapsed">Прошло: </string>
+    <string id="HudSecRest">Отд: </string>
+    <string id="HudSecSet">Подх: </string>
+    <string id="HudSecPrev">Пред: </string>
+    <string id="HudSecPlan">План: </string>
+    <string id="HudSecNext">Далее: </string>
+    <string id="HudSecSets">Сеты: </string>
+    <string id="HudPausedBadge">НА ПАУЗЕ</string>
+    <string id="HudPausedBanner">|| ПАУЗА ТРЕНИРОВКИ ||</string>
+    <string id="HudTimersStopped">Таймеры остановлены</string>
+    <string id="HudStartResume">START: Продолжить</string>
+    <string id="HudBackMenuDiscard">BACK: Меню / Discard</string>
+    <string id="HudHintActive">START: Стоп · MENU</string>
+    <string id="HudHintRest">START: Сет · BACK</string>
+    <string id="HudHintReady">UP/DN: Вес · BACK</string>
+    <string id="HudHintMenu">START · BACK: Меню</string>
+
+    <!-- Action Menu & Live Editor -->
+    <string id="MenuControl">Управление</string>
+    <string id="MenuPauseTitle">Пауза</string>
+    <string id="MenuResume">Продолжить</string>
+    <string id="MenuResumeSub">Снять с паузы</string>
+    <string id="MenuPause">Пауза</string>
+    <string id="MenuPauseSub">Остановить таймеры</string>
+    <string id="MenuRestartSet">Подход заново</string>
+    <string id="MenuRestartSetSub">Сброс 00:00 и повт.</string>
+    <string id="MenuCancelToRest">Отмена -> Отдых</string>
+    <string id="MenuBackToRest">Назад к отдыху</string>
+    <string id="MenuBackToRestSub">Вернуть таймер отдыха</string>
+    <string id="MenuRedoSet">Переделать сет</string>
+    <string id="MenuRedoSetSub">Откат и заново</string>
+    <string id="MenuEditEx">Редакт. упр.</string>
+    <string id="MenuSwitchAdd">Сменить / Доб.</string>
+    <string id="MenuHistory">История сетов</string>
+    <string id="MenuDeleteLast">Удал. посл. сет</string>
+    <string id="MenuDeleteLastSub">Откатить 1 подход</string>
+    <string id="MenuSkipPhase">Пропустить этап</string>
+    <string id="MenuSkipPhaseSub">К следующему</string>
+    <string id="MenuSaveTemplate">Сохр. шаблон</string>
+    <string id="MenuSaveTemplateSub">Сохранить правки</string>
+    <string id="MenuFinish">Завершить</string>
+    <string id="MenuFinishSub">Итоги и сохранить</string>
+    <string id="MenuDiscard">Discard</string>
+    <string id="MenuDiscardSub">Удалить без сохр.</string>
+    <string id="MenuDiscardTitle">Удалить? (Discard)</string>
+    <string id="MenuDiscardNo">Нет — вернуться</string>
+    <string id="MenuDiscardYes">ДА — Discard</string>
+    <string id="MenuRestCountdown">Обратный (+переб.)</string>
+    <string id="MenuRestFree">Секундомер (вверх)</string>
+    <string id="MenuAutoOn">ВКЛ (акселером.)</string>
+    <string id="MenuAutoOff">ВЫКЛ (вручную)</string>
+    <string id="MenuVoiceOn">ВКЛ (наушн. BLE)</string>
+    <string id="MenuVoiceOff">ВЫКЛ (тихо)</string>
+    <string id="EditWeight">Вес</string>
+    <string id="EditSetsPlus">Подходы +1</string>
+    <string id="EditSetsMinus">Подходы -1</string>
+    <string id="EditRepsPlus">Цель +1</string>
+    <string id="EditRepsMinus">Цель -1</string>
+    <string id="EditRestPlus">Отдых +15с</string>
+    <string id="EditRestMinus">Отдых -15с</string>
+    <string id="EditUnilateral">2 руки подряд</string>
+    <string id="EditTimed">На время (таймер)</string>
+    <string id="EditRemoveEx">Убрать упр.</string>
+    <string id="EditRemoveExSub">Пропустить в плане</string>
+    <string id="EditToggleBw">Собств. вес</string>
+    <string id="EditPlanCatalog">План / Каталог</string>
+    <string id="EditAddCatalog">+ Добавить упр.</string>
+    <string id="EditCatalogTitle">Каталог зала</string>
+    <string id="EditRepsPlus1">Повторы +1</string>
+    <string id="EditRepsMinus1">Повторы -1</string>
+    <string id="EditDeleteSet">Удалить сет</string>
+
+    <!-- Toasts -->
+    <string id="ToastResumed">Продолжаем!</string>
+    <string id="ToastRestarted">Подход заново!</string>
+    <string id="ToastBackRest">Возврат к отдыху</string>
+    <string id="ToastNoRest">Нет отдыха</string>
+    <string id="ToastSwitchArm">Смена руки: 2/2</string>
+    <string id="ToastSupersetNext">Суперсет: далее!</string>
+    <string id="ToastSetDeleted">Сет удалён</string>
+    <string id="ToastNoSets">Нет подходов</string>
+    <string id="ToastExSkipped">Упр. пропущено</string>
+    <string id="ToastSavedTemplate">Шаблон сохранён!</string>
+
+    <!-- Summary -->
+    <string id="SummaryTitle">ИТОГИ</string>
+    <string id="SummaryStartSave">START: Сохранить</string>
+    <string id="SummaryDnDiscard">DN: Discard</string>
+    <string id="SummaryRepsShort">Повт: </string>
+</strings>

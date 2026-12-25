@@ -1,6 +1,19 @@
 <settings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
+    <setting propertyKey="@Properties.syncCode" title="@Strings.SettingSyncCodeTitle" prompt="@Strings.SettingSyncCodePrompt">
+        <settingConfig type="alphaNumeric" maxLength="12" />
+    </setting>
+    <setting propertyKey="@Properties.apiBaseUrl" title="@Strings.SettingApiUrlTitle" prompt="@Strings.SettingApiUrlPrompt">
+        <settingConfig type="url" />
+    </setting>
     <setting propertyKey="@Properties.scheduleUrl" title="@Strings.SettingScheduleUrlTitle" prompt="@Strings.SettingScheduleUrlPrompt">
         <settingConfig type="url" />
+    </setting>
+    <setting propertyKey="@Properties.weightUnits" title="@Strings.SettingWeightUnitsTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.SettingUnitsAuto</listEntry>
+            <listEntry value="1">@Strings.SettingUnitsKg</listEntry>
+            <listEntry value="2">@Strings.SettingUnitsLb</listEntry>
+        </settingConfig>
     </setting>
     <setting propertyKey="@Properties.defaultRestSec" title="@Strings.SettingDefaultRestTitle">
         <settingConfig type="numeric" min="15" max="600" />
