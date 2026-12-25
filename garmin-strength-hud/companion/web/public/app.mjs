@@ -410,6 +410,7 @@ function renderAll() {
   renderWorkoutsList();
   renderEditor();
   updateByteBudget();
+  renderPairStatus();
   if (state.code) {
     showSyncCodeResult(state.code, `${location.origin}/?share=${state.code}`);
   }
@@ -627,8 +628,12 @@ function renderPairStatus() {
   if (state.watchId && state.workspaceId) {
     statusBox.classList.remove("hidden");
     const shortId = `${state.watchId.slice(0, 6)}…${state.watchId.slice(-4)}`;
-    const badge = state.isPro ? " · PRO Lifetime" : " · Trial (3 custom runs)";
-    statusBox.textContent = `✓ Paired Watch ${shortId}${badge}`;
+    const lbl = {
+      en: state.isPro ? `✓ Paired Watch ${shortId} · PRO Lifetime` : `✓ Paired Watch ${shortId} · Trial (3 custom runs)`,
+      ru: state.isPro ? `✓ Часы привязаны (${shortId}) · PRO Навсегда` : `✓ Часы привязаны (${shortId}) · Триал (3 кастомных запуска)`,
+      pl: state.isPro ? `✓ Zegarek sparowany (${shortId}) · PRO Na zawsze` : `✓ Zegarek sparowany (${shortId}) · Trial (3 własne sesje)`
+    }[state.lang] || `✓ Paired Watch ${shortId}`;
+    statusBox.textContent = lbl;
     logsBtn.classList.remove("hidden");
     if (!state.isPro && cachedCheckoutUrl) {
       proBox.classList.remove("hidden");
