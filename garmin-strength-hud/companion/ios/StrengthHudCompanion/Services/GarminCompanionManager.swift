@@ -80,6 +80,10 @@ final class GarminCompanionManager: NSObject, ObservableObject, IQDeviceEventDel
     }
 
     func syncPlansToWatch() {
+        guard !registeredApps.isEmpty else {
+            syncStatus = .failed(NSLocalizedString("watch.disconnected", comment: ""))
+            return
+        }
         protocolEngine.startPlanSync(
             plans: store.plans,
             catalog: store.allCatalogExercises,

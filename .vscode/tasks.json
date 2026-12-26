@@ -98,6 +98,16 @@
       "problemMatcher": []
     },
     {
+      "label": "🧪 iOS: Run UI Tests (iPhone 17 Simulator)",
+      "type": "shell",
+      "command": "${workspaceFolder}/garmin-strength-hud/companion/ios/scripts/run_ui_tests.sh",
+      "args": ["iPhone 17"],
+      "options": { "cwd": "${workspaceFolder}/garmin-strength-hud/companion/ios" },
+      "group": "test",
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+      "problemMatcher": []
+    },
+    {
       "label": "🚀 iOS: Publish to TestFlight (Auto-Bump)",
       "type": "shell",
       "command": "${workspaceFolder}/garmin-strength-hud/companion/ios/scripts/publish_testflight.sh",

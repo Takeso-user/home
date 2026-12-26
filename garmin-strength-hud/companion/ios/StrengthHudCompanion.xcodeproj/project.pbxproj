@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		12347F784DFE2A5FF8D17E94 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37882525EB3FF2017D9069B6 /* ContentView.swift */; };
 		5A9C1B01E9E77AE7589792B7 /* GarminCompanionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97CBA5F017241C3E6DF8B392 /* GarminCompanionManager.swift */; };
+		6C1048820756C1369DA84C82 /* StrengthHudCompanionUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D585806C91E71FDEDB07A54 /* StrengthHudCompanionUITests.swift */; };
 		6E16105BD93942503BF11215 /* StrengthHudCore in Frameworks */ = {isa = PBXBuildFile; productRef = ACFBE0625B9B590FD1E89BFE /* StrengthHudCore */; };
 		7D5BB1A1D1AB8EF562B58A11 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 536A38A9D2E44BDDDA3CB227 /* PrivacyInfo.xcprivacy */; };
 		83A58EBE679077C69745C275 /* QRCodeScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6B767A1AF94EB9EE5CE011B /* QRCodeScannerView.swift */; };
@@ -23,8 +24,20 @@
 		FF3CD12FD00C6A8C643E9959 /* WorkoutsTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE99576DF76A31BC9A51C212 /* WorkoutsTabView.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		56FE8C855FBC85F7F98258C7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 39A0223AE760A55D6C0AA95B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B09D2081FB77B8E1A88058F9;
+			remoteInfo = StrengthHudCompanion;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		0D585806C91E71FDEDB07A54 /* StrengthHudCompanionUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrengthHudCompanionUITests.swift; sourceTree = "<group>"; };
 		18F0194CADD03CACFFCE84C8 /* WatchVoiceTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchVoiceTabView.swift; sourceTree = "<group>"; };
+		330D017D34BF8AF8D2000359 /* StrengthHudCompanionUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = StrengthHudCompanionUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		37882525EB3FF2017D9069B6 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		4B57AB243F3EB129AA0EA39C /* HistoryTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryTabView.swift; sourceTree = "<group>"; };
 		4C5F051C48FF1D4EF07E80D7 /* StrengthHudCompanion.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = StrengthHudCompanion.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -99,6 +112,7 @@
 			isa = PBXGroup;
 			children = (
 				4C5F051C48FF1D4EF07E80D7 /* StrengthHudCompanion.app */,
+				330D017D34BF8AF8D2000359 /* StrengthHudCompanionUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -108,6 +122,7 @@
 			children = (
 				AC337E62C56A5C4520723FC8 /* Packages */,
 				06D3F6FB1D1CDDDC4513E04E /* StrengthHudCompanion */,
+				DD8E685160F1E22E92BDC4F8 /* StrengthHudCompanionUITests */,
 				41486AD473385DB3516F3B6A /* Products */,
 			);
 			sourceTree = "<group>";
@@ -126,6 +141,14 @@
 				6D1C3976F85845F32F99D10F /* StrengthHudCore */,
 			);
 			name = Packages;
+			sourceTree = "<group>";
+		};
+		DD8E685160F1E22E92BDC4F8 /* StrengthHudCompanionUITests */ = {
+			isa = PBXGroup;
+			children = (
+				0D585806C91E71FDEDB07A54 /* StrengthHudCompanionUITests.swift */,
+			);
+			path = StrengthHudCompanionUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -152,6 +175,24 @@
 			productReference = 4C5F051C48FF1D4EF07E80D7 /* StrengthHudCompanion.app */;
 			productType = "com.apple.product-type.application";
 		};
+		ED6E207123724F82B4B89B3A /* StrengthHudCompanionUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DE1062DF2A2D020B72EFF55A /* Build configuration list for PBXNativeTarget "StrengthHudCompanionUITests" */;
+			buildPhases = (
+				D071F2520F1563D8E7BB1273 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				078D9F0A7AB9DFC5E32E6EA6 /* PBXTargetDependency */,
+			);
+			name = StrengthHudCompanionUITests;
+			packageProductDependencies = (
+			);
+			productName = StrengthHudCompanionUITests;
+			productReference = 330D017D34BF8AF8D2000359 /* StrengthHudCompanionUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -164,6 +205,11 @@
 					B09D2081FB77B8E1A88058F9 = {
 						DevelopmentTeam = YX94DR995G;
 						ProvisioningStyle = Automatic;
+					};
+					ED6E207123724F82B4B89B3A = {
+						DevelopmentTeam = YX94DR995G;
+						ProvisioningStyle = Automatic;
+						TestTargetID = B09D2081FB77B8E1A88058F9;
 					};
 				};
 			};
@@ -191,6 +237,7 @@
 			projectRoot = "";
 			targets = (
 				B09D2081FB77B8E1A88058F9 /* StrengthHudCompanion */,
+				ED6E207123724F82B4B89B3A /* StrengthHudCompanionUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -225,7 +272,23 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D071F2520F1563D8E7BB1273 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6C1048820756C1369DA84C82 /* StrengthHudCompanionUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		078D9F0A7AB9DFC5E32E6EA6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B09D2081FB77B8E1A88058F9 /* StrengthHudCompanion */;
+			targetProxy = 56FE8C855FBC85F7F98258C7 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		E5C7B341422CD7BC79CCBFF0 /* Localizable.strings */ = {
@@ -244,6 +307,26 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		24A8593581E259C2DE6F479E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = YX94DR995G;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = pl.sergiuszmalcew.strengthhud.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = StrengthHudCompanion;
+			};
+			name = Release;
+		};
 		A61C2C4B3E9F8F6D9323E3C6 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -405,6 +488,26 @@
 			};
 			name = Release;
 		};
+		FAC56FFC9B817E2CABF9B1CE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = YX94DR995G;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = pl.sergiuszmalcew.strengthhud.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = StrengthHudCompanion;
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -422,6 +525,15 @@
 			buildConfigurations = (
 				B5C8B61D979FA14FA9B00B6D /* Debug */,
 				A61C2C4B3E9F8F6D9323E3C6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DE1062DF2A2D020B72EFF55A /* Build configuration list for PBXNativeTarget "StrengthHudCompanionUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FAC56FFC9B817E2CABF9B1CE /* Debug */,
+				24A8593581E259C2DE6F479E /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

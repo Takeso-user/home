@@ -60,6 +60,13 @@
       "cwd": "${workspaceFolder}/garmin-strength-hud"
     },
     {
+      "name": "🧪 iOS: Run UI Tests (iPhone 17 Simulator)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "${workspaceFolder}/garmin-strength-hud/companion/ios/scripts/run_ui_tests.sh \"iPhone 17\"",
+      "cwd": "${workspaceFolder}/garmin-strength-hud/companion/ios"
+    },
+    {
       "name": "🚀 iOS: Publish to TestFlight (Auto-Bump)",
       "type": "node-terminal",
       "request": "launch",

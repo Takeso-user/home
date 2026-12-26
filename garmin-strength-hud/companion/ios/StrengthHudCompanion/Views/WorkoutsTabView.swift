@@ -60,12 +60,14 @@ struct WorkoutsTabView: View {
                     } label: {
                         Label(LocalizedStringKey("workouts.templates"), systemImage: "rectangle.stack.badge.plus")
                     }
+                    .accessibilityIdentifier("workouts_templates_button")
 
                     Button {
                         showImportSheet = true
                     } label: {
                         Label(LocalizedStringKey("workouts.import"), systemImage: "square.and.arrow.down")
                     }
+                    .accessibilityIdentifier("workouts_import_button")
 
                     if let jsonData = try? ProtocolV2Engine.exportV2ScheduleJSON(
                         plans: store.plans,
@@ -90,12 +92,14 @@ struct WorkoutsTabView: View {
                         Image(systemName: "arrow.triangle.2.circlepath")
                     }
                     .disabled(store.plans.isEmpty)
+                    .accessibilityIdentifier("workouts_sync_button")
 
                     Button {
                         editingPlan = WorkoutPlan(title: NSLocalizedString("workouts.new", comment: ""))
                     } label: {
                         Image(systemName: "plus")
                     }
+                    .accessibilityIdentifier("workouts_add_button")
                 }
             }
             .sheet(item: $editingPlan) { plan in

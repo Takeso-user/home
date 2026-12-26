@@ -68,3 +68,29 @@ targets:
         product: ConnectIQ
       - package: StrengthHudCore
         product: StrengthHudCore
+
+  StrengthHudCompanionUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: StrengthHudCompanionUITests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: pl.sergiuszmalcew.strengthhud.uitests
+        DEVELOPMENT_TEAM: YX94DR995G
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_VERSION: "5.9"
+        TEST_TARGET_NAME: StrengthHudCompanion
+    dependencies:
+      - target: StrengthHudCompanion
+
+schemes:
+  StrengthHudCompanion:
+    build:
+      targets:
+        StrengthHudCompanion: all
+        StrengthHudCompanionUITests: [test]
+    test:
+      targets:
+        - StrengthHudCompanionUITests

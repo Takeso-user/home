@@ -19,81 +19,27 @@ struct WorkoutEditorView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section(LocalizedStringKey("editor.plan_name")) {
-                    TextField(LocalizedStringKey("editor.plan_name"), text: $plan.title)
-                }
-
-                Section(LocalizedStringKey("editor.timers")) {
-                    Stepper(
-                        "\(NSLocalizedString("editor.warmup", comment: "")): \(plan.warmupSec / 60)",
-                        value: Binding(get: { plan.warmupSec / 60 }, set: { plan.warmupSec = $0 * 60 }),
-                        in: 0...30
-                    )
-                    Stepper(
-                        "\(NSLocalizedString("editor.transition", comment: "")): \(plan.transitionRestSec)",
-                        value: $plan.transitionRestSec,
-                        in: 0...300,
-                        step: 15
-                    )
-                    Stepper(
-                        "\(NSLocalizedString("editor.cooldown", comment: "")): \(plan.cooldownSec / 60)",
-                        value: Binding(get: { plan.cooldownSec / 60 }, set: { plan.cooldownSec = $0 * 60 }),
-                        in: 0...30
-                    )
-                }
-
-                Section(LocalizedStringKey("editor.exercises")) {
-                    ForEach(Array(plan.exercises.enumerated()), id: \.element.id) { idx, ex in
-                        Button {
-                            editingExerciseIndex = idx
-                        } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    HStack(spacing: 6) {
-                                        Text(ex.name)
-                                            .font(.headline)
-                                            .foregroundColor(.white)
-                                        if !ex.supersetId.isEmpty {
-                                            TagBadge(text: "SS \(ex.supersetId)", color: .purple)
-                                        }
-                                        if ex.warmupSets > 0 {
-                                            TagBadge(text: "+\(ex.warmupSets) WU", color: .blue)
-                                        }
-                                    }
-                                    let goal = ex.timed ? "\(ex.sets)x\(ex.targetSec)s" : "\(ex.sets)x\(ex.reps)"
-                                    let w = store.unitPref.formatWeight(ex.weightKg, isBodyweight: ex.bodyweight, lang: store.appLanguage.resolvedCode)
-                                    Text("\(goal) · \(w) · Rest \(ex.restSec)s")
-                                        .font(.caption)
-                                        .foregroundColor(.secondary)
-                                }
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .font(.caption)
-                                    .foregroundColor(.gray)
-                            }
-                        }
-                    }
-                    .onDelete { offsets in
-                        plan.exercises.remove(atOffsets: offsets)
-                    }
-                    .onMove { src, dst in
-                        plan.exercises.move(fromOffsets: src, toOffset: dst)
-                    }
-
-                    Button {
-                        showLibrary = true
-                    } label: {
-                        Label(LocalizedStringKey("editor.add_exercise"), systemImage: "plus.circle.fill")
-                            .foregroundColor(.green)
-                    }
-                }
+            List {
+                PlanNameSection(title: $plan.title)
+                PlanTimersSection(
+                    warmupSec: $plan.warmupSec,
+                    transitionRestSec: $plan.transitionRestSec,
+                    cooldownSec: $plan.cooldownSec
+                )
+                PlanExercisesSection(
+                    exercises: $plan.exercises,
+                    store: store,
+                    onEditExercise: { idx in editingExerciseIndex = idx },
+                    onAddExercise: { showLibrary = true }
+                )
             }
+            .listStyle(.insetGrouped)
             .navigationTitle(LocalizedStringKey("editor.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(LocalizedStringKey("editor.cancel")) { dismiss() }
+                        .accessibilityIdentifier("editor_cancel_button")
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(LocalizedStringKey("editor.save")) {
@@ -101,6 +47,7 @@ struct WorkoutEditorView: View {
                         dismiss()
                     }
                     .disabled(plan.title.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .accessibilityIdentifier("editor_save_button")
                 }
             }
             .sheet(isPresented: $showLibrary) {
@@ -134,6 +81,104 @@ struct WorkoutEditorView: View {
                     )
                 }
             }
+        }
+    }
+}
+
+private struct PlanNameSection: View {
+    @Binding var title: String
+
+    var body: some View {
+        Section(LocalizedStringKey("editor.plan_name")) {
+            TextField(LocalizedStringKey("editor.plan_name"), text: $title)
+                .accessibilityIdentifier("editor_title_field")
+        }
+    }
+}
+
+private struct PlanTimersSection: View {
+    @Binding var warmupSec: Int
+    @Binding var transitionRestSec: Int
+    @Binding var cooldownSec: Int
+
+    var body: some View {
+        Section(LocalizedStringKey("editor.timers")) {
+            HStack {
+                Text("\(NSLocalizedString("editor.warmup", comment: "")): \(warmupSec / 60)")
+                Spacer()
+                Stepper("", value: Binding(get: { warmupSec / 60 }, set: { warmupSec = $0 * 60 }), in: 0...30)
+                    .labelsHidden()
+                    .accessibilityIdentifier("editor_warmup_stepper")
+            }
+            HStack {
+                Text("\(NSLocalizedString("editor.transition", comment: "")): \(transitionRestSec)")
+                Spacer()
+                Stepper("", value: $transitionRestSec, in: 0...300, step: 15)
+                    .labelsHidden()
+                    .accessibilityIdentifier("editor_transition_stepper")
+            }
+            HStack {
+                Text("\(NSLocalizedString("editor.cooldown", comment: "")): \(cooldownSec / 60)")
+                Spacer()
+                Stepper("", value: Binding(get: { cooldownSec / 60 }, set: { cooldownSec = $0 * 60 }), in: 0...30)
+                    .labelsHidden()
+                    .accessibilityIdentifier("editor_cooldown_stepper")
+            }
+        }
+    }
+}
+
+private struct PlanExercisesSection: View {
+    @Binding var exercises: [PlannedExercise]
+    @ObservedObject var store: WorkoutStore
+    let onEditExercise: (Int) -> Void
+    let onAddExercise: () -> Void
+
+    var body: some View {
+        Section(LocalizedStringKey("editor.exercises")) {
+            ForEach(Array(exercises.enumerated()), id: \.element.id) { idx, ex in
+                Button {
+                    onEditExercise(idx)
+                } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 6) {
+                                Text(ex.name)
+                                    .font(.headline)
+                                    .foregroundColor(.white)
+                                if !ex.supersetId.isEmpty {
+                                    TagBadge(text: "SS \(ex.supersetId)", color: .purple)
+                                }
+                                if ex.warmupSets > 0 {
+                                    TagBadge(text: "+\(ex.warmupSets) WU", color: .blue)
+                                }
+                            }
+                            let goal = ex.timed ? "\(ex.sets)x\(ex.targetSec)s" : "\(ex.sets)x\(ex.reps)"
+                            let w = store.unitPref.formatWeight(ex.weightKg, isBodyweight: ex.bodyweight, lang: store.appLanguage.resolvedCode)
+                            Text("\(goal) · \(w) · Rest \(ex.restSec)s")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.caption)
+                            .foregroundColor(.gray)
+                    }
+                }
+                .accessibilityIdentifier("editor_exercise_row_\(idx)")
+            }
+            .onDelete { offsets in
+                exercises.remove(atOffsets: offsets)
+            }
+            .onMove { src, dst in
+                exercises.move(fromOffsets: src, toOffset: dst)
+            }
+
+            Button(action: onAddExercise) {
+                Label(LocalizedStringKey("editor.add_exercise"), systemImage: "plus.circle.fill")
+                    .foregroundColor(.green)
+            }
+            .accessibilityIdentifier("editor_add_exercise_button")
         }
     }
 }
