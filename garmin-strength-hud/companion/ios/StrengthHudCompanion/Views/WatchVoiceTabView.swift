@@ -47,11 +47,16 @@ struct WatchVoiceTabView: View {
                         garmin.syncPlansToWatch()
                     } label: {
                         Label(LocalizedStringKey("workouts.sync_now"), systemImage: "arrow.triangle.2.circlepath.circle.fill")
+                            .font(.subheadline.weight(.semibold))
+                            .lineLimit(1)
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.roundedRectangle(radius: 12))
+                    .controlSize(.large)
                     .tint(.green)
                     .disabled(store.plans.isEmpty)
+                    .listRowSeparator(.hidden)
 
                     if case .syncing(let cur, let total) = garmin.syncStatus {
                         VStack(alignment: .leading, spacing: 4) {
@@ -71,30 +76,51 @@ struct WatchVoiceTabView: View {
                             .foregroundColor(.orange)
                     }
 
-                    HStack(spacing: 10) {
+                    VStack(spacing: 10) {
                         Button {
                             garmin.openGarminDevicePicker()
                         } label: {
                             Label(LocalizedStringKey("watch.pick_watch"), systemImage: "applewatch")
+                                .font(.subheadline.weight(.medium))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.bordered)
+                        .buttonBorderShape(.roundedRectangle(radius: 12))
+                        .controlSize(.regular)
                         .tint(.cyan)
 
-                        Button {
-                            garmin.pingWatch()
-                        } label: {
-                            Label(LocalizedStringKey("watch.ping"), systemImage: "wave.3.right")
-                        }
-                        .buttonStyle(.bordered)
+                        HStack(spacing: 10) {
+                            Button {
+                                garmin.pingWatch()
+                            } label: {
+                                Label(LocalizedStringKey("watch.ping"), systemImage: "wave.3.right")
+                                    .font(.subheadline)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.bordered)
+                            .buttonBorderShape(.roundedRectangle(radius: 12))
+                            .controlSize(.regular)
 
-                        Button {
-                            garmin.requestOfflineLogs()
-                        } label: {
-                            Label(LocalizedStringKey("watch.pull_logs"), systemImage: "tray.and.arrow.down")
+                            Button {
+                                garmin.requestOfflineLogs()
+                            } label: {
+                                Label(LocalizedStringKey("watch.pull_logs"), systemImage: "tray.and.arrow.down")
+                                    .font(.subheadline)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.bordered)
+                            .buttonBorderShape(.roundedRectangle(radius: 12))
+                            .controlSize(.regular)
                         }
-                        .buttonStyle(.bordered)
                     }
+                    .padding(.vertical, 2)
+                    .listRowSeparator(.hidden)
                 }
 
                 // 1b. Cloud Sync Code Fallback (for Web / Connect IQ Settings when BLE unavailable)
@@ -109,7 +135,7 @@ struct WatchVoiceTabView: View {
                         .keyboardType(.URL)
                         .font(.footnote.monospaced())
 
-                    HStack {
+                    HStack(spacing: 8) {
                         TextField("K7M-2P9", text: $pairCodeInput)
                             .textInputAutocapitalization(.characters)
                             .autocorrectionDisabled()
@@ -120,14 +146,18 @@ struct WatchVoiceTabView: View {
                             Image(systemName: "qrcode.viewfinder")
                         }
                         .buttonStyle(.bordered)
+                        .buttonBorderShape(.roundedRectangle(radius: 10))
                         .tint(.cyan)
                         .disabled(isUploadingCloud)
                         Button {
                             claimWatchPairing(useBleWatchId: false)
                         } label: {
                             Text(LocalizedStringKey("watch.pair_btn"))
+                                .lineLimit(1)
+                                .fixedSize(horizontal: true, vertical: false)
                         }
                         .buttonStyle(.borderedProminent)
+                        .buttonBorderShape(.roundedRectangle(radius: 10))
                         .tint(.cyan)
                         .disabled(isUploadingCloud || CloudSyncClient.extractPairCode(from: pairCodeInput) == nil)
                     }
