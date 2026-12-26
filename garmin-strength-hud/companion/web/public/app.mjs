@@ -531,9 +531,17 @@ function loadState() {
   return { lang: detectDefaultLang(), unit: "kg", code: "", editToken: "", workouts: defaultWorkouts() };
 }
 
-function saveState() {
+let autoSyncTimer = null;
+
+function saveState(skipAutoSync = false) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   updateByteBudget();
+  if (!skipAutoSync && state.workspaceId && state.workspaceToken) {
+    clearTimeout(autoSyncTimer);
+    autoSyncTimer = setTimeout(() => {
+      pushPlansToPairedWorkspace().catch(() => {});
+    }, 2500);
+  }
 }
 
 function kgToDisp(kg) {
@@ -1150,10 +1158,32 @@ async function claimPairCode(rawCode) {
     state.watchId = data.watchId;
     state.isPro = Boolean(data.license?.pro);
     document.getElementById("pairCodeInput").value = "";
-    saveState();
+    saveState(true);
     renderPairStatus();
-    await pushPlansToPairedWorkspace();
-    const okMsg = (I18N[state.lang] || I18N.en).push_ok;
+    // Pull existing saved plans from the server first so pairing on a new device restores instead of overwriting
+    let restoredFromCloud = false;
+    try {
+      const pullRes = await fetch(`/v1/workspace/${encodeURIComponent(state.workspaceId)}/plans`, {
+        headers: { "X-Edit-Token": state.workspaceToken }
+      });
+      if (pullRes.ok) {
+        const pulled = await pullRes.json();
+        if (pulled?.bundle?.workouts?.length > 0) {
+          state.workouts = hydrateWorkouts(pulled.bundle.workouts, pulled.bundle.catalog);
+          activeIdx = 0;
+          saveState(true);
+          renderAll();
+          restoredFromCloud = true;
+        }
+      }
+    } catch {}
+    if (!restoredFromCloud) {
+      await pushPlansToPairedWorkspace();
+    }
+    const dict = I18N[state.lang] || I18N.en;
+    const okMsg = restoredFromCloud
+      ? `${dict.toast_loaded_n} ${state.workouts.length}`
+      : dict.push_ok;
     showPushConfirm(okMsg);
     flashButton(btn);
     showToast(okMsg, "success");

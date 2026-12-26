@@ -328,8 +328,24 @@ export function createAppServer({
         return;
       }
 
-      // 2c. POST /v1/workspace/:workspaceId/plans -> Companion pushes plans for its paired watch
+      // 2c. GET / POST /v1/workspace/:workspaceId/plans -> Companion pulls or pushes plans for its paired watch
       const wsPlansMatch = pathname.match(/^\/v1\/workspace\/([A-Za-z0-9_-]{6,64})\/plans$/);
+      if (method === "GET" && wsPlansMatch) {
+        const workspaceId = wsPlansMatch[1];
+        const ws = await store.getJson(`workspaces/${workspaceId}`);
+        const providedToken = String(req.headers["x-edit-token"] || urlObj.searchParams.get("editToken") || "");
+        if (!ws || !providedToken || ws.editToken !== providedToken) {
+          sendJson(res, 401, { error: "Invalid workspace edit token" });
+          return;
+        }
+        sendJson(res, 200, {
+          ok: true,
+          workspaceId,
+          bundle: ws.shareBundle || ws.watchBundle || null,
+          updatedAt: ws.updatedAt || null
+        });
+        return;
+      }
       if (method === "POST" && wsPlansMatch) {
         const workspaceId = wsPlansMatch[1];
         const ws = await store.getJson(`workspaces/${workspaceId}`);
@@ -528,6 +544,79 @@ export function createAppServer({
         };
         await store.putJson(`licenses/${watchId}`, record);
         sendJson(res, 200, { ok: true, watchId, pro, plan, updatedAt: record.updatedAt });
+        return;
+      }
+
+      // 2i. GET /v1/admin/backup -> Full JSON snapshot of persistent records (requires X-Admin-Key)
+      if (method === "GET" && pathname === "/v1/admin/backup") {
+        if (!adminApiKey) {
+          sendJson(res, 503, { error: "Admin API key not configured" });
+          return;
+        }
+        const providedKey = String(req.headers["x-admin-key"] || "");
+        const a = Buffer.from(providedKey, "utf8");
+        const b = Buffer.from(adminApiKey, "utf8");
+        if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+          sendJson(res, 401, { error: "Invalid admin key" });
+          return;
+        }
+        if (typeof store.listKeys !== "function") {
+          sendJson(res, 501, { error: `Storage adapter '${store.name}' does not support listing keys` });
+          return;
+        }
+        const prefixes = ["workspaces/", "watches/", "licenses/", "bundles/", "workspace_logs/", "watch_logs/", "users/"];
+        const records = {};
+        for (const p of prefixes) {
+          const keys = await store.listKeys(p);
+          for (const k of keys) {
+            const val = await store.getJson(k);
+            if (val !== null) records[k] = val;
+          }
+        }
+        sendJson(res, 200, {
+          ok: true,
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          storage: store.name,
+          count: Object.keys(records).length,
+          records
+        });
+        return;
+      }
+
+      // 2j. POST /v1/admin/restore -> Restore a backup snapshot into active storage (requires X-Admin-Key)
+      if (method === "POST" && pathname === "/v1/admin/restore") {
+        if (!adminApiKey) {
+          sendJson(res, 503, { error: "Admin API key not configured" });
+          return;
+        }
+        const providedKey = String(req.headers["x-admin-key"] || "");
+        const a = Buffer.from(providedKey, "utf8");
+        const b = Buffer.from(adminApiKey, "utf8");
+        if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+          sendJson(res, 401, { error: "Invalid admin key" });
+          return;
+        }
+        const body = await readJsonBody(req);
+        const records = body?.records;
+        if (!records || typeof records !== "object" || Array.isArray(records)) {
+          sendJson(res, 400, { error: "Body must contain records object" });
+          return;
+        }
+        const allowedPrefixes = ["workspaces/", "watches/", "licenses/", "bundles/", "workspace_logs/", "watch_logs/", "users/"];
+        let restored = 0;
+        for (const [k, v] of Object.entries(records)) {
+          if (!allowedPrefixes.some((p) => k.startsWith(p))) continue;
+          if (!v || typeof v !== "object") continue;
+          await store.putJson(k, v);
+          restored++;
+        }
+        sendJson(res, 200, {
+          ok: true,
+          storage: store.name,
+          restored,
+          restoredAt: new Date().toISOString()
+        });
         return;
       }
 

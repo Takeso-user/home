@@ -1,5 +1,5 @@
-const CACHE_NAME = "strength-hud-pwa-v2.6";
-const ASSETS = ["/", "/styles.css?v=2.6", "/app.mjs?v=2.6", "/docs-i18n.mjs?v=2.6", "/importer.mjs", "/manifest.webmanifest", "/terms", "/privacy", "/support"];
+const CACHE_NAME = "strength-hud-pwa-v2.7";
+const ASSETS = ["/", "/styles.css?v=2.6", "/app.mjs?v=2.7", "/docs-i18n.mjs?v=2.6", "/importer.mjs", "/manifest.webmanifest", "/terms", "/privacy", "/support"];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();

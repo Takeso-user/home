@@ -545,3 +545,85 @@ test("12. Admin QA Tester License API enforces X-Admin-Key and toggles Pro for t
     await srv.close();
   }
 });
+
+test("13. Workspace GET plans + Admin backup & restore snapshot roundtrip", async () => {
+  const adminKey = "backup_admin_secret_2026";
+  const srv1 = await startTestServer({ adminApiKey: adminKey });
+  let snapshot;
+  let workspaceId;
+  let editToken;
+  try {
+    // Pair watch & push plans
+    const pairStart = await (await fetch(`${srv1.baseUrl}/v1/watch/pair/start`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ watchId: "garmin_backup_watch_99" })
+    })).json();
+    const claim = await (await fetch(`${srv1.baseUrl}/v1/watch/pair/claim`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pairCode: pairStart.pairCode })
+    })).json();
+    workspaceId = claim.workspaceId;
+    editToken = claim.editToken;
+
+    const pushRes = await fetch(`${srv1.baseUrl}/v1/workspace/${workspaceId}/plans`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Edit-Token": editToken },
+      body: JSON.stringify({
+        version: 2,
+        workouts: [{ id: "d1", title: "Day 1: Back", exercises: [{ id: "row", name: "Row", sets: 4, reps: 12, weight: 50, restSec: 90 }] }]
+      })
+    });
+    assert.equal(pushRes.status, 200);
+
+    // GET /v1/workspace/:id/plans returns saved plans
+    const pullRes = await fetch(`${srv1.baseUrl}/v1/workspace/${workspaceId}/plans`, {
+      headers: { "X-Edit-Token": editToken }
+    });
+    assert.equal(pullRes.status, 200);
+    const pulled = await pullRes.json();
+    assert.equal(pulled.bundle.workouts.length, 1);
+    assert.equal(pulled.bundle.workouts[0].title, "Day 1: Back");
+
+    // Unauthorized backup -> 401
+    const unauth = await fetch(`${srv1.baseUrl}/v1/admin/backup`, {
+      headers: { "X-Admin-Key": "nope" }
+    });
+    assert.equal(unauth.status, 401);
+
+    // Authorized backup exports workspace + watch link
+    const bakRes = await fetch(`${srv1.baseUrl}/v1/admin/backup`, {
+      headers: { "X-Admin-Key": adminKey }
+    });
+    assert.equal(bakRes.status, 200);
+    snapshot = await bakRes.json();
+    assert.equal(snapshot.ok, true);
+    assert.ok(snapshot.count >= 2);
+    assert.ok(snapshot.records[`workspaces/${workspaceId}`]);
+    assert.ok(snapshot.records["watches/garmin_backup_watch_99"]);
+  } finally {
+    await srv1.close();
+  }
+
+  // Restore snapshot into a brand-new server instance (simulates Railway -> Firestore migration)
+  const srv2 = await startTestServer({ adminApiKey: adminKey });
+  try {
+    const restRes = await fetch(`${srv2.baseUrl}/v1/admin/restore`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Admin-Key": adminKey },
+      body: JSON.stringify({ records: snapshot.records })
+    });
+    assert.equal(restRes.status, 200);
+    const restData = await restRes.json();
+    assert.equal(restData.restored, snapshot.count);
+
+    // Verify restored plans are immediately readable by watch & web
+    const pull2 = await (await fetch(`${srv2.baseUrl}/v1/workspace/${workspaceId}/plans`, {
+      headers: { "X-Edit-Token": editToken }
+    })).json();
+    assert.equal(pull2.bundle.workouts[0].title, "Day 1: Back");
+  } finally {
+    await srv2.close();
+  }
+});
