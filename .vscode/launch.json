@@ -1,0 +1,63 @@
+{
+  "version": "0.2.0",
+  "inputs": [
+    {
+      "id": "garminDevice",
+      "type": "pickString",
+      "description": "Выберите модель часов Garmin",
+      "options": [
+        "fenix7x",
+        "fenix7",
+        "fenix847mm",
+        "epix2",
+        "fr965",
+        "venu3"
+      ],
+      "default": "fenix7x"
+    }
+  ],
+  "configurations": [
+    {
+      "name": "Garmin: Run Simulator (Fenix 7X)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "${workspaceFolder}/garmin-strength-hud/scripts/ciq.sh run fenix7x",
+      "cwd": "${workspaceFolder}/garmin-strength-hud"
+    },
+    {
+      "name": "Garmin: Run Simulator (Choose Device)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "${workspaceFolder}/garmin-strength-hud/scripts/ciq.sh run ${input:garminDevice}",
+      "cwd": "${workspaceFolder}/garmin-strength-hud"
+    },
+    {
+      "name": "Garmin: Package Store .iq (All 44 Devices)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "${workspaceFolder}/garmin-strength-hud/scripts/ciq.sh package",
+      "cwd": "${workspaceFolder}/garmin-strength-hud"
+    },
+    {
+      "name": "Garmin: Build Release .prg (Fenix 7X)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "${workspaceFolder}/garmin-strength-hud/scripts/ciq.sh release fenix7x",
+      "cwd": "${workspaceFolder}/garmin-strength-hud"
+    },
+    {
+      "name": "Garmin: Run Unit Tests (Fenix 7X)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "${workspaceFolder}/garmin-strength-hud/scripts/ciq.sh test fenix7x",
+      "cwd": "${workspaceFolder}/garmin-strength-hud"
+    },
+    {
+      "name": "Garmin: Verify Resources & i18n",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "${workspaceFolder}/garmin-strength-hud/scripts/ciq.sh verify",
+      "cwd": "${workspaceFolder}/garmin-strength-hud"
+    }
+  ]
+}

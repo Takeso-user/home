@@ -24,14 +24,14 @@
         <button data-unit="kg" class="active">kg</button>
         <button data-unit="lb">lb</button>
       </div>
-      <div class="pill-group" id="langSwitch">
-        <button data-lang="en" class="active">EN</button>
-        <button data-lang="de">DE</button>
-        <button data-lang="es">ES</button>
-        <button data-lang="fr">FR</button>
-        <button data-lang="pl">PL</button>
-        <button data-lang="ru">RU</button>
-      </div>
+      <select id="langSelect" class="lang-select" aria-label="Language">
+        <option value="en" data-lang="en">EN</option>
+        <option value="de" data-lang="de">DE</option>
+        <option value="es" data-lang="es">ES</option>
+        <option value="fr" data-lang="fr">FR</option>
+        <option value="pl" data-lang="pl">PL</option>
+        <option value="ru" data-lang="ru">RU</option>
+      </select>
     </div>
   </header>
 
@@ -46,18 +46,26 @@
         On your Garmin watch press MENU → Pair Watch, enter the 6-char code below once, then tap Sync Plan on your watch anytime.
       </p>
 
-      <div class="pair-row">
+      <div id="pairRowBox" class="pair-row">
         <input type="text" id="pairCodeInput" placeholder="K7M-2P9" maxlength="7" autocomplete="off" />
         <button id="btnClaimPair" class="btn btn-cyan" data-i18n="btn_pair_watch">Pair Watch</button>
       </div>
-      <div id="pairStatusBox" class="pair-status hidden"></div>
+      <div id="pairStatusBox" class="pair-status hidden">
+        <span id="pairStatusText"></span>
+        <button id="btnRepairWatch" class="btn-link" type="button">↻</button>
+      </div>
 
       <div class="sync-actions">
         <button id="btnPublishSync" class="btn btn-green" data-i18n="btn_publish">Push Plans to Watch</button>
-        <button id="btnLoadLogs" class="btn btn-outline hidden" data-i18n="btn_watch_logs">Watch History</button>
-        <button id="btnShareLink" class="btn btn-outline" data-i18n="btn_share_plan">Share Link</button>
         <button id="btnImportOpen" class="btn btn-outline" data-i18n="btn_import">Import Text / .FIT / JSON</button>
-        <button id="btnExportJson" class="btn btn-outline" data-i18n="btn_export">Download JSON</button>
+        <details id="moreActionsMenu" class="more-menu">
+          <summary class="btn btn-outline">⋯</summary>
+          <div class="more-menu-pop">
+            <button id="btnLoadLogs" class="menu-item hidden" data-i18n="btn_watch_logs">Watch History</button>
+            <button id="btnShareLink" class="menu-item" data-i18n="btn_share_plan">Share Link</button>
+            <button id="btnExportJson" class="menu-item" data-i18n="btn_export">Download JSON</button>
+          </div>
+        </details>
       </div>
 
       <div id="pushConfirmBox" class="push-confirm hidden">
@@ -185,6 +193,8 @@ Plank Hold 3x60s</textarea>
       </p>
     </div>
   </dialog>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <script type="module" src="/app.mjs"></script>
 </body>

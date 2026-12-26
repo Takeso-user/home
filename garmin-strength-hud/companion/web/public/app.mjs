@@ -471,9 +471,8 @@ function applyI18n() {
     const key = el.getAttribute("data-i18n-placeholder");
     if (dict[key]) el.placeholder = dict[key];
   });
-  document.querySelectorAll("#langSwitch button").forEach((b) => {
-    b.classList.toggle("active", b.dataset.lang === state.lang);
-  });
+  const langSel = document.getElementById("langSelect");
+  if (langSel) langSel.value = state.lang;
   document.querySelectorAll("#unitSwitch button").forEach((b) => {
     b.classList.toggle("active", b.dataset.unit === state.unit);
   });
@@ -488,7 +487,7 @@ function renderWorkoutsList() {
     el.className = `workout-item${idx === activeIdx ? " active" : ""}`;
     el.innerHTML = `
       <div class="w-title">${escapeHtml(w.title)}</div>
-      <div class="w-meta">${w.exercises.length} ${escapeHtml(dict.ex_short)} · W ${Math.floor((w.warmupSec || 0) / 60)}m · C ${Math.floor((w.cooldownSec || 0) / 60)}m</div>
+      <div class="w-meta">${w.exercises.length} ${escapeHtml(dict.ex_short)}${(w.warmupSec || w.cooldownSec) ? ` · ${Math.floor((w.warmupSec || 0) / 60)}m + ${Math.floor((w.cooldownSec || 0) / 60)}m` : ""}</div>
     `;
     el.addEventListener("click", () => {
       activeIdx = idx;
@@ -517,6 +516,11 @@ function renderEditor() {
   exContainer.innerHTML = "";
 
   w.exercises.forEach((ex, i) => {
+    // Self-heal exercise name if missing (e.g. from catalog-only JSON bundles)
+    if (!ex.name || !String(ex.name).trim()) {
+      const catMatch = DEFAULT_CATALOG.find((c) => c.id === ex.id);
+      ex.name = catMatch ? localizedCatName(catMatch) : (ex.id || "Exercise");
+    }
     const card = document.createElement("div");
     card.className = "ex-card";
     const unitLbl = state.unit;
@@ -648,7 +652,9 @@ function showPushConfirm(message, shareUrl = "") {
   const txt = document.getElementById("pushConfirmText");
   const shareRow = document.getElementById("shareInlineRow");
   const anchor = document.getElementById("shareLinkAnchor");
-  box.classList.remove("hidden");
+  box.classList.remove("hidden", "pulse");
+  void box.offsetWidth;
+  box.classList.add("pulse");
   txt.textContent = message;
   if (shareUrl) {
     shareRow.classList.remove("hidden");
@@ -665,12 +671,16 @@ function escapeHtml(s) {
 
 // --- Event Wiring ---
 
-document.querySelectorAll("#langSwitch button").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    state.lang = btn.dataset.lang;
-    saveState();
-    renderAll();
-  });
+function applyLangControl() {
+  const sel = document.getElementById("langSelect");
+  if (sel) sel.value = state.lang;
+}
+
+document.getElementById("langSelect")?.addEventListener("change", (e) => {
+  state.lang = e.target.value;
+  saveState();
+  renderAll();
+  renderPairStatus();
 });
 
 document.querySelectorAll("#unitSwitch button").forEach((btn) => {
@@ -796,47 +806,107 @@ document.getElementById("btnParseText").addEventListener("click", () => {
     saveState();
     importModal.close();
     renderAll();
+    showToast(`✓ ${plan.title}`, "success");
   } catch (err) {
     importErr.textContent = err.message;
     importErr.classList.remove("hidden");
+    showToast(err.message, "error");
   }
 });
+
+function hydrateWorkouts(workouts, catalog) {
+  const byId = new Map();
+  if (Array.isArray(catalog)) {
+    catalog.forEach((c) => {
+      if (c && c.id && c.name) byId.set(c.id, c);
+    });
+  }
+  return workouts.map((w) => ({
+    ...w,
+    exercises: (Array.isArray(w.exercises) ? w.exercises : []).map((ex) => {
+      const cat = byId.get(ex.id) || DEFAULT_CATALOG.find((c) => c.id === ex.id);
+      return {
+        ...ex,
+        name: ex.name || (cat ? cat.name : ex.id || "Exercise"),
+        reps: ex.reps ?? ex.targetReps ?? 12,
+        bw: Boolean(ex.bw ?? ex.bodyweight ?? cat?.bw),
+        uni: Boolean(ex.uni ?? ex.unilateral ?? cat?.uni)
+      };
+    })
+  }));
+}
 
 document.getElementById("importFileInput").addEventListener("change", async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
   try {
+    let importedLabel = "";
     if (file.name.toLowerCase().endsWith(".fit")) {
       const buf = new Uint8Array(await file.arrayBuffer());
       const plan = parseFitWorkoutBytes(buf);
       state.workouts.push(plan);
       activeIdx = state.workouts.length - 1;
+      importedLabel = plan.title;
     } else {
       const text = await file.text();
       const parsed = JSON.parse(text);
-      const list = Array.isArray(parsed.workouts) ? parsed.workouts : [];
-      if (list.length === 0) throw new Error("No workouts[] found in JSON");
+      const rawList = Array.isArray(parsed.workouts) ? parsed.workouts : [];
+      if (rawList.length === 0) throw new Error("No workouts[] found in JSON");
+      const list = hydrateWorkouts(rawList, parsed.catalog);
       state.workouts.push(...list);
       activeIdx = state.workouts.length - 1;
+      importedLabel = `${list.length} workout(s)`;
     }
     saveState();
     importModal.close();
     renderAll();
+    showToast(`✓ Imported: ${importedLabel}`, "success");
   } catch (err) {
     importErr.textContent = err.message;
     importErr.classList.remove("hidden");
+    showToast(err.message, "error");
   }
   e.target.value = "";
 });
 
 // Download JSON
 document.getElementById("btnExportJson").addEventListener("click", () => {
+  const btn = document.getElementById("btnExportJson");
   const blob = new Blob([JSON.stringify(buildPayload(), null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "strength-hud-schedule.json";
   a.click();
+  flashButton(btn);
+  showToast("✓ JSON downloaded", "info");
 });
+
+// Toast & button feedback helpers
+function showToast(message, variant = "success") {
+  const container = document.getElementById("toastContainer");
+  if (!container || !message) return;
+  const el = document.createElement("div");
+  el.className = `toast ${variant}`;
+  el.textContent = message;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.classList.add("leaving");
+    setTimeout(() => el.remove(), 260);
+  }, 3000);
+}
+
+function flashButton(btn, tempText = null) {
+  if (!btn) return;
+  btn.classList.remove("is-flash");
+  void btn.offsetWidth;
+  btn.classList.add("is-flash");
+  const orig = btn.textContent;
+  if (tempText) btn.textContent = tempText;
+  setTimeout(() => {
+    btn.classList.remove("is-flash");
+    if (tempText) btn.textContent = orig;
+  }, 1200);
+}
 
 // Publish & Push Plans (pushes to paired Watch Workspace if paired + updates Share Sync Code)
 let cachedCheckoutUrl = "";
@@ -854,12 +924,15 @@ async function loadWebConfig() {
 }
 
 function renderPairStatus() {
+  const pairRow = document.getElementById("pairRowBox");
   const statusBox = document.getElementById("pairStatusBox");
+  const statusText = document.getElementById("pairStatusText");
   const logsBtn = document.getElementById("btnLoadLogs");
   const proBox = document.getElementById("proUnlockBox");
   const proLink = document.getElementById("proCheckoutLink");
 
   if (state.watchId && state.workspaceId) {
+    pairRow?.classList.add("hidden");
     statusBox.classList.remove("hidden");
     const shortId = `${state.watchId.slice(0, 6)}…${state.watchId.slice(-4)}`;
     const lbl = {
@@ -870,7 +943,7 @@ function renderPairStatus() {
       ru: state.isPro ? `✓ Часы привязаны (${shortId}) · PRO Навсегда` : `✓ Часы привязаны (${shortId}) · Триал (3 кастомных запуска)`,
       pl: state.isPro ? `✓ Zegarek sparowany (${shortId}) · PRO Na zawsze` : `✓ Zegarek sparowany (${shortId}) · Trial (3 własne sesje)`
     }[state.lang] || `✓ Paired Watch ${shortId}`;
-    statusBox.textContent = lbl;
+    if (statusText) statusText.textContent = lbl;
     logsBtn.classList.remove("hidden");
     if (!state.isPro && cachedCheckoutUrl) {
       proBox.classList.remove("hidden");
@@ -880,20 +953,37 @@ function renderPairStatus() {
       proBox.classList.add("hidden");
     }
   } else {
+    pairRow?.classList.remove("hidden");
     statusBox.classList.add("hidden");
     logsBtn.classList.add("hidden");
     proBox.classList.add("hidden");
   }
 }
 
+document.getElementById("btnRepairWatch")?.addEventListener("click", () => {
+  const pairRow = document.getElementById("pairRowBox");
+  pairRow?.classList.toggle("hidden");
+  if (pairRow && !pairRow.classList.contains("hidden")) {
+    document.getElementById("pairCodeInput")?.focus();
+  }
+});
+
+// Close the overflow "⋯" menu whenever one of its actions is clicked
+document.querySelectorAll("#moreActionsMenu .menu-item").forEach((el) => {
+  el.addEventListener("click", () => {
+    document.getElementById("moreActionsMenu")?.removeAttribute("open");
+  });
+});
+
 async function claimPairCode(rawCode) {
   const cleanCode = String(rawCode || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (cleanCode.length < 6) {
-    alert("Enter the 6-character code shown on your Garmin watch.");
+    showToast("Enter the 6-character code from your Garmin watch", "error");
     return;
   }
   const btn = document.getElementById("btnClaimPair");
   btn.disabled = true;
+  btn.classList.add("is-loading");
   try {
     const res = await fetch("/v1/watch/pair/claim", {
       method: "POST",
@@ -917,10 +1007,14 @@ async function claimPairCode(rawCode) {
     saveState();
     renderPairStatus();
     await pushPlansToPairedWorkspace();
-    showPushConfirm((I18N[state.lang] || I18N.en).push_ok);
+    const okMsg = (I18N[state.lang] || I18N.en).push_ok;
+    showPushConfirm(okMsg);
+    flashButton(btn);
+    showToast(okMsg, "success");
   } catch (err) {
-    alert(`Pairing failed: ${err.message}`);
+    showToast(`Pairing failed: ${err.message}`, "error");
   } finally {
+    btn.classList.remove("is-loading");
     btn.disabled = false;
   }
 }
@@ -1017,18 +1111,24 @@ async function publishShareBundle() {
 document.getElementById("btnPublishSync").addEventListener("click", async () => {
   const btn = document.getElementById("btnPublishSync");
   btn.disabled = true;
+  btn.classList.add("is-loading");
   const dict = I18N[state.lang] || I18N.en;
   try {
     if (state.workspaceId && state.workspaceToken) {
       await pushPlansToPairedWorkspace();
-      showPushConfirm(dict.push_ok);
+      const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      showPushConfirm(`${dict.push_ok} (${nowTime})`);
+      flashButton(btn, "✓ OK");
+      showToast(dict.push_ok, "success");
     } else {
       showPushConfirm(dict.push_need_pair);
+      showToast(dict.push_need_pair, "info");
       document.getElementById("pairCodeInput").focus();
     }
   } catch (err) {
-    alert(`Sync failed: ${err.message}`);
+    showToast(`Sync failed: ${err.message}`, "error");
   } finally {
+    btn.classList.remove("is-loading");
     btn.disabled = false;
   }
 });
@@ -1036,21 +1136,30 @@ document.getElementById("btnPublishSync").addEventListener("click", async () => 
 document.getElementById("btnShareLink").addEventListener("click", async () => {
   const btn = document.getElementById("btnShareLink");
   btn.disabled = true;
+  btn.classList.add("is-loading");
   const dict = I18N[state.lang] || I18N.en;
   try {
     const data = await publishShareBundle();
     showPushConfirm(dict.share_ok, data.shareUrl);
     navigator.clipboard?.writeText(data.shareUrl).catch(() => {});
+    flashButton(btn, "✓ OK");
+    showToast(dict.share_ok, "success");
   } catch (err) {
-    alert(`Share failed: ${err.message}`);
+    showToast(`Share failed: ${err.message}`, "error");
   } finally {
+    btn.classList.remove("is-loading");
     btn.disabled = false;
   }
 });
 
 document.getElementById("btnCopyShare").addEventListener("click", () => {
+  const btn = document.getElementById("btnCopyShare");
   const href = document.getElementById("shareLinkAnchor").href;
-  if (href) navigator.clipboard?.writeText(href);
+  if (href) {
+    navigator.clipboard?.writeText(href).catch(() => {});
+    flashButton(btn, "✓");
+    showToast("✓ Link copied", "info");
+  }
 });
 
 // Auto-import shared workout link (?share=CODE) OR auto-pair from Watch QR (?pair=CODE)
@@ -1070,13 +1179,14 @@ async function checkUrlParams() {
     if (!res.ok) return;
     const data = await res.json();
     if (data?.bundle?.workouts?.length) {
-      state.workouts = data.bundle.workouts;
+      state.workouts = hydrateWorkouts(data.bundle.workouts, data.bundle.catalog);
       state.code = "";
       state.editToken = "";
       activeIdx = 0;
       saveState();
       history.replaceState({}, "", "/");
       renderAll();
+      showToast(`✓ Loaded ${state.workouts.length} workouts`, "success");
     }
   } catch {}
 }

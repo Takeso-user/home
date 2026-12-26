@@ -11,7 +11,7 @@ class PairWatchView extends WatchUi.View {
 
     private var _syncService as SyncService;
     private var _code as String = "";
-    private var _qrMatrix as Array<Boolean>?;
+    private var _qrBytes as ByteArray?;
     private var _showQr as Boolean = true;
     private var _status as String = "";
     private var _isError as Boolean = false;
@@ -37,14 +37,14 @@ class PairWatchView extends WatchUi.View {
     public function requestCode() as Void {
         _isError = false;
         _code = "";
-        _qrMatrix = null;
+        _qrBytes = null;
         _status = I18n.str(Rez.Strings.PairRequesting);
         WatchUi.requestUpdate();
         _syncService.startWatchPairing(method(:onPairCodeReceived));
     }
 
     public function toggleDisplayMode() as Void {
-        if (_qrMatrix != null) {
+        if (_qrBytes != null) {
             _showQr = !_showQr;
             WatchUi.requestUpdate();
         }
@@ -55,15 +55,19 @@ class PairWatchView extends WatchUi.View {
             _code = codeOrErr;
             _isError = false;
             _status = paired ? I18n.str(Rez.Strings.PairPairedOk) : I18n.str(Rez.Strings.PairEnterHint);
-            var pairUrl = _syncService.getApiBaseUrl() + "/p/" + _code;
-            _qrMatrix = QrCode.encodeVersion3L(pairUrl);
-            if (_qrMatrix == null) {
-                // Fallback if user configured a very long custom apiBaseUrl (> 44 chars)
-                _qrMatrix = QrCode.encodeVersion3L("strengthhud-ciq://pair?code=" + _code);
+            try {
+                var pairUrl = _syncService.getApiBaseUrl() + "/p/" + _code;
+                _qrBytes = QrCode.encodeVersion3LBytes(pairUrl);
+                if (_qrBytes == null) {
+                    // Fallback if user configured a very long custom apiBaseUrl (> 44 chars)
+                    _qrBytes = QrCode.encodeVersion3LBytes("strengthhud-ciq://pair?code=" + _code);
+                }
+            } catch (ex) {
+                _qrBytes = null;
             }
         } else {
             _code = "";
-            _qrMatrix = null;
+            _qrBytes = null;
             _isError = true;
             _status = codeOrErr;
         }
@@ -93,7 +97,7 @@ class PairWatchView extends WatchUi.View {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
 
-        var qr = _qrMatrix;
+        var qr = _qrBytes;
         if (_code.length() > 0 && _showQr && qr != null) {
             // Crisp QR code centered inside circular bezel with high-contrast white quiet zone
             var availPx = (_w * 54) / 100;
@@ -111,16 +115,23 @@ class PairWatchView extends WatchUi.View {
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_WHITE);
             dc.fillRectangle(boxX, boxY, boxSize, boxSize);
 
-            // Black QR modules
+            // Black QR modules (run-length batched per row for ultra-fast rendering on MIP MCUs)
             dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
             var startX = boxX + pad;
             var startY = boxY + pad;
             for (var r = 0; r < QrCode.SIZE; r++) {
                 var rowOff = r * QrCode.SIZE;
                 var py = startY + r * modPx;
-                for (var c = 0; c < QrCode.SIZE; c++) {
-                    if (qr[rowOff + c]) {
-                        dc.fillRectangle(startX + c * modPx, py, modPx, modPx);
+                var c = 0;
+                while (c < QrCode.SIZE) {
+                    if ((qr[rowOff + c] & 1) == 1) {
+                        var runStart = c;
+                        while (c < QrCode.SIZE && (qr[rowOff + c] & 1) == 1) {
+                            c += 1;
+                        }
+                        dc.fillRectangle(startX + runStart * modPx, py, (c - runStart) * modPx, modPx);
+                    } else {
+                        c += 1;
                     }
                 }
             }

@@ -1,0 +1,101 @@
+{
+  "version": "2.0.0",
+  "inputs": [
+    {
+      "id": "garminDevice",
+      "type": "pickString",
+      "description": "Выберите модель часов Garmin",
+      "options": [
+        "fenix7x",
+        "fenix7",
+        "fenix847mm",
+        "epix2",
+        "fr965",
+        "venu3"
+      ],
+      "default": "fenix7x"
+    }
+  ],
+  "tasks": [
+    {
+      "label": "Garmin: Run Simulator (Fenix 7X)",
+      "type": "shell",
+      "command": "${workspaceFolder}/garmin-strength-hud/scripts/ciq.sh",
+      "args": ["run", "fenix7x"],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Garmin: Run Simulator (Choose Device)",
+      "type": "shell",
+      "command": "${workspaceFolder}/garmin-strength-hud/scripts/ciq.sh",
+      "args": ["run", "${input:garminDevice}"],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Garmin: Build Store .iq (All 44 Devices)",
+      "type": "shell",
+      "command": "${workspaceFolder}/garmin-strength-hud/scripts/ciq.sh",
+      "args": ["package"],
+      "group": "build",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Garmin: Build Release .prg (Fenix 7X)",
+      "type": "shell",
+      "command": "${workspaceFolder}/garmin-strength-hud/scripts/ciq.sh",
+      "args": ["release", "fenix7x"],
+      "group": "build",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Garmin: Run Unit Tests (Fenix 7X)",
+      "type": "shell",
+      "command": "${workspaceFolder}/garmin-strength-hud/scripts/ciq.sh",
+      "args": ["test", "fenix7x"],
+      "group": "test",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Garmin: Verify Resources & i18n",
+      "type": "shell",
+      "command": "${workspaceFolder}/garmin-strength-hud/scripts/ciq.sh",
+      "args": ["verify"],
+      "group": "test",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}
