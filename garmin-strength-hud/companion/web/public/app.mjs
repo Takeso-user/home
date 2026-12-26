@@ -798,6 +798,32 @@ document.getElementById("btnImportOpen").addEventListener("click", () => {
 });
 document.getElementById("btnCloseImport").addEventListener("click", () => importModal.close());
 
+document.getElementById("btnSampleRu")?.addEventListener("click", () => {
+  document.getElementById("importTextArea").value = [
+    "День 1: Спина и Руки",
+    "Разминка 10 мин",
+    "Тяга верхнего блока 4x15 50кг отдых 90с",
+    "Тяга нижнего блока 3x15 45кг отдых 90с",
+    "A1. Штанга на бицепс 4x15 20кг",
+    "A2. Трицепс в блоке 4x20 20кг",
+    "Планка 3x60с",
+    "Заминка 15 мин"
+  ].join("\n");
+});
+
+document.getElementById("btnSampleEn")?.addEventListener("click", () => {
+  document.getElementById("importTextArea").value = [
+    "Upper Power",
+    "Warmup 10 min",
+    "Bench Press 4x10 60kg rest 120s",
+    "Lat Pulldown 4x12 50kg",
+    "A1. Lateral Raise 3x15 8kg",
+    "A2. Triceps Pushdown 3x15 25kg",
+    "Plank Hold 3x60s",
+    "Cooldown 10 min"
+  ].join("\n");
+});
+
 document.getElementById("btnParseText").addEventListener("click", () => {
   try {
     const plan = parseTextWorkout(document.getElementById("importTextArea").value);

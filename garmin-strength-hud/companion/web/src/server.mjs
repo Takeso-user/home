@@ -671,6 +671,10 @@ export function createAppServer({
           await serveStaticFile(res, "support.html");
           return;
         }
+        if (pathname === "/terms" || pathname === "/terms.html") {
+          await serveStaticFile(res, "terms.html");
+          return;
+        }
         await serveStaticFile(res, pathname.slice(1));
         return;
       }
