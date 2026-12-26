@@ -13,6 +13,7 @@ import Toybox.Time;
 module LicenseService {
 
     public const PAID_STORE_BUILD = false;
+    public const ENFORCE_TRIAL_GATE = false;
     public const FREE_TRIAL_CUSTOM_RUNS = 3;
 
     const KEY_WATCH_ID_FALLBACK = "lic_watch_id_fb";
@@ -77,7 +78,7 @@ module LicenseService {
     }
 
     public function canStartPlan(planId as String) as Boolean {
-        if (isPro() || isBuiltInPlanId(planId)) {
+        if (!ENFORCE_TRIAL_GATE || isPro() || isBuiltInPlanId(planId)) {
             return true;
         }
         return getTrialRemaining() > 0;

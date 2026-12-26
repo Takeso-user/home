@@ -744,7 +744,11 @@ module StrengthHudTests {
             LicenseService.recordPlanStarted("custom_ppl");
         }
         Test.assertEqual(0, LicenseService.getTrialRemaining());
-        Test.assert(!LicenseService.canStartPlan("custom_ppl"));
+        if (LicenseService.ENFORCE_TRIAL_GATE) {
+            Test.assert(!LicenseService.canStartPlan("custom_ppl"));
+        } else {
+            Test.assert(LicenseService.canStartPlan("custom_ppl"));
+        }
         // Built-in still allowed even after trial ended!
         Test.assert(LicenseService.canStartPlan("push"));
 

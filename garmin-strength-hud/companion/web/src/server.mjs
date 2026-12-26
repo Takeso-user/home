@@ -105,10 +105,13 @@ function verifyHmacSignature(rawBuf, secret, signatureHeader) {
   return crypto.timingSafeEqual(a, b);
 }
 
-async function getLicenseForWatch(store, watchId) {
+async function getLicenseForWatch(store, watchId, freeBetaMode = false) {
   const record = await store.getJson(`licenses/${watchId}`);
   if (record && record.pro === true) {
     return { pro: true, plan: record.plan || "lifetime", updatedAt: record.updatedAt || null };
+  }
+  if (freeBetaMode) {
+    return { pro: true, plan: "beta_free", updatedAt: null };
   }
   return { pro: false, plan: "free", updatedAt: null };
 }
@@ -141,6 +144,7 @@ export function createAppServer({
   billingWebhookSecret = process.env.BILLING_WEBHOOK_SECRET || "",
   proCheckoutUrl = process.env.PRO_CHECKOUT_URL || "",
   adminApiKey = process.env.ADMIN_API_KEY || "",
+  freeBetaMode = process.env.FREE_BETA_MODE === "true",
   tokenVerifier = null
 } = {}) {
   const store = storage || createStorageFromEnv();
@@ -169,7 +173,8 @@ export function createAppServer({
           version: "2.1.0",
           storage: store.name,
           firebaseAuth: Boolean(firebaseProjectId || tokenVerifier),
-          billingWebhook: Boolean(billingWebhookSecret)
+          billingWebhook: Boolean(billingWebhookSecret),
+          freeBetaMode: Boolean(freeBetaMode)
         });
         return;
       }
@@ -215,7 +220,7 @@ export function createAppServer({
         });
 
         const watchLink = await store.getJson(`watches/${watchId}`);
-        const license = await getLicenseForWatch(store, watchId);
+        const license = await getLicenseForWatch(store, watchId, freeBetaMode);
 
         sendJson(res, 200, {
           pairCode,
@@ -313,7 +318,7 @@ export function createAppServer({
           await store.putJson(`workspace_logs/${workspaceId}`, wsLogsRec);
         }
 
-        const license = await getLicenseForWatch(store, watchId);
+        const license = await getLicenseForWatch(store, watchId, freeBetaMode);
         sendJson(res, 200, {
           workspaceId,
           editToken,
@@ -372,7 +377,7 @@ export function createAppServer({
         const logsRec = (await store.getJson(`workspace_logs/${workspaceId}`)) || { workspaceId, logs: [] };
         const watchLicenses = [];
         for (const wid of ws.watchIds || []) {
-          watchLicenses.push({ watchId: wid, ...(await getLicenseForWatch(store, wid)) });
+          watchLicenses.push({ watchId: wid, ...(await getLicenseForWatch(store, wid, freeBetaMode)) });
         }
         sendJson(res, 200, {
           workspaceId,
@@ -389,7 +394,7 @@ export function createAppServer({
           sendJson(res, 400, { error: "Valid watchId query param required" });
           return;
         }
-        const license = await getLicenseForWatch(store, watchId);
+        const license = await getLicenseForWatch(store, watchId, freeBetaMode);
         const watchLink = await store.getJson(`watches/${watchId}`);
         if (!watchLink || !watchLink.workspaceId) {
           sendJson(res, 404, { error: "Watch not paired yet", license });
@@ -426,7 +431,7 @@ export function createAppServer({
           await store.putJson(storageKey, rec);
         }
 
-        const license = await getLicenseForWatch(store, watchId);
+        const license = await getLicenseForWatch(store, watchId, freeBetaMode);
         sendJson(res, 200, { ok: true, count: rec.logs.length, license });
         return;
       }
@@ -438,7 +443,7 @@ export function createAppServer({
           sendJson(res, 400, { error: "Valid watchId required" });
           return;
         }
-        const license = await getLicenseForWatch(store, watchId);
+        const license = await getLicenseForWatch(store, watchId, freeBetaMode);
         sendJson(res, 200, { watchId, ...license });
         return;
       }
