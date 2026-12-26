@@ -1,8 +1,8 @@
-# Strength HUD — Garmin Connect IQ App
+# Strength HUD — Garmin Connect IQ App & Web Companion
 
-Приложение для силовых тренировок в тренажёрном зале на часах **Garmin Fenix 7X Solar** (а также **Fenix 7** и **Epix Gen 2**), написанное на **Monkey C** (Connect IQ SDK 7.x–9.x, строгая типизация `-l 3`).
+Приложение для силовых тренировок в тренажёрном зале на часах **Garmin** (44 совместимых модели: **fēnix 7/7X/8**, **epix Gen 2/Pro**, **Forerunner 255/265/570/955/965/970**, **Venu 3**, **Enduro 2/3**, **tactix 7/8**, **MARQ Gen 2**, **D2 Mach 1 Pro**), написанное на **Monkey C** (Connect IQ SDK 7.x–9.x, строгая типизация `-l 3`), с веб-компаньоном **https://strengthhud.link** и нативными BLE-компаньонами для iOS/Android.
 
-Создано как замена неудобному стандартному экрану «Силовая» в Garmin: все критичные таймеры, номер подхода, повторы и вес **всегда видны одновременно**, а любую ошибку нажатия или изменение плана можно исправить **прямо на лету** за 1–2 нажатия.
+Создано как замена неудобному стандартному экрану «Силовая» в Garmin: все критичные таймеры, номер подхода, повторы и вес **всегда видны одновременно**, а любую ошибку нажатия или изменение плана можно исправить **прямо на лету** за 1–2 нажатия. Поддерживает **6 языков (`EN / DE / ES / FR / PL / RU`)**, `kg / lb`, суперсеты (`A1/A2`), разминочные подходы, упражнения на время (планка), чекпоинты восстановления после сбоя и облачную синхронизацию без установки мобильного приложения.
 
 ---
 
@@ -122,21 +122,61 @@
 
 ---
 
-### 9. Синхронизация плана по HTTPS (`schedule.json`)
-- Настройка **`Schedule JSON URL`** в мобильном приложении Garmin Connect IQ (`resources/settings/settings.xml`).
-- Обновление в 1 клик пунктом **`Синхр. план`** (`Communications.makeWebRequest`, проверка схемы JSON, атомарное сохранение в `Application.Storage`, понятные коды ошибок связи).
-- Вы можете разместить свой [`schedule.json`](./schedule.json) на **GitHub Gist (Raw URL)** или **Cloudflare R2** и менять программы тренировок с телефона без пересборки приложения.
+### 9. Веб-компаньон (`strengthhud.link`), QR-привязка и синхронизация v2
+Вместо ручного редактирования JSON и Gist-ссылок реализован **Zero-Install Web Companion** (`companion/web/`, развёрнут на **Railway** на домене **https://strengthhud.link**):
+
+- **Привязка часов без паролей и аккаунтов (Watch-First Hardware Pairing):**
+  - На часах: зажмите **`UP` (кнопка MENU, 1 сек)** → **`Привязать часы`**.
+  - Часы генерируют QR-код версии 3L прямо на экране ([`source/utils/QrCode.mc`](./source/utils/QrCode.mc): GF(256) таблицы + единый `ByteArray` на 841 байт + пакетная отрисовка строк в [`PairWatchView.mc`](./source/ui/PairWatchView.mc) без риска срабатывания Watchdog на MIP-экранах) и 6-значный код.
+  - После сканирования QR или ввода кода на сайте (`POST /v1/watch/pair/start` → `POST /v1/watch/pair/claim`) часы привязываются к облачному `workspaceId`.
+  - **Авто-восстановление при смене устройства:** при привязке часов с нового телефона/браузера сайт сначала запрашивает `GET /v1/workspace/:id/plans` и подтягивает сохранённые планы с сервера вместо перезаписи дефолтными.
+  - **Тихий авто-бэкап редактора:** правки в веб-редакторе автоматически сохраняются в облако через 2.5 сек после последнего изменения (плюс кнопка «Отправить планы на часы»).
+  - **Обновление на часах:** `UP (1 сек) → Синхр. план` (`GET /v1/watch/sync?watchId=...`, компактный payload < 7 800 Б + лицензия).
+- **Локальный импортёр (без ИИ, 100% в браузере — `companion/web/public/importer.mjs`):**
+  - Распознаёт обычный текст из Заметок, Telegram, Strong, Hevy, ChatGPT или Garmin Connect Web на `EN / RU / PL` (`4x10`, `50kg/110lb`, `rest 90s / отдых 90с`, суперсеты `A1./A2.`, таймер `3x60s`, `bw / собств.`, `Warmup / Разминка 10 мин`, `Cooldown / Заминка 15 мин`), а также бинарные файлы **Garmin `.FIT`** и **`.JSON`**.
+- **Полная 6-язычная локализация и страницы для сторов (`EN / DE / ES / FR / PL / RU`):**
+  - Главная (`/`), справочник формата и настройки (`/support`), политика конфиденциальности (`/privacy`) и условия/дисклеймер (`/terms`) автоматически подстраиваются под выбранный язык (`docs-i18n.mjs`, синхронизация через `localStorage`).
+- **Бесплатный режим в Бета:** на сервере включён `FREE_BETA_MODE=true`, а в часах ([`LicenseService.mc`](./source/services/LicenseService.mc)) `ENFORCE_TRIAL_GATE = false` — запуск тренировок никогда не блокируется.
 
 ---
 
-### 10. Нативная запись FIT-активности и экран итогов
-- Записывает стандартную силовую тренировку Garmin (`Activity.SPORT_TRAINING` + `Activity.SUB_SPORT_STRENGTH_TRAINING`) с пульсом, длительностью, калориями и кругами (`addLap()` на каждый подход, разминку и заминку).
+### 10. Облачная архитектура, хранение и автономные инкрементальные бэкапы
+Бэкенд ([`companion/web/src/server.mjs`](./companion/web/src/server.mjs)) написан на чистом Node.js **с нулём внешних npm-зависимостей**:
+
+```text
+  [Garmin Watch] ──HTTPS──▶ [Railway: strength-hud-web (europe-west4)] ──▶ [Railway Volume (DATA_DIR)]
+  [Web PWA / Mobile] ──────▶        │
+                                    ▼ (ежедневно + при старте, SHA-256 diff)
+                            [Railway S3 Bucket: strength-hud-backups (ams)]
+                              ├── backups/base-<ts>.json
+                              ├── backups/deltas/delta-<ts>.json   (только изменения)
+                              ├── backups/latest.json              (1-клик восстановление)
+                              └── backups/manifest.json            (SHA-256 хэши записей)
+```
+
+- **Сменный слой хранения ([`companion/web/src/storage.mjs`](./companion/web/src/storage.mjs)):**
+  - `FileStorageAdapter` — активен сейчас на постоянном томе Railway Volume (`DATA_DIR`).
+  - `FirestoreStorageAdapter` — готовый адаптер для **Cloud Firestore** (REST API v1 + Service Account RS256 JWT без SDK) — достаточно задать `FIREBASE_SERVICE_ACCOUNT_JSON` на Railway для миграции без правки кода.
+  - `R2StorageAdapter` — поддержка Cloudflare R2 (AWS SigV4).
+- **Автономные ежедневные инкрементальные бэкапы ([`companion/web/src/backupScheduler.mjs`](./companion/web/src/backupScheduler.mjs)):**
+  - Работают **полностью на сервере хостинга** (не зависят от компьютера разработчика) и пишут в отдельный **Railway S3 Object Storage Bucket (`strength-hud-backups`, регион `ams`)**, физически изолированный от диска контейнера.
+  - **Ноль дублей:** раз в 24 часа (и через 15 сек после старта) вычисляется канонический SHA-256 по каждой записи и общий `stateHash`. Если данные не менялись — запись в S3 пропускается (`lastResult: "unchanged"`). При изменениях сохраняется только дельта (`added` / `updated` / `deleted`) в `backups/deltas/` и обновляется `backups/latest.json`.
+  - **Мониторинг и восстановление:** статус последнего бэкапа виден в `GET /health` (`backup: { enabled, bucket, lastCheckedAt, lastChangedAt, lastResult, recordCount }`). Защищённые `X-Admin-Key` эндпоинты:
+    - `POST /v1/admin/backup/run` — внеплановый инкрементальный бэкап в S3.
+    - `POST /v1/admin/backup/restore-latest` — мгновенное восстановление всех данных из `backups/latest.json` в активное хранилище.
+    - `GET /v1/admin/backup` / `POST /v1/admin/restore` — ручной экспорт/импорт снимка (также доступен CLI [`companion/web/scripts/backup-sync.mjs`](./companion/web/scripts/backup-sync.mjs)).
+
+---
+
+### 11. Нативная запись FIT-активности, Garmin Connect и Apple Health
+- Записывает стандартную силовую тренировку Garmin (`Activity.SPORT_TRAINING` + `Activity.SUB_SPORT_STRENGTH_TRAINING`) с пульсом, длительностью, калориями, Training Effect и кругами (`addLap()` на каждый подход, разминку и заминку).
+- После сохранения попадает в **общий список активностей Garmin Connect** и **автоматически синхронизируется в Apple Health** через приложение Garmin Connect на iPhone (тип *Traditional Strength Training*).
 - Пишет **8 кастомных полей `FitContributor`** (`resources/fit/fit_contributions.xml`): хэш упражнения, номер подхода, повторы, рабочий вес (кг), время подхода (сек), время отдыха (сек), общий тоннаж сессии (кг) и всего подходов.
 - Экран итогов (`SummaryView`): общее время, выполненные упражнения, всего подходов, всего повторов, общий тоннаж (кг) + кнопки **Сохранить FIT (`START`)**, **Discard / удалить с подтверждением (`DOWN`)** или **Вернуться в тренировку (`BACK`)**.
 
 ---
 
-### 11. Голосовые подсказки в наушники по Bluetooth (`Communications.transmit`)
+### 12. Голосовые подсказки в наушники по Bluetooth (`Communications.transmit`)
 На самих часах всегда работает **только вибрация** (без пищалки), а для голосовых подсказок в наушники через приложение-компаньон на телефоне встроен передатчик [VoicePromptService.mc](./source/services/VoicePromptService.mc):
 - Включается/выключается пунктом **`Голос (BLE)`** в стартовом меню, меню тренировки и настройках Connect IQ (`voicePrompts`).
 - Отправляет структурированный JSON-пакет через `Communications.transmit()` (только когда телефон подключён по BLE; если компаньон не установлен — ошибки игнорируются бесшумно):
@@ -185,9 +225,18 @@
 
 ---
 
-## Сборка, симулятор и установка на Fenix 7X Solar (macOS)
+## Сборка, симулятор, тесты и деплой (macOS)
 
-### 1. Сборка (`monkeyc` со строгой проверкой типов `-l 3`)
+### 0. Быстрый запуск из VS Code / Antigravity (`Run & Debug`)
+Настроены готовые профили в [`../.vscode/launch.json`](../.vscode/launch.json), [`../.vscode/tasks.json`](../.vscode/tasks.json) и единый раннер [`scripts/ciq.sh`](./scripts/ciq.sh):
+- `./scripts/ciq.sh run [fenix7x]` — собрать и запустить в симуляторе Garmin.
+- `./scripts/ciq.sh build [fenix7x]` / `release [fenix7x]` — отладочная / релизная сборка `.prg`.
+- `./scripts/ciq.sh package` — собрать мульти-девайсный пакет `bin/StrengthHUD.iq` (44 устройства) для Connect IQ Store.
+- `./scripts/ciq.sh test [fenix7x]` — прогнать юнит-тесты Monkey C (`StrengthHudTests.mc`).
+- `./scripts/ciq.sh verify` — проверить i18n-паритет (EN/DE/ES/FR/PL/RU), контракты и ресурсы (`scripts/verify_resources.py`).
+- `cd companion/web && node --test test/sync-api.test.mjs` — прогнать 15 автотестов бэкенда, импортёра, бэкапа и S3-планировщика.
+
+### 1. Сборка вручную (`monkeyc` со строгой проверкой типов `-l 3`)
 ```bash
 SDK_BIN="$(ls -d "$HOME/Library/Application Support/Garmin/ConnectIQ/Sdks"/connectiq-sdk-mac-* | tail -n 1)/bin"
 cd /Users/sergiuszmalcew/projects/home/garmin-strength-hud
