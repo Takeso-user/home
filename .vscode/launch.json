@@ -58,6 +58,55 @@
       "request": "launch",
       "command": "${workspaceFolder}/garmin-strength-hud/scripts/ciq.sh verify",
       "cwd": "${workspaceFolder}/garmin-strength-hud"
+    },
+    {
+      "name": "🚀 iOS: Publish to TestFlight (Auto-Bump)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "${workspaceFolder}/garmin-strength-hud/companion/ios/scripts/publish_testflight.sh",
+      "cwd": "${workspaceFolder}/garmin-strength-hud/companion/ios"
+    },
+    {
+      "name": "🔍 iOS: Validate TestFlight Build (No Upload)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "${workspaceFolder}/garmin-strength-hud/companion/ios/scripts/publish_testflight.sh --no-bump --validate-only",
+      "cwd": "${workspaceFolder}/garmin-strength-hud/companion/ios"
+    },
+    {
+      "name": "📊 Status: Apple App Store & TestFlight (iOS)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "${workspaceFolder}/garmin-strength-hud/companion/ios/scripts/status.sh",
+      "cwd": "${workspaceFolder}/garmin-strength-hud/companion/ios"
+    },
+    {
+      "name": "🚀 Android: Publish to Google Play Internal (Auto-Bump)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "${workspaceFolder}/garmin-strength-hud/companion/android/upload_GPConsole.sh --track=internal",
+      "cwd": "${workspaceFolder}/garmin-strength-hud/companion/android"
+    },
+    {
+      "name": "📦 Android: Build Signed Release (AAB + APK)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "${workspaceFolder}/garmin-strength-hud/companion/android/upload_GPConsole.sh --build-only",
+      "cwd": "${workspaceFolder}/garmin-strength-hud/companion/android"
+    },
+    {
+      "name": "📊 Status: Google Play Console (Android)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "${workspaceFolder}/garmin-strength-hud/companion/android/upload_GPConsole.sh --status",
+      "cwd": "${workspaceFolder}/garmin-strength-hud/companion/android"
+    },
+    {
+      "name": "🔑 Secrets: Check macOS Keychain Status",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "${workspaceFolder}/garmin-strength-hud/scripts/secrets.sh status",
+      "cwd": "${workspaceFolder}/garmin-strength-hud"
     }
   ]
 }
