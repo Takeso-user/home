@@ -627,3 +627,53 @@ test("13. Workspace GET plans + Admin backup & restore snapshot roundtrip", asyn
     await srv2.close();
   }
 });
+
+test("14. Incremental backup creates base, skips unchanged runs, and writes delta-only on changes", async () => {
+  const { runIncrementalBackup } = await import("../scripts/backup-sync.mjs");
+  const adminKey = "inc_backup_secret_2026";
+  const srv = await startTestServer({ adminApiKey: adminKey });
+  const tmpBackupDir = await fs.mkdtemp(path.join(os.tmpdir(), "shud-inc-bak-"));
+  try {
+    // Seed 1 watch + workspace
+    const pairStart = await (await fetch(`${srv.baseUrl}/v1/watch/pair/start`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ watchId: "garmin_inc_watch_1" })
+    })).json();
+    const claim = await (await fetch(`${srv.baseUrl}/v1/watch/pair/claim`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pairCode: pairStart.pairCode })
+    })).json();
+
+    // Run 1: creates base-*.json + latest.json + manifest.json
+    const r1 = await runIncrementalBackup({ baseUrl: srv.baseUrl, adminKey, backupDir: tmpBackupDir });
+    assert.equal(r1.changed, true);
+    assert.ok(path.basename(r1.outFile).startsWith("base-"));
+
+    // Run 2 (no changes): skipped! No delta created
+    const r2 = await runIncrementalBackup({ baseUrl: srv.baseUrl, adminKey, backupDir: tmpBackupDir });
+    assert.equal(r2.changed, false);
+
+    // Push a workout -> Run 3 creates deltas/delta-*.json with ONLY the updated workspace
+    await fetch(`${srv.baseUrl}/v1/workspace/${claim.workspaceId}/plans`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Edit-Token": claim.editToken },
+      body: JSON.stringify({
+        version: 2,
+        workouts: [{ id: "d1", title: "Updated Plan", exercises: [{ id: "bp", name: "Bench", sets: 3, reps: 10, weight: 60, restSec: 90 }] }]
+      })
+    });
+    const r3 = await runIncrementalBackup({ baseUrl: srv.baseUrl, adminKey, backupDir: tmpBackupDir });
+    assert.equal(r3.changed, true);
+    assert.ok(path.basename(r3.outFile).startsWith("delta-"));
+    assert.equal(r3.updatedCount, 1);
+    assert.equal(r3.addedCount, 0);
+    const delta = JSON.parse(await fs.readFile(r3.outFile, "utf8"));
+    assert.equal(delta.type, "delta");
+    assert.deepEqual(Object.keys(delta.updated), [`workspaces/${claim.workspaceId}`]);
+  } finally {
+    await srv.close();
+    await fs.rm(tmpBackupDir, { recursive: true, force: true });
+  }
+});
