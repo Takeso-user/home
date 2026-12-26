@@ -677,3 +677,95 @@ test("14. Incremental backup creates base, skips unchanged runs, and writes delt
     await fs.rm(tmpBackupDir, { recursive: true, force: true });
   }
 });
+
+test("15. Server-side S3 incremental backup scheduler, /health status, and restore-latest", async () => {
+  const { S3BucketClient } = await import("../src/backupScheduler.mjs");
+  // Verify virtual-host S3 SigV4 URL construction for Railway Buckets
+  const s3 = new S3BucketClient({
+    endpoint: "https://t3.storageapi.dev",
+    bucket: "strength-hud-backups-test",
+    region: "auto",
+    accessKeyId: "AKIA_TEST",
+    secretAccessKey: "SECRET_TEST"
+  });
+  const signed = s3.signRequest("PUT", "backups/latest.json", Buffer.from("{}"));
+  assert.equal(signed.url, "https://strength-hud-backups-test.t3.storageapi.dev/backups/latest.json");
+  assert.equal(signed.headers.host, "strength-hud-backups-test.t3.storageapi.dev");
+  assert.ok(signed.headers.Authorization.startsWith("AWS4-HMAC-SHA256 Credential=AKIA_TEST/"));
+
+  // In-memory S3 bucket mock
+  const bucketMap = new Map();
+  const mockBucket = {
+    bucket: "strength-hud-backups-mock",
+    async putJson(key, obj) { bucketMap.set(key, JSON.stringify(obj)); },
+    async getJson(key) { return bucketMap.has(key) ? JSON.parse(bucketMap.get(key)) : null; }
+  };
+
+  const adminKey = "s3_backup_admin_2026";
+  const srv = await startTestServer({ adminApiKey: adminKey, backupBucket: mockBucket });
+  try {
+    // Seed a paired watch + plan
+    const ps = await (await fetch(`${srv.baseUrl}/v1/watch/pair/start`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ watchId: "garmin_s3_watch_42" })
+    })).json();
+    const cl = await (await fetch(`${srv.baseUrl}/v1/watch/pair/claim`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pairCode: ps.pairCode })
+    })).json();
+    await fetch(`${srv.baseUrl}/v1/workspace/${cl.workspaceId}/plans`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Edit-Token": cl.editToken },
+      body: JSON.stringify({
+        version: 2,
+        workouts: [{ id: "d1", title: "S3 Day 1", exercises: [{ id: "sq", name: "Squat", sets: 4, reps: 8, weight: 100, restSec: 120 }] }]
+      })
+    });
+
+    // Trigger 1: creates base-*.json + latest.json + manifest.json
+    const run1 = await (await fetch(`${srv.baseUrl}/v1/admin/backup/run`, {
+      method: "POST",
+      headers: { "X-Admin-Key": adminKey }
+    })).json();
+    assert.equal(run1.ok, true);
+    assert.equal(run1.changed, true);
+    assert.ok(run1.fileKey.startsWith("backups/base-"));
+
+    // Trigger 2 (no changes): unchanged, zero new files in bucket
+    const sizeBefore = bucketMap.size;
+    const run2 = await (await fetch(`${srv.baseUrl}/v1/admin/backup/run`, {
+      method: "POST",
+      headers: { "X-Admin-Key": adminKey }
+    })).json();
+    assert.equal(run2.ok, true);
+    assert.equal(run2.changed, false);
+    assert.equal(bucketMap.size, sizeBefore);
+
+    // /health reports backup status
+    const health = await (await fetch(`${srv.baseUrl}/health`)).json();
+    assert.equal(health.backup.enabled, true);
+    assert.equal(health.backup.bucket, "strength-hud-backups-mock");
+    assert.equal(health.backup.lastResult, "unchanged");
+
+    // Restore directly from S3 latest.json into a fresh server
+    const srv2 = await startTestServer({ adminApiKey: adminKey, backupBucket: mockBucket });
+    try {
+      const rest = await (await fetch(`${srv2.baseUrl}/v1/admin/backup/restore-latest`, {
+        method: "POST",
+        headers: { "X-Admin-Key": adminKey }
+      })).json();
+      assert.equal(rest.ok, true);
+      assert.ok(rest.restored >= 2);
+      const pulled = await (await fetch(`${srv2.baseUrl}/v1/workspace/${cl.workspaceId}/plans`, {
+        headers: { "X-Edit-Token": cl.editToken }
+      })).json();
+      assert.equal(pulled.bundle.workouts[0].title, "S3 Day 1");
+    } finally {
+      await srv2.close();
+    }
+  } finally {
+    await srv.close();
+  }
+});

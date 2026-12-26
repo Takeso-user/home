@@ -12,6 +12,7 @@ import {
 } from "./schema.mjs";
 import { createStorageFromEnv } from "./storage.mjs";
 import { verifyFirebaseToken } from "./firebaseAuth.mjs";
+import { createBackupBucketFromEnv, IncrementalBackupManager } from "./backupScheduler.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, "../public");
@@ -145,11 +146,17 @@ export function createAppServer({
   proCheckoutUrl = process.env.PRO_CHECKOUT_URL || "",
   adminApiKey = process.env.ADMIN_API_KEY || "",
   freeBetaMode = process.env.FREE_BETA_MODE === "true",
+  backupBucket = createBackupBucketFromEnv(),
+  enableBackupScheduler = false,
   tokenVerifier = null
 } = {}) {
   const store = storage || createStorageFromEnv();
+  const backupManager = new IncrementalBackupManager({ store, bucket: backupBucket });
+  if (enableBackupScheduler && backupBucket) {
+    backupManager.start();
+  }
 
-  return http.createServer(async (req, res) => {
+  const server = http.createServer(async (req, res) => {
     const method = req.method || "GET";
     const urlObj = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
     const pathname = urlObj.pathname;
@@ -174,7 +181,8 @@ export function createAppServer({
           storage: store.name,
           firebaseAuth: Boolean(firebaseProjectId || tokenVerifier),
           billingWebhook: Boolean(billingWebhookSecret),
-          freeBetaMode: Boolean(freeBetaMode)
+          freeBetaMode: Boolean(freeBetaMode),
+          backup: backupManager.getStatus()
         });
         return;
       }
@@ -620,6 +628,42 @@ export function createAppServer({
         return;
       }
 
+      // 2k. POST /v1/admin/backup/run -> Trigger immediate incremental S3 bucket backup (requires X-Admin-Key)
+      if (method === "POST" && pathname === "/v1/admin/backup/run") {
+        if (!adminApiKey) {
+          sendJson(res, 503, { error: "Admin API key not configured" });
+          return;
+        }
+        const providedKey = String(req.headers["x-admin-key"] || "");
+        const a = Buffer.from(providedKey, "utf8");
+        const b = Buffer.from(adminApiKey, "utf8");
+        if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+          sendJson(res, 401, { error: "Invalid admin key" });
+          return;
+        }
+        const result = await backupManager.runOnce("manual");
+        sendJson(res, result.ok ? 200 : 500, result);
+        return;
+      }
+
+      // 2l. POST /v1/admin/backup/restore-latest -> Restore directly from S3 bucket backups/latest.json
+      if (method === "POST" && pathname === "/v1/admin/backup/restore-latest") {
+        if (!adminApiKey) {
+          sendJson(res, 503, { error: "Admin API key not configured" });
+          return;
+        }
+        const providedKey = String(req.headers["x-admin-key"] || "");
+        const a = Buffer.from(providedKey, "utf8");
+        const b = Buffer.from(adminApiKey, "utf8");
+        if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+          sendJson(res, 401, { error: "Invalid admin key" });
+          return;
+        }
+        const result = await backupManager.restoreLatest();
+        sendJson(res, 200, result);
+        return;
+      }
+
       // =========================================================================
       // LEGACY / DIRECT 6-CHAR SYNC CODE & SHARE LINKS (v2.0 compatibility)
       // =========================================================================
@@ -779,13 +823,17 @@ export function createAppServer({
       sendJson(res, status, { error: err.message || "Internal server error" });
     }
   });
+
+  server.backupManager = backupManager;
+  server.on("close", () => backupManager.stop());
+  return server;
 }
 
 // Direct start when run via `node src/server.mjs`
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const port = Number(process.env.PORT || 3000);
-  const server = createAppServer();
+  const server = createAppServer({ enableBackupScheduler: true });
   server.listen(port, "0.0.0.0", () => {
     console.log(`[Strength HUD Web/Sync] Listening on http://0.0.0.0:${port}`);
   });
