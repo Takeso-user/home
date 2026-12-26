@@ -10,6 +10,7 @@
 		12347F784DFE2A5FF8D17E94 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37882525EB3FF2017D9069B6 /* ContentView.swift */; };
 		5A9C1B01E9E77AE7589792B7 /* GarminCompanionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97CBA5F017241C3E6DF8B392 /* GarminCompanionManager.swift */; };
 		6E16105BD93942503BF11215 /* StrengthHudCore in Frameworks */ = {isa = PBXBuildFile; productRef = ACFBE0625B9B590FD1E89BFE /* StrengthHudCore */; };
+		7D5BB1A1D1AB8EF562B58A11 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 536A38A9D2E44BDDDA3CB227 /* PrivacyInfo.xcprivacy */; };
 		83A58EBE679077C69745C275 /* QRCodeScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6B767A1AF94EB9EE5CE011B /* QRCodeScannerView.swift */; };
 		84C295A7284EE17A2F23F72B /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = E5C7B341422CD7BC79CCBFF0 /* Localizable.strings */; };
 		9833429D42841DAD1BB8B63E /* VoiceSpeaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = C667DCBA2E9E5EFA01E06E67 /* VoiceSpeaker.swift */; };
@@ -28,6 +29,7 @@
 		4B57AB243F3EB129AA0EA39C /* HistoryTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryTabView.swift; sourceTree = "<group>"; };
 		4C5F051C48FF1D4EF07E80D7 /* StrengthHudCompanion.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = StrengthHudCompanion.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4DFBCE9B735D441F196F8759 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		536A38A9D2E44BDDDA3CB227 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		58E913B45B8A8A56B73F5108 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		5AD7E51AEAFB73BA4EF68FEA /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = pl.lproj/Localizable.strings; sourceTree = "<group>"; };
 		691D053D1AE5D90D2C936EFF /* StrengthHudCompanionApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrengthHudCompanionApp.swift; sourceTree = "<group>"; };
@@ -75,6 +77,7 @@
 			children = (
 				D7E2F1FBC6A9B59D64533D75 /* Assets.xcassets */,
 				4DFBCE9B735D441F196F8759 /* Info.plist */,
+				536A38A9D2E44BDDDA3CB227 /* PrivacyInfo.xcprivacy */,
 				691D053D1AE5D90D2C936EFF /* StrengthHudCompanionApp.swift */,
 				6D7433C74804873D0DC8202D /* Resources */,
 				1B337951E11D7031E44BD481 /* Services */,
@@ -195,6 +198,7 @@
 			files = (
 				F3B127BDAFDE82BEFE487353 /* Assets.xcassets in Resources */,
 				84C295A7284EE17A2F23F72B /* Localizable.strings in Resources */,
+				7D5BB1A1D1AB8EF562B58A11 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

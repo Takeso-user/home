@@ -7,8 +7,11 @@ options:
   developmentLanguage: en
   knownRegions:
     - en
-    - ru
+    - de
+    - es
+    - fr
     - pl
+    - ru
 
 packages:
   ConnectIQ:
@@ -29,8 +32,9 @@ targets:
       properties:
         CFBundleDisplayName: Strength HUD
         CFBundleName: StrengthHudCompanion
-        CFBundleShortVersionString: "2.1.0"
-        CFBundleVersion: "3"
+        CFBundleShortVersionString: "2.1.3"
+        CFBundleVersion: "4"
+        ITSAppUsesNonExemptEncryption: false
         CFBundleLocalizations:
           - en
           - de
