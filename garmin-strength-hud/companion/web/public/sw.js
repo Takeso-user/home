@@ -1,4 +1,4 @@
-const CACHE_NAME = "strength-hud-pwa-v2.2";
+const CACHE_NAME = "strength-hud-pwa-v2.3";
 const ASSETS = ["/", "/styles.css", "/app.mjs", "/importer.mjs", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {

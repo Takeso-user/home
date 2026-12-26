@@ -71,6 +71,7 @@ body {
 
 .pill-group {
   display: inline-flex;
+  flex-shrink: 0;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -81,10 +82,13 @@ body {
   background: transparent;
   border: none;
   color: var(--muted);
-  padding: 6px 10px;
-  font-size: 0.8rem;
-  font-weight: 600;
+  padding: 6px 11px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .pill-group button.active {

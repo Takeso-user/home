@@ -9,7 +9,7 @@ const I18N = {
   en: {
     tagline: "Web Companion · Zero-Install Garmin Sync",
     sync_heading: "Pair & Sync Garmin Watch",
-    sync_desc: "On your Garmin watch press MENU → Pair Watch, scan the QR code or enter the 6-char code once — then press Sync Plan on your watch anytime.",
+    sync_desc: "On your Garmin watch hold UP (MENU, 1s) → Pair Watch, scan the QR code or enter the 6-char code once — then press Sync Plan anytime.",
     btn_pair_watch: "Pair Watch",
     btn_publish: "Push Plans to Watch",
     btn_watch_logs: "Watch History",
@@ -66,7 +66,7 @@ const I18N = {
   de: {
     tagline: "Web-Companion · Garmin-Sync ohne Installation",
     sync_heading: "Garmin-Uhr koppeln & synchronisieren",
-    sync_desc: "Drücke auf deiner Garmin-Uhr MENU → Uhr koppeln, scanne den QR-Code oder gib den 6-stelligen Code einmalig ein — danach jederzeit Plan synchr. auf der Uhr drücken.",
+    sync_desc: "Halte auf deiner Garmin-Uhr UP (MENU, 1 Sek.) → Uhr koppeln, scanne den QR-Code oder gib den 6-stelligen Code einmalig ein — danach jederzeit Plan synchr. drücken.",
     btn_pair_watch: "Uhr koppeln",
     btn_publish: "Pläne an Uhr senden",
     btn_watch_logs: "Uhr-Verlauf",
@@ -123,7 +123,7 @@ const I18N = {
   es: {
     tagline: "Web Companion · Sincronización Garmin sin instalar",
     sync_heading: "Vincular y sincronizar reloj Garmin",
-    sync_desc: "En tu reloj Garmin pulsa MENU → Vincular reloj, escanea el QR o introduce el código de 6 caracteres una vez — luego pulsa Sincr. plan en tu reloj cuando quieras.",
+    sync_desc: "En tu reloj Garmin mantén pulsado UP (MENU, 1 s) → Vincular reloj, escanea el QR o introduce el código de 6 caracteres una vez — luego pulsa Sincr. plan cuando quieras.",
     btn_pair_watch: "Vincular reloj",
     btn_publish: "Enviar planes al reloj",
     btn_watch_logs: "Historial del reloj",
@@ -180,7 +180,7 @@ const I18N = {
   fr: {
     tagline: "Web Companion · Synchro Garmin sans installation",
     sync_heading: "Appairer et synchroniser la montre Garmin",
-    sync_desc: "Sur votre montre Garmin appuyez sur MENU → Appairer montre, scannez le QR ou saisissez le code à 6 caractères une fois — puis appuyez sur Synchro plan à tout moment.",
+    sync_desc: "Sur votre montre Garmin maintenez UP (MENU, 1 s) → Appairer montre, scannez le QR ou saisissez le code à 6 caractères une fois — puis appuyez sur Synchro plan à tout moment.",
     btn_pair_watch: "Appairer montre",
     btn_publish: "Envoyer les plans",
     btn_watch_logs: "Historique montre",
@@ -237,7 +237,7 @@ const I18N = {
   ru: {
     tagline: "Веб-компаньон · Синхронизация Garmin без установки",
     sync_heading: "Привязка и синхронизация часов",
-    sync_desc: "На часах Garmin нажмите MENU → Привязать часы, отсканируйте QR-код или введите 6 знаков 1 раз — дальше просто жмите «Синхр. план» на часах.",
+    sync_desc: "На часах Garmin зажмите UP (кнопка MENU, 1 сек) → Привязать часы, отсканируйте QR-код или введите 6 знаков 1 раз — дальше просто жмите «Синхр. план» на часах.",
     btn_pair_watch: "Привязать часы",
     btn_publish: "Отправить планы на часы",
     btn_watch_logs: "История с часов",
@@ -294,7 +294,7 @@ const I18N = {
   pl: {
     tagline: "Web Companion · Synchronizacja Garmin bez instalacji",
     sync_heading: "Parowanie i synchronizacja zegarka",
-    sync_desc: "Na zegarku Garmin naciśnij MENU → Paruj zegarek, zeskanuj kod QR lub wpisz 6 znaków raz — potem klikaj Synchr. plan na zegarku.",
+    sync_desc: "Na zegarku Garmin przytrzymaj UP (MENU, 1 s) → Paruj zegarek, zeskanuj kod QR lub wpisz 6 znaków raz — potem klikaj Synchr. plan na zegarku.",
     btn_pair_watch: "Paruj zegarek",
     btn_publish: "Wyślij plany na zegarek",
     btn_watch_logs: "Historia z zegarka",
