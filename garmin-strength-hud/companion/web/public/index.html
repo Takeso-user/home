@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="/icon-192.png" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="stylesheet" href="/styles.css?v=2.5" />
+  <link rel="stylesheet" href="/styles.css?v=2.6" />
 </head>
 <body>
   <header class="topbar">
@@ -146,10 +146,10 @@
       <nav>
         <a href="/support" data-i18n="link_support">Support &amp; Guide</a>
         <a href="/privacy" data-i18n="link_privacy">Privacy Policy</a>
-        <a href="/terms">Terms &amp; Disclaimer</a>
+        <a href="/terms" data-i18n="link_terms">Terms &amp; Disclaimer</a>
       </nav>
     </div>
-    <p class="footer-disclaimer">
+    <p class="footer-disclaimer" data-i18n="footer_disclaimer">
       Not affiliated with Garmin Ltd. Garmin®, Connect IQ™, and fēnix® are trademarks of Garmin Ltd. Fitness tracking is for informational purposes only — not medical advice.
     </p>
   </footer>
@@ -193,20 +193,20 @@ Plank Hold 3x60s</textarea>
     </div>
     <div id="importError" class="error-text hidden"></div>
     <details class="format-guide" open>
-      <summary>Формат текста / Supported syntax (локальный парсер, без AI)</summary>
+      <summary data-i18n="fmt_summary">Supported text syntax (local parser, no AI)</summary>
       <div class="syntax-chips">
-        <span><code>4x10</code> / <code>4х10</code> подходы×повт.</span>
-        <span><code>50кг</code> / <code>50kg</code> / <code>110lb</code></span>
-        <span><code>отдых 90с</code> / <code>rest 90s</code></span>
-        <span><code>A1.</code> <code>A2.</code> суперсет</span>
-        <span><code>3x60с</code> таймер</span>
-        <span><code>собств</code> / <code>bw</code></span>
-        <span><code>Разминка 10 мин</code></span>
+        <span><code>4x10</code> <span data-i18n="fmt_sets">sets×reps</span></span>
+        <span><code>50kg</code> / <code>110lb</code></span>
+        <span><code data-i18n="fmt_rest">rest 90s</code></span>
+        <span><code>A1.</code> <code>A2.</code> <span data-i18n="fmt_ss">superset</span></span>
+        <span><code>3x60s</code> <span data-i18n="fmt_timed">timer</span></span>
+        <span><code data-i18n="fmt_bw">bw</code></span>
+        <span><code data-i18n="fmt_warmup">Warmup 10 min</code></span>
       </div>
       <div class="row-gap" style="margin-top:8px;">
-        <button id="btnSampleRu" class="btn-mini" type="button">Пример RU</button>
-        <button id="btnSampleEn" class="btn-mini" type="button">Example EN</button>
-        <a href="/support" class="btn-mini" style="text-decoration:none;color:var(--cyan);">Полная справка →</a>
+        <button id="btnSampleRu" class="btn-mini" type="button" data-i18n="fmt_sample_ru">RU Sample</button>
+        <button id="btnSampleEn" class="btn-mini" type="button" data-i18n="fmt_sample_en">EN Sample</button>
+        <a href="/support" class="btn-mini" style="text-decoration:none;color:var(--cyan);" data-i18n="fmt_full_guide">Full Guide →</a>
       </div>
     </details>
     <div class="bookmarklet-box">
@@ -219,6 +219,6 @@ Plank Hold 3x60s</textarea>
 
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <script type="module" src="/app.mjs?v=2.4"></script>
+  <script type="module" src="/app.mjs?v=2.6"></script>
 </body>
 </html>

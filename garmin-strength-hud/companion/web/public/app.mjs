@@ -52,6 +52,26 @@ const I18N = {
     sets_short: "sets",
     link_support: "Support & Setup",
     link_privacy: "Privacy Policy",
+    link_terms: "Terms & Disclaimer",
+    footer_disclaimer: "Not affiliated with Garmin Ltd. Garmin®, Connect IQ™, and fēnix® are trademarks of Garmin Ltd. Fitness tracking is for informational purposes only — not medical advice.",
+    fmt_summary: "Supported text syntax (local parser, no AI)",
+    fmt_sets: "sets×reps",
+    fmt_rest: "rest 90s",
+    fmt_ss: "superset",
+    fmt_timed: "timer",
+    fmt_bw: "bw",
+    fmt_warmup: "Warmup 10 min",
+    fmt_sample_ru: "RU Sample",
+    fmt_sample_en: "EN Sample",
+    fmt_full_guide: "Full Guide →",
+    toast_json_dl: "✓ JSON downloaded",
+    toast_link_copied: "✓ Link copied",
+    toast_imported: "✓ Imported:",
+    toast_loaded_n: "✓ Loaded workouts:",
+    toast_enter_code: "Enter the 6-character code from your Garmin watch",
+    toast_pair_fail: "Pairing failed:",
+    toast_sync_fail: "Sync failed:",
+    toast_share_fail: "Share failed:",
     modal_catalog: "Exercise Library",
     search_placeholder: "Search exercises...",
     custom_ex_placeholder: "Custom exercise name...",
@@ -109,6 +129,26 @@ const I18N = {
     sets_short: "Sätze",
     link_support: "Hilfe & Einrichtung",
     link_privacy: "Datenschutz",
+    link_terms: "Nutzungsbedingungen",
+    footer_disclaimer: "Nicht mit Garmin Ltd. verbunden. Garmin®, Connect IQ™ und fēnix® sind Marken von Garmin Ltd. Fitness-Tracking dient nur zu Informationszwecken — keine medizinische Beratung.",
+    fmt_summary: "Unterstützte Textsyntax (lokaler Parser, ohne KI)",
+    fmt_sets: "Sätze×Wdh.",
+    fmt_rest: "rest 90s",
+    fmt_ss: "Supersatz",
+    fmt_timed: "Timer",
+    fmt_bw: "bw",
+    fmt_warmup: "Warmup 10 min",
+    fmt_sample_ru: "RU-Beispiel",
+    fmt_sample_en: "EN-Beispiel",
+    fmt_full_guide: "Vollständige Anleitung →",
+    toast_json_dl: "✓ JSON heruntergeladen",
+    toast_link_copied: "✓ Link kopiert",
+    toast_imported: "✓ Importiert:",
+    toast_loaded_n: "✓ Geladene Trainings:",
+    toast_enter_code: "Gib den 6-stelligen Code deiner Garmin-Uhr ein",
+    toast_pair_fail: "Kopplung fehlgeschlagen:",
+    toast_sync_fail: "Sync fehlgeschlagen:",
+    toast_share_fail: "Teilen fehlgeschlagen:",
     modal_catalog: "Übungsbibliothek",
     search_placeholder: "Übungen suchen...",
     custom_ex_placeholder: "Name der eigenen Übung...",
@@ -166,6 +206,26 @@ const I18N = {
     sets_short: "series",
     link_support: "Soporte y configuración",
     link_privacy: "Política de privacidad",
+    link_terms: "Términos y aviso legal",
+    footer_disclaimer: "Sin afiliación con Garmin Ltd. Garmin®, Connect IQ™ y fēnix® son marcas de Garmin Ltd. El seguimiento deportivo es solo informativo y no constituye consejo médico.",
+    fmt_summary: "Sintaxis de texto admitida (analizador local, sin IA)",
+    fmt_sets: "series×reps",
+    fmt_rest: "rest 90s",
+    fmt_ss: "superserie",
+    fmt_timed: "tiempo",
+    fmt_bw: "bw",
+    fmt_warmup: "Warmup 10 min",
+    fmt_sample_ru: "Ejemplo RU",
+    fmt_sample_en: "Ejemplo EN",
+    fmt_full_guide: "Guía completa →",
+    toast_json_dl: "✓ JSON descargado",
+    toast_link_copied: "✓ Enlace copiado",
+    toast_imported: "✓ Importado:",
+    toast_loaded_n: "✓ Rutinas cargadas:",
+    toast_enter_code: "Introduce el código de 6 caracteres de tu reloj Garmin",
+    toast_pair_fail: "Error al vincular:",
+    toast_sync_fail: "Error al sincronizar:",
+    toast_share_fail: "Error al compartir:",
     modal_catalog: "Biblioteca de ejercicios",
     search_placeholder: "Buscar ejercicios...",
     custom_ex_placeholder: "Nombre del ejercicio propio...",
@@ -223,6 +283,26 @@ const I18N = {
     sets_short: "séries",
     link_support: "Aide & Configuration",
     link_privacy: "Confidentialité",
+    link_terms: "Conditions & Mentions",
+    footer_disclaimer: "Non affilié à Garmin Ltd. Garmin®, Connect IQ™ et fēnix® sont des marques de Garmin Ltd. Le suivi sportif est purement informatif et ne remplace pas un avis médical.",
+    fmt_summary: "Syntaxe texte prise en charge (analyseur local, sans IA)",
+    fmt_sets: "séries×reps",
+    fmt_rest: "rest 90s",
+    fmt_ss: "superset",
+    fmt_timed: "chrono",
+    fmt_bw: "bw",
+    fmt_warmup: "Warmup 10 min",
+    fmt_sample_ru: "Exemple RU",
+    fmt_sample_en: "Exemple EN",
+    fmt_full_guide: "Guide complet →",
+    toast_json_dl: "✓ JSON téléchargé",
+    toast_link_copied: "✓ Lien copié",
+    toast_imported: "✓ Importé :",
+    toast_loaded_n: "✓ Séances chargées :",
+    toast_enter_code: "Saisissez le code à 6 caractères de votre montre Garmin",
+    toast_pair_fail: "Échec de l'appairage :",
+    toast_sync_fail: "Échec de la synchro :",
+    toast_share_fail: "Échec du partage :",
     modal_catalog: "Bibliothèque d'exercices",
     search_placeholder: "Rechercher un exercice...",
     custom_ex_placeholder: "Nom de l'exercice perso...",
@@ -280,6 +360,26 @@ const I18N = {
     sets_short: "сетов",
     link_support: "Помощь и настройка",
     link_privacy: "Политика конфиденциальности",
+    link_terms: "Условия и дисклеймер",
+    footer_disclaimer: "Независимое приложение, не связанное с Garmin Ltd. Garmin®, Connect IQ™ и fēnix® — товарные знаки Garmin Ltd. Тренировочные данные носят информационный характер и не являются медицинской рекомендацией.",
+    fmt_summary: "Поддерживаемый формат текста (локальный парсер, без ИИ)",
+    fmt_sets: "сеты×повт.",
+    fmt_rest: "отдых 90с",
+    fmt_ss: "суперсет",
+    fmt_timed: "таймер",
+    fmt_bw: "собств.",
+    fmt_warmup: "Разминка 10 мин",
+    fmt_sample_ru: "Пример RU",
+    fmt_sample_en: "Пример EN",
+    fmt_full_guide: "Полная инструкция →",
+    toast_json_dl: "✓ JSON скачан",
+    toast_link_copied: "✓ Ссылка скопирована",
+    toast_imported: "✓ Импортировано:",
+    toast_loaded_n: "✓ Загружено тренировок:",
+    toast_enter_code: "Введите 6-значный код с экрана часов Garmin",
+    toast_pair_fail: "Ошибка привязки:",
+    toast_sync_fail: "Ошибка синхронизации:",
+    toast_share_fail: "Ошибка создания ссылки:",
     modal_catalog: "Каталог упражнений",
     search_placeholder: "Поиск упражнений...",
     custom_ex_placeholder: "Название своего упражнения...",
@@ -337,6 +437,26 @@ const I18N = {
     sets_short: "serii",
     link_support: "Pomoc i konfiguracja",
     link_privacy: "Polityka prywatności",
+    link_terms: "Regulamin i zastrzeżenia",
+    footer_disclaimer: "Niezależna aplikacja, niepowiązana z Garmin Ltd. Garmin®, Connect IQ™ i fēnix® są znakami towarowymi Garmin Ltd. Śledzenie treningu ma charakter wyłącznie informacyjny i nie jest poradą medyczną.",
+    fmt_summary: "Obsługiwana składnia tekstu (lokalny parser, bez AI)",
+    fmt_sets: "serie×powt.",
+    fmt_rest: "rest 90s",
+    fmt_ss: "superseria",
+    fmt_timed: "na czas",
+    fmt_bw: "bw",
+    fmt_warmup: "Rozgrzewka 10 min",
+    fmt_sample_ru: "Przykład RU",
+    fmt_sample_en: "Przykład EN",
+    fmt_full_guide: "Pełna instrukcja →",
+    toast_json_dl: "✓ Pobrano JSON",
+    toast_link_copied: "✓ Skopiowano link",
+    toast_imported: "✓ Zaimportowano:",
+    toast_loaded_n: "✓ Wczytano treningi:",
+    toast_enter_code: "Wpisz 6-znakowy kod z ekranu zegarka Garmin",
+    toast_pair_fail: "Błąd parowania:",
+    toast_sync_fail: "Błąd synchronizacji:",
+    toast_share_fail: "Błąd udostępniania:",
     modal_catalog: "Katalog ćwiczeń",
     search_placeholder: "Szukaj ćwiczeń...",
     custom_ex_placeholder: "Nazwa własnego ćwiczenia...",
@@ -518,7 +638,7 @@ function renderEditor() {
   w.exercises.forEach((ex, i) => {
     // Self-heal exercise name if missing (e.g. from catalog-only JSON bundles)
     if (!ex.name || !String(ex.name).trim()) {
-      const catMatch = DEFAULT_CATALOG.find((c) => c.id === ex.id);
+      const catMatch = WEB_CATALOG.find((c) => c.id === ex.id);
       ex.name = catMatch ? localizedCatName(catMatch) : (ex.id || "Exercise");
     }
     const card = document.createElement("div");
@@ -850,7 +970,7 @@ function hydrateWorkouts(workouts, catalog) {
   return workouts.map((w) => ({
     ...w,
     exercises: (Array.isArray(w.exercises) ? w.exercises : []).map((ex) => {
-      const cat = byId.get(ex.id) || DEFAULT_CATALOG.find((c) => c.id === ex.id);
+      const cat = byId.get(ex.id) || WEB_CATALOG.find((c) => c.id === ex.id);
       return {
         ...ex,
         name: ex.name || (cat ? cat.name : ex.id || "Exercise"),
@@ -886,7 +1006,7 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     saveState();
     importModal.close();
     renderAll();
-    showToast(`✓ Imported: ${importedLabel}`, "success");
+    showToast(`${(I18N[state.lang] || I18N.en).toast_imported} ${importedLabel}`, "success");
   } catch (err) {
     importErr.textContent = err.message;
     importErr.classList.remove("hidden");
@@ -904,7 +1024,7 @@ document.getElementById("btnExportJson").addEventListener("click", () => {
   a.download = "strength-hud-schedule.json";
   a.click();
   flashButton(btn);
-  showToast("✓ JSON downloaded", "info");
+  showToast((I18N[state.lang] || I18N.en).toast_json_dl, "info");
 });
 
 // Toast & button feedback helpers
@@ -1004,7 +1124,7 @@ document.querySelectorAll("#moreActionsMenu .menu-item").forEach((el) => {
 async function claimPairCode(rawCode) {
   const cleanCode = String(rawCode || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (cleanCode.length < 6) {
-    showToast("Enter the 6-character code from your Garmin watch", "error");
+    showToast((I18N[state.lang] || I18N.en).toast_enter_code, "error");
     return;
   }
   const btn = document.getElementById("btnClaimPair");
@@ -1038,7 +1158,7 @@ async function claimPairCode(rawCode) {
     flashButton(btn);
     showToast(okMsg, "success");
   } catch (err) {
-    showToast(`Pairing failed: ${err.message}`, "error");
+    showToast(`${(I18N[state.lang] || I18N.en).toast_pair_fail} ${err.message}`, "error");
   } finally {
     btn.classList.remove("is-loading");
     btn.disabled = false;
@@ -1152,7 +1272,7 @@ document.getElementById("btnPublishSync").addEventListener("click", async () => 
       document.getElementById("pairCodeInput").focus();
     }
   } catch (err) {
-    showToast(`Sync failed: ${err.message}`, "error");
+    showToast(`${(I18N[state.lang] || I18N.en).toast_sync_fail} ${err.message}`, "error");
   } finally {
     btn.classList.remove("is-loading");
     btn.disabled = false;
@@ -1171,7 +1291,7 @@ document.getElementById("btnShareLink").addEventListener("click", async () => {
     flashButton(btn, "✓ OK");
     showToast(dict.share_ok, "success");
   } catch (err) {
-    showToast(`Share failed: ${err.message}`, "error");
+    showToast(`${(I18N[state.lang] || I18N.en).toast_share_fail} ${err.message}`, "error");
   } finally {
     btn.classList.remove("is-loading");
     btn.disabled = false;
@@ -1184,7 +1304,7 @@ document.getElementById("btnCopyShare").addEventListener("click", () => {
   if (href) {
     navigator.clipboard?.writeText(href).catch(() => {});
     flashButton(btn, "✓");
-    showToast("✓ Link copied", "info");
+    showToast((I18N[state.lang] || I18N.en).toast_link_copied, "info");
   }
 });
 
@@ -1212,7 +1332,7 @@ async function checkUrlParams() {
       saveState();
       history.replaceState({}, "", "/");
       renderAll();
-      showToast(`✓ Loaded ${state.workouts.length} workouts`, "success");
+      showToast(`${(I18N[state.lang] || I18N.en).toast_loaded_n} ${state.workouts.length}`, "success");
     }
   } catch {}
 }

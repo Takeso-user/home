@@ -4,59 +4,58 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Support &amp; Setup Guide — Strength HUD</title>
-  <link rel="stylesheet" href="/styles.css?v=2.5" />
+  <link rel="stylesheet" href="/styles.css?v=2.6" />
 </head>
 <body>
   <main class="layout doc-layout">
     <article class="panel doc-article">
       <div class="doc-top-nav">
-        <a href="/">← Back to Strength HUD</a>
+        <a href="/" data-doc-i18n="nav_back">← Back to Strength HUD</a>
         <nav>
-          <a href="/privacy">Privacy Policy</a>
-          <a href="/terms">Terms &amp; Disclaimer</a>
+          <a href="/privacy" data-doc-i18n="nav_privacy">Privacy Policy</a>
+          <a href="/terms" data-doc-i18n="nav_terms">Terms &amp; Disclaimer</a>
+          <select id="docLangSelect" class="lang-select" aria-label="Language">
+            <option value="en">EN</option>
+            <option value="de">DE</option>
+            <option value="es">ES</option>
+            <option value="fr">FR</option>
+            <option value="pl">PL</option>
+            <option value="ru">RU</option>
+          </select>
         </nav>
       </div>
 
-      <h1>Support, Setup &amp; Format Guide</h1>
-      <p class="muted">Garmin Connect IQ Watch App · iOS &amp; Android Companion · Zero-Install Web Companion</p>
+      <h1 data-doc-i18n="sup_title">Support, Setup &amp; Format Guide</h1>
+      <p class="muted" data-doc-i18n="sup_sub">Garmin Connect IQ Watch App · iOS &amp; Android Companion · Zero-Install Web Companion</p>
 
-      <h2>1. Quick Setup (Zero-Install Web Companion)</h2>
+      <h2 data-doc-i18n="sup_h1">1. Quick Setup (Zero-Install Web Companion)</h2>
       <ol>
-        <li>Install <strong>Strength HUD</strong> on your Garmin watch from the Connect IQ Store.</li>
-        <li>Open Strength HUD on your watch and <strong>hold the middle-left <code>UP</code> button for 1 second</strong> to open <strong>MENU</strong> (or tap <code>MENU: Options</code> at the bottom of the screen).</li>
-        <li>Select <strong>Pair Watch</strong> — scan the QR code with your phone camera, or type the 6-character code at <a href="/">strengthhud.link</a>.</li>
-        <li>Create or import your workouts on the web and click <strong>Push Plans to Watch</strong>.</li>
-        <li>On your watch, hold <strong><code>UP</code> (MENU) → Sync Plan</strong>. Your workouts are now stored offline on the watch!</li>
+        <li data-doc-html="sup_s1">Install <strong>Strength HUD</strong> on your Garmin watch from the Connect IQ Store.</li>
+        <li data-doc-html="sup_s2">Open Strength HUD on your watch and <strong>hold the middle-left <code>UP</code> button for 1 second</strong> to open <strong>MENU</strong>.</li>
+        <li data-doc-html="sup_s3">Select <strong>Pair Watch</strong> — scan the QR code with your phone camera, or enter the 6-character code at <a href="/">strengthhud.link</a>.</li>
+        <li data-doc-html="sup_s4">Create or import your workouts on the web and click <strong>Push Plans to Watch</strong>.</li>
+        <li data-doc-html="sup_s5">On your watch, hold <strong><code>UP</code> (MENU) → Sync Plan</strong>.</li>
       </ol>
 
-      <h2>2. Text Import Format Cheat-Sheet</h2>
-      <p>The built-in text importer runs locally in your browser (instant, offline, no AI required). Put <strong>one exercise per line</strong> with a <strong><code>sets x reps</code></strong> pattern (<code>x</code>, Cyrillic <code>х</code>, or <code>×</code>):</p>
-      <pre class="doc-code">Day 1: Back &amp; Arms          ← 1st line without "x" = Workout Title
-Warmup 10 min               ← Optional cardio warm-up (EN/RU/PL)
-Lat Pulldown 4x15 50kg rest 90s
-1-Arm DB Row 4x12 18kg
-A1. Lateral Raise 3x15 8kg  ← A1/A2 = Superset A
-A2. Triceps Pushdown 3x15 20kg
-Plank Hold 3x60s            ← "s / sec / сек" = Timed hold
-Burpees 4x10 bw             ← "bw / собств" = Bodyweight
-Cooldown 15 min             ← Optional cardio cool-down</pre>
-      <p class="muted">You can also upload binary <strong>Garmin <code>.FIT</code> workout files</strong> or <strong><code>.JSON</code></strong> schedules directly in the Import modal.</p>
+      <h2 data-doc-i18n="sup_h2">2. Text Import Format Cheat-Sheet</h2>
+      <p data-doc-html="sup_fmt_p">The text importer runs locally in your browser (instant, offline, no AI required).</p>
+      <pre class="doc-code" data-doc-i18n="sup_code"></pre>
+      <p class="muted" data-doc-html="sup_fmt_note">You can also upload binary Garmin .FIT or .JSON files.</p>
 
-      <h2>3. Watch Controls (Fenix 7 / 7X / 8 / Epix / Forerunner)</h2>
+      <h2 data-doc-i18n="sup_h3">3. Watch Controls (Fenix / Epix / Forerunner)</h2>
       <ul>
-        <li><strong><code>START</code> (top-right):</strong> Start set, finish set, or skip remaining warm-up / transition rest early.</li>
-        <li><strong><code>UP</code> / <code>DOWN</code> (left):</strong> Adjust weight before a set (<code>±1 / ±2.5 kg</code>) or fix reps (<code>±1</code>) right on the rest screen without opening a menu.</li>
-        <li><strong><code>BACK</code> (bottom-right) or hold <code>UP</code> (MENU):</strong> Open live controls — <em>Pause</em>, <em>Restart Set</em>, <em>Undo / Redo Set</em>, <em>Edit Exercise</em>, <em>Switch Machine</em>, <em>Discard</em>, or <em>Finish &amp; Save</em>.</li>
+        <li data-doc-html="sup_c1"></li>
+        <li data-doc-html="sup_c2"></li>
+        <li data-doc-html="sup_c3"></li>
       </ul>
 
-      <h2>4. FAQ: Garmin Connect FIT Recording &amp; Muscle Map</h2>
-      <p class="muted">
-        Strength HUD records native Garmin Strength FIT activities (heart rate, calories, duration, Training Load, and 8 custom FitContributor lap metrics: reps, working weight, set duration, rest duration, and total volume). Because Garmin Connect IQ SDK does not allow third-party watch apps to write native Muscle Map tables directly into Garmin Connect, per-exercise workout logs and CSV exports are available in the Web &amp; Mobile Companions.
-      </p>
-
-      <h2>5. Contact &amp; Legal</h2>
-      <p>For bug reports, feature requests, or data deletion requests, contact us via the Developer Contact link on the Garmin Connect IQ Store listing.</p>
+      <h2 data-doc-i18n="sup_h4">4. FAQ: Garmin Connect FIT Recording &amp; Muscle Map</h2>
+      <p class="muted" data-doc-i18n="sup_faq"></p>
     </article>
   </main>
+  <script type="module">
+    import { initDocsI18n } from "/docs-i18n.mjs?v=2.6";
+    initDocsI18n();
+  </script>
 </body>
 </html>

@@ -4,50 +4,52 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Terms of Use &amp; Disclaimer — Strength HUD</title>
-  <link rel="stylesheet" href="/styles.css?v=2.5" />
+  <link rel="stylesheet" href="/styles.css?v=2.6" />
 </head>
 <body>
   <main class="layout doc-layout">
     <article class="panel doc-article">
       <div class="doc-top-nav">
-        <a href="/">← Back to Strength HUD</a>
+        <a href="/" data-doc-i18n="nav_back">← Back to Strength HUD</a>
         <nav>
-          <a href="/support">Support &amp; Guide</a>
-          <a href="/privacy">Privacy Policy</a>
+          <a href="/support" data-doc-i18n="nav_support">Support &amp; Guide</a>
+          <a href="/privacy" data-doc-i18n="nav_privacy">Privacy Policy</a>
+          <select id="docLangSelect" class="lang-select" aria-label="Language">
+            <option value="en">EN</option>
+            <option value="de">DE</option>
+            <option value="es">ES</option>
+            <option value="fr">FR</option>
+            <option value="pl">PL</option>
+            <option value="ru">RU</option>
+          </select>
         </nav>
       </div>
 
-      <h1>Terms of Use &amp; Health Disclaimer</h1>
-      <p class="muted">Effective date: December 26, 2026 · App ID: <code>pl.sergiuszmalcew.strengthhud</code></p>
+      <h1 data-doc-i18n="trm_title">Terms of Use &amp; Health Disclaimer</h1>
+      <p class="muted" data-doc-html="trm_sub">Effective date: December 26, 2026</p>
 
       <div class="callout warn">
-        <strong>Health &amp; Fitness Disclaimer (Important)</strong>
-        <p>Strength HUD is a workout timer and logging tool provided strictly for informational and personal fitness tracking purposes. It is <strong>not a medical device</strong> and does not provide medical advice, diagnosis, or treatment. Always consult a qualified physician before beginning any strength training program, and stop exercising immediately if you feel pain, dizziness, or discomfort. You assume full responsibility for your training weights, form, and physical safety.</p>
+        <strong data-doc-i18n="trm_warn_t">Health &amp; Fitness Disclaimer (Important)</strong>
+        <p data-doc-html="trm_warn_p"></p>
       </div>
 
-      <h2>1. Acceptance of Terms</h2>
-      <p>By installing or using the Strength HUD watch application, mobile companion apps (iOS / Android), or the Strength HUD Web Companion (<code>strengthhud.link</code>), you agree to these Terms of Use.</p>
+      <h2 data-doc-i18n="trm_h1">1. Trademark &amp; Non-Affiliation Notice</h2>
+      <p data-doc-html="trm_p1"></p>
 
-      <h2>2. Trademark &amp; Non-Affiliation Notice</h2>
-      <p>Strength HUD is an independent third-party application and is <strong>not affiliated with, endorsed by, or sponsored by Garmin Ltd.</strong> or its subsidiaries. Garmin®, Connect IQ™, Garmin Connect™, fēnix®, epix™, Forerunner®, Venu®, Enduro™, and MARQ® are registered trademarks of Garmin Ltd.</p>
-
-      <h2>3. Free Tier, Trial &amp; Lifetime Pro</h2>
+      <h2 data-doc-i18n="trm_h2">2. Free Tier, Trial &amp; Lifetime Pro</h2>
       <ul>
-        <li>The Web, iOS, and Android companion apps are free to use.</li>
-        <li>Built-in workout templates, Free Gym mode, timers, rep counting, and native FIT recording on the watch are free.</li>
-        <li>Custom synced workout plans include a free trial (3 custom runs) followed by an optional one-time <strong>Lifetime Pro</strong> unlock bound to your watch hardware identifier.</li>
-        <li>Purchases are processed by our payment provider or the respective app store, subject to applicable consumer refund rights.</li>
+        <li data-doc-i18n="trm_b1"></li>
+        <li data-doc-i18n="trm_b2"></li>
+        <li data-doc-i18n="trm_b3"></li>
       </ul>
 
-      <h2>4. User-Created Content &amp; Cloud Sync</h2>
-      <p>You retain full ownership of the workout plans and logs you create or import. When you publish a share link or push plans to your paired watch workspace, you grant us a limited technical license to store and transmit that JSON payload solely to deliver synchronization to your devices.</p>
-
-      <h2>5. Limitation of Liability</h2>
-      <p>The software is provided <em>"AS IS"</em> without warranty of any kind. We are not liable for missed rep counts, sensor inaccuracies, Bluetooth interruptions, data loss, or physical injury resulting from exercise.</p>
-
-      <h2>6. Contact</h2>
-      <p>Questions about these Terms or refund/data requests can be submitted via the <a href="/support">Support page</a>.</p>
+      <h2 data-doc-i18n="trm_h3">3. Limitation of Liability</h2>
+      <p data-doc-html="trm_p3"></p>
     </article>
   </main>
+  <script type="module">
+    import { initDocsI18n } from "/docs-i18n.mjs?v=2.6";
+    initDocsI18n();
+  </script>
 </body>
 </html>

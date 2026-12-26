@@ -4,76 +4,66 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Privacy Policy — Strength HUD</title>
-  <link rel="stylesheet" href="/styles.css?v=2.5" />
+  <link rel="stylesheet" href="/styles.css?v=2.6" />
 </head>
 <body>
   <main class="layout doc-layout">
     <article class="panel doc-article">
       <div class="doc-top-nav">
-        <a href="/">← Back to Strength HUD</a>
+        <a href="/" data-doc-i18n="nav_back">← Back to Strength HUD</a>
         <nav>
-          <a href="/support">Support &amp; Guide</a>
-          <a href="/terms">Terms &amp; Disclaimer</a>
+          <a href="/support" data-doc-i18n="nav_support">Support &amp; Guide</a>
+          <a href="/terms" data-doc-i18n="nav_terms">Terms &amp; Disclaimer</a>
+          <select id="docLangSelect" class="lang-select" aria-label="Language">
+            <option value="en">EN</option>
+            <option value="de">DE</option>
+            <option value="es">ES</option>
+            <option value="fr">FR</option>
+            <option value="pl">PL</option>
+            <option value="ru">RU</option>
+          </select>
         </nav>
       </div>
 
-      <h1>Privacy Policy — Strength HUD</h1>
-      <p class="muted">Effective date: December 26, 2026 · App ID: <code>pl.sergiuszmalcew.strengthhud</code> · GDPR &amp; Store Compliant</p>
+      <h1 data-doc-i18n="priv_title">Privacy Policy — Strength HUD</h1>
+      <p class="muted" data-doc-html="priv_sub">Effective date: December 26, 2026 · App ID: <code>pl.sergiuszmalcew.strengthhud</code></p>
 
-      <h2>1. Privacy-First Architecture</h2>
-      <p>Strength HUD is built <strong>offline-first</strong>. You can train without creating an account, and we never sell, rent, or share your data with advertisers or data brokers.</p>
+      <h2 data-doc-i18n="priv_h1">1. Privacy-First Architecture</h2>
+      <p data-doc-html="priv_p1"></p>
 
-      <h2>2. Data We Process (Store Data Safety Summary)</h2>
+      <h2 data-doc-i18n="priv_h2">2. Data We Process (Store Data Safety Summary)</h2>
       <div class="doc-table-wrap">
         <table class="doc-table">
           <thead>
             <tr>
-              <th>Data Type</th>
-              <th>Purpose</th>
-              <th>Where Stored</th>
+              <th data-doc-i18n="priv_th1">Data Type</th>
+              <th data-doc-i18n="priv_th2">Purpose</th>
+              <th data-doc-i18n="priv_th3">Where Stored</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td>Workout templates &amp; weights</td>
-              <td>Display exercises &amp; timers on your watch</td>
-              <td>Locally on watch/browser; optionally synced to our cloud workspace when you click Push/Share</td>
-            </tr>
-            <tr>
-              <td>Watch Hardware ID (anonymous hash)</td>
-              <td>Pair your watch via QR code &amp; verify Lifetime Pro license</td>
-              <td>Our sync server (<code>strengthhud.link</code>) only if you pair your watch</td>
-            </tr>
-            <tr>
-              <td>Completed set logs (sets, reps, kg)</td>
-              <td>Workout History view &amp; CSV export</td>
-              <td>Locally on watch/phone; synced to your paired workspace if enabled</td>
-            </tr>
-            <tr>
-              <td>Bluetooth (BLE) events</td>
-              <td>Live headphone voice coaching &amp; plan sync</td>
-              <td>Transmitted locally between your watch and phone only</td>
-            </tr>
+            <tr><td data-doc-i18n="priv_r1c1"></td><td data-doc-i18n="priv_r1c2"></td><td data-doc-i18n="priv_r1c3"></td></tr>
+            <tr><td data-doc-i18n="priv_r2c1"></td><td data-doc-i18n="priv_r2c2"></td><td data-doc-i18n="priv_r2c3"></td></tr>
+            <tr><td data-doc-i18n="priv_r3c1"></td><td data-doc-i18n="priv_r3c2"></td><td data-doc-i18n="priv_r3c3"></td></tr>
+            <tr><td data-doc-i18n="priv_r4c1"></td><td data-doc-i18n="priv_r4c2"></td><td data-doc-i18n="priv_r4c3"></td></tr>
           </tbody>
         </table>
       </div>
 
-      <h2>3. Data We Never Collect</h2>
+      <h2 data-doc-i18n="priv_h3">3. Data We Never Collect</h2>
       <ul>
-        <li>We <strong>never</strong> ask for or store your Garmin Connect username or password.</li>
-        <li>We <strong>never</strong> collect GPS location, contacts, microphone audio, or advertising IDs.</li>
-        <li>Native heart rate and FIT activity files recorded on your Garmin watch remain strictly inside your Garmin Connect account.</li>
+        <li data-doc-html="priv_n1"></li>
+        <li data-doc-html="priv_n2"></li>
+        <li data-doc-html="priv_n3"></li>
       </ul>
 
-      <h2>4. Data Retention &amp; Deletion (GDPR / CCPA)</h2>
-      <ul>
-        <li><strong>Local data:</strong> Delete at any time by clearing browser storage or uninstalling the watch/mobile app.</li>
-        <li><strong>Cloud sync data:</strong> Unpaired temporary share codes expire automatically. To request immediate deletion of any paired workspace or optional backup, contact us via the <a href="/support">Support page</a> with your Watch ID or Workspace ID.</li>
-      </ul>
-
-      <h2>5. Third-Party Infrastructure</h2>
-      <p>Optional cloud sync is hosted on Railway / Cloudflare R2 over HTTPS (TLS). If you purchase Lifetime Pro, payment details are processed solely by the payment processor / app store — we never see your credit card number.</p>
+      <h2 data-doc-i18n="priv_h4">4. Data Deletion (GDPR / CCPA)</h2>
+      <p data-doc-i18n="priv_d1"></p>
     </article>
   </main>
+  <script type="module">
+    import { initDocsI18n } from "/docs-i18n.mjs?v=2.6";
+    initDocsI18n();
+  </script>
 </body>
 </html>
