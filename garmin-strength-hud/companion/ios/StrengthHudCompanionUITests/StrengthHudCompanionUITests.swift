@@ -77,11 +77,23 @@ final class StrengthHudCompanionUITests: XCTestCase {
         XCTAssertTrue(addBtn.waitForExistence(timeout: 5))
     }
 
-    // 3. Edit an existing workout and cancel cleanly
+    // 3. Edit an existing workout and cancel cleanly (language-independent)
     func test03_EditExistingWorkoutAndCancel() throws {
-        let firstPlan = app.staticTexts["Full Body A"]
-        XCTAssertTrue(firstPlan.waitForExistence(timeout: 8), "Default plan 'Full Body A' must be visible")
-        firstPlan.tap()
+        XCTAssertTrue(app.buttons["workouts_add_button"].waitForExistence(timeout: 8))
+        var planTarget = app.descendants(matching: .any)["workout_plan_title_0"].firstMatch
+        if !planTarget.waitForExistence(timeout: 3) {
+            planTarget = app.descendants(matching: .any)["workout_plan_row_0"].firstMatch
+        }
+        if !planTarget.exists {
+            // Seed a workout if device store is currently empty
+            app.buttons["workouts_add_button"].tap()
+            let saveBtn = app.buttons["editor_save_button"]
+            XCTAssertTrue(saveBtn.waitForExistence(timeout: 5))
+            saveBtn.tap()
+            planTarget = app.descendants(matching: .any)["workout_plan_row_0"].firstMatch
+        }
+        XCTAssertTrue(planTarget.waitForExistence(timeout: 6), "Workout row must be visible")
+        planTarget.tap()
 
         let titleField = app.textFields["editor_title_field"]
         XCTAssertTrue(titleField.waitForExistence(timeout: 5), "Editor must open for existing workout")

@@ -25,12 +25,13 @@ struct WorkoutsTabView: View {
                         .padding(.vertical, 24)
                 } else {
                     Section {
-                        ForEach(store.plans) { plan in
+                        ForEach(Array(store.plans.enumerated()), id: \.element.id) { idx, plan in
                             Button {
                                 editingPlan = plan
                             } label: {
-                                WorkoutPlanRow(plan: plan, unitPref: store.unitPref, lang: store.appLanguage.resolvedCode)
+                                WorkoutPlanRow(plan: plan, rowIndex: idx, unitPref: store.unitPref, lang: store.appLanguage.resolvedCode)
                             }
+                            .accessibilityIdentifier("workout_plan_row_\(idx)")
                             .swipeActions(edge: .trailing) {
                                 Button(role: .destructive) {
                                     if let idx = store.plans.firstIndex(where: { $0.id == plan.id }) {
@@ -152,6 +153,7 @@ struct WorkoutsTabView: View {
 
 private struct WorkoutPlanRow: View {
     let plan: WorkoutPlan
+    let rowIndex: Int
     let unitPref: WeightUnitPref
     let lang: String
 
@@ -161,6 +163,7 @@ private struct WorkoutPlanRow: View {
                 Text(plan.title)
                     .font(.headline)
                     .foregroundColor(.white)
+                    .accessibilityIdentifier("workout_plan_title_\(rowIndex)")
                 Spacer()
                 Text(String(format: NSLocalizedString("workouts.exercises_count", comment: ""), plan.exercises.count, plan.estimatedMinutes))
                     .font(.caption)

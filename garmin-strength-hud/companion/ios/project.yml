@@ -80,6 +80,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: pl.sergiuszmalcew.strengthhud.uitests
         DEVELOPMENT_TEAM: YX94DR995G
         CODE_SIGN_STYLE: Automatic
+        GENERATE_INFOPLIST_FILE: YES
         SWIFT_VERSION: "5.9"
         TEST_TARGET_NAME: StrengthHudCompanion
     dependencies:
