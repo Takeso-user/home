@@ -27,6 +27,11 @@ targets:
     deploymentTarget: "16.0"
     sources:
       - path: StrengthHudCompanion
+        excludes:
+          - Resources/ExerciseMedia
+      - path: StrengthHudCompanion/Resources/ExerciseMedia
+        type: folder
+        buildPhase: resources
     info:
       path: StrengthHudCompanion/Info.plist
       properties:

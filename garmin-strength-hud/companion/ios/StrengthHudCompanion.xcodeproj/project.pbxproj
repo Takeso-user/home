@@ -8,7 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		12347F784DFE2A5FF8D17E94 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37882525EB3FF2017D9069B6 /* ContentView.swift */; };
+		22CC80E90A14BC9232421B31 /* ExerciseVisualsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC1D1807816B5D319C42163C /* ExerciseVisualsView.swift */; };
 		5A9C1B01E9E77AE7589792B7 /* GarminCompanionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97CBA5F017241C3E6DF8B392 /* GarminCompanionManager.swift */; };
+		68A62665653DC198EFD97842 /* ExerciseMedia in Resources */ = {isa = PBXBuildFile; fileRef = 52CA4559E65FCE91B0D7543C /* ExerciseMedia */; };
 		6C1048820756C1369DA84C82 /* StrengthHudCompanionUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D585806C91E71FDEDB07A54 /* StrengthHudCompanionUITests.swift */; };
 		6E16105BD93942503BF11215 /* StrengthHudCore in Frameworks */ = {isa = PBXBuildFile; productRef = ACFBE0625B9B590FD1E89BFE /* StrengthHudCore */; };
 		7D5BB1A1D1AB8EF562B58A11 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 536A38A9D2E44BDDDA3CB227 /* PrivacyInfo.xcprivacy */; };
@@ -42,6 +44,7 @@
 		4B57AB243F3EB129AA0EA39C /* HistoryTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryTabView.swift; sourceTree = "<group>"; };
 		4C5F051C48FF1D4EF07E80D7 /* StrengthHudCompanion.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = StrengthHudCompanion.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4DFBCE9B735D441F196F8759 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		52CA4559E65FCE91B0D7543C /* ExerciseMedia */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ExerciseMedia; path = StrengthHudCompanion/Resources/ExerciseMedia; sourceTree = SOURCE_ROOT; };
 		536A38A9D2E44BDDDA3CB227 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		58E913B45B8A8A56B73F5108 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		5AD7E51AEAFB73BA4EF68FEA /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = pl.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -55,6 +58,7 @@
 		C667DCBA2E9E5EFA01E06E67 /* VoiceSpeaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSpeaker.swift; sourceTree = "<group>"; };
 		D7E2F1FBC6A9B59D64533D75 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E2757E43B6AF082D76E3A990 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
+		EC1D1807816B5D319C42163C /* ExerciseVisualsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseVisualsView.swift; sourceTree = "<group>"; };
 		EE99576DF76A31BC9A51C212 /* WorkoutsTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutsTabView.swift; sourceTree = "<group>"; };
 		F6B767A1AF94EB9EE5CE011B /* QRCodeScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeScannerView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -76,6 +80,7 @@
 			isa = PBXGroup;
 			children = (
 				37882525EB3FF2017D9069B6 /* ContentView.swift */,
+				EC1D1807816B5D319C42163C /* ExerciseVisualsView.swift */,
 				4B57AB243F3EB129AA0EA39C /* HistoryTabView.swift */,
 				F6B767A1AF94EB9EE5CE011B /* QRCodeScannerView.swift */,
 				18F0194CADD03CACFFCE84C8 /* WatchVoiceTabView.swift */,
@@ -120,6 +125,7 @@
 		599FB09264935CFA339BD08E = {
 			isa = PBXGroup;
 			children = (
+				52CA4559E65FCE91B0D7543C /* ExerciseMedia */,
 				AC337E62C56A5C4520723FC8 /* Packages */,
 				06D3F6FB1D1CDDDC4513E04E /* StrengthHudCompanion */,
 				DD8E685160F1E22E92BDC4F8 /* StrengthHudCompanionUITests */,
@@ -248,6 +254,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F3B127BDAFDE82BEFE487353 /* Assets.xcassets in Resources */,
+				68A62665653DC198EFD97842 /* ExerciseMedia in Resources */,
 				84C295A7284EE17A2F23F72B /* Localizable.strings in Resources */,
 				7D5BB1A1D1AB8EF562B58A11 /* PrivacyInfo.xcprivacy in Resources */,
 			);
@@ -261,6 +268,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				12347F784DFE2A5FF8D17E94 /* ContentView.swift in Sources */,
+				22CC80E90A14BC9232421B31 /* ExerciseVisualsView.swift in Sources */,
 				5A9C1B01E9E77AE7589792B7 /* GarminCompanionManager.swift in Sources */,
 				D6156012A3CF0320E9427A27 /* HistoryTabView.swift in Sources */,
 				83A58EBE679077C69745C275 /* QRCodeScannerView.swift in Sources */,

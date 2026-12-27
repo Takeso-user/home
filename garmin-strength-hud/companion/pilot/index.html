@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Strength HUD — Exercise Visuals Pilot (Style A vs Style B + Muscle Map)</title>
+  <style>
+    :root {
+      --bg: #0a0c0f;
+      --panel: #14181f;
+      --panel-2: #1c222d;
+      --border: #2a3342;
+      --text: #f3f6fa;
+      --muted: #9aa7b8;
+      --cyan: #00bbff;
+      --green: #00dd66;
+      --red: #ff4455;
+      --amber: #ffaa00;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1320px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0 0 4px; font-size: 1.5rem; }
+    .sub { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .toolbar { display: flex; gap: 10px; align-items: center; }
+    .pill {
+      display: inline-flex;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .pill button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 7px 13px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .pill button.active {
+      background: var(--cyan);
+      color: #000;
+    }
+
+    .ex-section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .ex-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .ex-title { margin: 0; font-size: 1.25rem; }
+    .ex-subtitle { color: var(--cyan); font-size: 0.85rem; font-weight: 600; }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 960px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(0, 187, 255, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 187, 255, 0.35);
+    }
+    .badge.green {
+      background: rgba(0, 221, 102, 0.14);
+      color: var(--green);
+      border-color: rgba(0, 221, 102, 0.35);
+    }
+    .badge.red {
+      background: rgba(255, 68, 85, 0.14);
+      color: var(--red);
+      border-color: rgba(255, 68, 85, 0.35);
+    }
+    .meta { font-size: 0.78rem; color: var(--muted); }
+
+    .stage {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #14181f;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #222a38;
+      position: relative;
+    }
+    .stage img, .stage canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .muscle-map-svg {
+      width: 96%;
+      height: 96%;
+      display: block;
+    }
+
+    .muscle-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .m-chip {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .m-chip.primary {
+      background: rgba(255, 68, 85, 0.18);
+      color: #ff7a87;
+      border: 1px solid rgba(255, 68, 85, 0.45);
+    }
+    .m-chip.secondary {
+      background: rgba(255, 170, 0, 0.14);
+      color: #ffc54d;
+      border: 1px solid rgba(255, 170, 0, 0.38);
+    }
+
+    /* Realistic Catalog Row Preview (how it looks inside the actual app) */
+    .catalog-preview {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+    .catalog-preview-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    .mini-rows {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 720px) { .mini-rows { grid-template-columns: 1fr; } }
+    .mini-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+    .mini-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      background: #14181f;
+      border: 1px solid #2b3545;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .mini-thumb img, .mini-thumb canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .mini-info { flex: 1; min-width: 0; }
+    .mini-info strong { display: block; font-size: 0.94rem; }
+    .mini-info span { display: block; font-size: 0.78rem; color: var(--muted); }
+    .mini-muscle {
+      width: 58px;
+      height: 60px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Strength HUD — Пилот визуала упражнений</h1>
+        <p class="sub">Сравнение Стиля A (AI-иллюстрации WebP) vs Стиля B (60fps Вектор) + Анатомическая карта мышц</p>
+      </div>
+      <div class="toolbar">
+        <div class="pill" id="langSwitch">
+          <button data-lang="ru" class="active">RU</button>
+          <button data-lang="en">EN</button>
+          <button data-lang="pl">PL</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="root"></div>
+  </div>
+
+  <script type="module">
+    import { PILOT_MUSCLE_MAP, renderMuscleMapSvg, renderMuscleLegendHtml } from "./muscle-map.mjs";
+    import { mountVectorExercise } from "./vector-anim.mjs";
+
+    const EXERCISES = [
+      {
+        id: "seated_row",
+        en: "Seated Cable Row",
+        ru: "Тяга нижнего блока",
+        pl: "Wiosłowanie wyciągiem dolnym",
+        group: { en: "Back · Cable", ru: "Спина · Блочный тренажёр", pl: "Plecy · Wyciąg" },
+        webp: "./ai-webp/seated_row.webp",
+        sizeNote: "31 KB WebP"
+      },
+      {
+        id: "bench_press",
+        en: "Barbell Bench Press",
+        ru: "Жим штанги лёжа",
+        pl: "Wyciskanie sztangi leżąc",
+        group: { en: "Chest · Barbell", ru: "Грудь · Штанга", pl: "Klatka · Sztanga" },
+        webp: "./ai-webp/bench_press.webp",
+        sizeNote: "30 KB WebP"
+      },
+      {
+        id: "barbell_squat",
+        en: "Barbell Back Squat",
+        ru: "Приседания со штангой",
+        pl: "Przysiad ze sztangą",
+        group: { en: "Legs · Barbell", ru: "Ноги · Штанга", pl: "Nogi · Sztanga" },
+        webp: "./ai-webp/barbell_squat.webp",
+        sizeNote: "43 KB WebP"
+      }
+    ];
+
+    let lang = "ru";
+    let cleanups = [];
+
+    function render() {
+      cleanups.forEach((fn) => fn());
+      cleanups = [];
+
+      const root = document.getElementById("root");
+      root.innerHTML = "";
+
+      for (const ex of EXERCISES) {
+        const muscles = PILOT_MUSCLE_MAP[ex.id];
+        const sec = document.createElement("section");
+        sec.className = "ex-section";
+        sec.innerHTML = `
+          <div class="ex-header">
+            <h2 class="ex-title">${ex[lang]}</h2>
+            <span class="ex-subtitle">${ex.group[lang]} · ID: ${ex.id}</span>
+          </div>
+
+          <div class="grid-3">
+            <!-- Style A: AI WebP -->
+            <div class="card">
+              <div class="card-head">
+                <span class="badge">Стиль A · AI WebP</span>
+                <span class="meta">${ex.sizeNote} · 512×512</span>
+              </div>
+              <div class="stage">
+                <img src="${ex.webp}?t=${Date.now()}" alt="${ex[lang]} AI animation" />
+              </div>
+              <div class="meta">Объёмный фитнес-арт (стиль Fitbod / MuscleWiki), покадровая зацикленная WebP-анимация. Работает из коробки на Web, iOS и Android.</div>
+            </div>
+
+            <!-- Style B: 60fps Vector -->
+            <div class="card">
+              <div class="card-head">
+                <span class="badge green">Стиль B · 60fps Вектор</span>
+                <span class="meta">~2 KB JSON · 60 FPS</span>
+              </div>
+              <div class="stage">
+                <canvas class="vec-canvas"></canvas>
+              </div>
+              <div class="meta">Плавный 60fps скелетный вектор со стрелками траектории и пульсацией мышц (стиль Hevy / Garmin). Вес всех 102 упражнений &lt; 300 КБ.</div>
+            </div>
+
+            <!-- Unified Muscle Map -->
+            <div class="card">
+              <div class="card-head">
+                <span class="badge red">Карта мышц · SVG</span>
+                <span class="meta">Primary + Secondary</span>
+              </div>
+              <div class="stage">
+                ${renderMuscleMapSvg({ ...muscles, lang })}
+              </div>
+              ${renderMuscleLegendHtml({ ...muscles, lang })}
+            </div>
+          </div>
+
+          <div class="catalog-preview">
+            <div class="catalog-preview-label">Превью в списке каталога (размер 64×64 при добавлении тренировки)</div>
+            <div class="mini-rows">
+              <div class="mini-row">
+                <div class="mini-thumb"><img src="${ex.webp}" alt="" /></div>
+                <div class="mini-info">
+                  <strong>${ex[lang]}</strong>
+                  <span>Стиль A (AI WebP) · ${ex.group[lang]}</span>
+                </div>
+                <div class="mini-muscle">${renderMuscleMapSvg({ ...muscles, lang, showLabels: false })}</div>
+              </div>
+              <div class="mini-row">
+                <div class="mini-thumb"><canvas class="vec-mini-canvas"></canvas></div>
+                <div class="mini-info">
+                  <strong>${ex[lang]}</strong>
+                  <span>Стиль B (60fps Вектор) · ${ex.group[lang]}</span>
+                </div>
+                <div class="mini-muscle">${renderMuscleMapSvg({ ...muscles, lang, showLabels: false })}</div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        root.appendChild(sec);
+        cleanups.push(mountVectorExercise(sec.querySelector(".vec-canvas"), ex.id));
+        cleanups.push(mountVectorExercise(sec.querySelector(".vec-mini-canvas"), ex.id));
+      }
+    }
+
+    document.getElementById("langSwitch").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-lang]");
+      if (!btn) return;
+      lang = btn.dataset.lang;
+      document.querySelectorAll("#langSwitch button").forEach((b) => b.classList.toggle("active", b === btn));
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

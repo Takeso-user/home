@@ -10,6 +10,7 @@ struct WorkoutEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showLibrary = false
     @State private var editingExerciseIndex: Int? = nil
+    @State private var previewExercise: PlannedExercise? = nil
 
     init(plan: WorkoutPlan, store: WorkoutStore, onSave: @escaping (WorkoutPlan) -> Void) {
         _plan = State(initialValue: plan)
@@ -30,6 +31,7 @@ struct WorkoutEditorView: View {
                     exercises: $plan.exercises,
                     store: store,
                     onEditExercise: { idx in editingExerciseIndex = idx },
+                    onPreviewExercise: { ex in previewExercise = ex },
                     onAddExercise: { showLibrary = true }
                 )
             }
@@ -77,9 +79,18 @@ struct WorkoutEditorView: View {
                 if let idx = editingExerciseIndex, plan.exercises.indices.contains(idx) {
                     ExerciseDetailEditorSheet(
                         exercise: $plan.exercises[idx],
-                        unitPref: store.unitPref
+                        unitPref: store.unitPref,
+                        lang: store.appLanguage.resolvedCode
                     )
                 }
+            }
+            .sheet(item: $previewExercise) { ex in
+                ExercisePreviewSheet(
+                    exerciseId: ex.exerciseId,
+                    title: ex.name,
+                    groupLabel: ex.group,
+                    lang: store.appLanguage.resolvedCode
+                )
             }
         }
     }
@@ -132,40 +143,51 @@ private struct PlanExercisesSection: View {
     @Binding var exercises: [PlannedExercise]
     @ObservedObject var store: WorkoutStore
     let onEditExercise: (Int) -> Void
+    let onPreviewExercise: (PlannedExercise) -> Void
     let onAddExercise: () -> Void
 
     var body: some View {
         Section(LocalizedStringKey("editor.exercises")) {
             ForEach(Array(exercises.enumerated()), id: \.element.id) { idx, ex in
-                Button {
-                    onEditExercise(idx)
-                } label: {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack(spacing: 6) {
-                                Text(ex.name)
-                                    .font(.headline)
-                                    .foregroundColor(.white)
-                                if !ex.supersetId.isEmpty {
-                                    TagBadge(text: "SS \(ex.supersetId)", color: .purple)
-                                }
-                                if ex.warmupSets > 0 {
-                                    TagBadge(text: "+\(ex.warmupSets) WU", color: .blue)
-                                }
-                            }
-                            let goal = ex.timed ? "\(ex.sets)x\(ex.targetSec)s" : "\(ex.sets)x\(ex.reps)"
-                            let w = store.unitPref.formatWeight(ex.weightKg, isBodyweight: ex.bodyweight, lang: store.appLanguage.resolvedCode)
-                            Text("\(goal) · \(w) · Rest \(ex.restSec)s")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.caption)
-                            .foregroundColor(.gray)
+                HStack(spacing: 10) {
+                    Button {
+                        onPreviewExercise(ex)
+                    } label: {
+                        ExerciseThumbnailView(exerciseId: ex.exerciseId, fallbackGroup: ex.group, size: 48)
                     }
+                    .buttonStyle(.plain)
+
+                    Button {
+                        onEditExercise(idx)
+                    } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 4) {
+                                HStack(spacing: 6) {
+                                    Text(ex.name)
+                                        .font(.headline)
+                                        .foregroundColor(.white)
+                                    if !ex.supersetId.isEmpty {
+                                        TagBadge(text: "SS \(ex.supersetId)", color: .purple)
+                                    }
+                                    if ex.warmupSets > 0 {
+                                        TagBadge(text: "+\(ex.warmupSets) WU", color: .blue)
+                                    }
+                                }
+                                let goal = ex.timed ? "\(ex.sets)x\(ex.targetSec)s" : "\(ex.sets)x\(ex.reps)"
+                                let w = store.unitPref.formatWeight(ex.weightKg, isBodyweight: ex.bodyweight, lang: store.appLanguage.resolvedCode)
+                                Text("\(goal) · \(w) · Rest \(ex.restSec)s")
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundColor(.gray)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("editor_exercise_row_\(idx)")
                 }
-                .accessibilityIdentifier("editor_exercise_row_\(idx)")
             }
             .onDelete { offsets in
                 exercises.remove(atOffsets: offsets)
@@ -186,7 +208,9 @@ private struct PlanExercisesSection: View {
 private struct ExerciseDetailEditorSheet: View {
     @Binding var exercise: PlannedExercise
     let unitPref: WeightUnitPref
+    let lang: String
     @Environment(\.dismiss) private var dismiss
+    @State private var showVisualPreview = false
 
     private let supersetOptions = ["", "A", "B", "C", "D"]
 
@@ -194,6 +218,31 @@ private struct ExerciseDetailEditorSheet: View {
         NavigationStack {
             Form {
                 Section {
+                    Button {
+                        showVisualPreview = true
+                    } label: {
+                        HStack(spacing: 12) {
+                            ExerciseThumbnailView(exerciseId: exercise.exerciseId, fallbackGroup: exercise.group, size: 68)
+                            MuscleMapView(
+                                profile: ExerciseMuscleDatabase.profile(for: exercise.exerciseId, fallbackGroup: exercise.group),
+                                lang: lang,
+                                showLabels: false
+                            )
+                            .frame(width: 68, height: 68)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(exercise.name)
+                                    .font(.headline)
+                                    .foregroundColor(.white)
+                                Text(exercise.group)
+                                    .font(.caption)
+                                    .foregroundColor(.cyan)
+                            }
+                            Spacer()
+                            Image(systemName: "info.circle")
+                                .foregroundColor(.cyan)
+                        }
+                    }
+                    .buttonStyle(.plain)
                     TextField("Name", text: $exercise.name)
                 }
 
@@ -252,6 +301,14 @@ private struct ExerciseDetailEditorSheet: View {
                     Button(LocalizedStringKey("editor.done")) { dismiss() }
                 }
             }
+            .sheet(isPresented: $showVisualPreview) {
+                ExercisePreviewSheet(
+                    exerciseId: exercise.exerciseId,
+                    title: exercise.name,
+                    groupLabel: exercise.group,
+                    lang: lang
+                )
+            }
         }
     }
 }
@@ -264,6 +321,7 @@ private struct ExerciseLibrarySheet: View {
     @State private var searchText = ""
     @State private var selectedGroup: MuscleGroup? = nil
     @State private var showCreateCustom = false
+    @State private var previewCatalogItem: CatalogExercise? = nil
 
     private var filtered: [CatalogExercise] {
         let lang = store.appLanguage.resolvedCode
@@ -296,24 +354,46 @@ private struct ExerciseLibrarySheet: View {
                 }
 
                 List(filtered) { ex in
-                    Button {
-                        onSelect(ex)
-                        dismiss()
-                    } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(ex.localizedName(lang: lang))
-                                    .font(.body)
-                                    .foregroundColor(.white)
-                                Text(ex.group.localizedName(lang: lang))
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
+                    HStack(spacing: 10) {
+                        Button {
+                            onSelect(ex)
+                            dismiss()
+                        } label: {
+                            HStack(spacing: 10) {
+                                ExerciseThumbnailView(exerciseId: ex.id, fallbackGroup: ex.group.rawValue, size: 52)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(ex.localizedName(lang: lang))
+                                        .font(.body)
+                                        .foregroundColor(.white)
+                                        .lineLimit(1)
+                                    HStack(spacing: 4) {
+                                        Text(ex.group.localizedName(lang: lang))
+                                            .font(.caption)
+                                            .foregroundColor(.secondary)
+                                        if ex.timed { TagBadge(text: "\(ex.targetSec)s", color: .orange) }
+                                        if ex.unilateral { TagBadge(text: "1-ARM", color: .cyan) }
+                                        if ex.bodyweight { TagBadge(text: "BW", color: .green) }
+                                    }
+                                }
+                                Spacer(minLength: 4)
+                                MuscleMapView(
+                                    profile: ExerciseMuscleDatabase.profile(for: ex.id, fallbackGroup: ex.group.rawValue),
+                                    lang: lang,
+                                    showLabels: false
+                                )
+                                .frame(width: 44, height: 46)
                             }
-                            Spacer()
-                            if ex.timed { TagBadge(text: "\(ex.targetSec)s", color: .orange) }
-                            if ex.unilateral { TagBadge(text: "1-ARM", color: .cyan) }
-                            if ex.bodyweight { TagBadge(text: "BW", color: .green) }
                         }
+                        .buttonStyle(.plain)
+
+                        Button {
+                            previewCatalogItem = ex
+                        } label: {
+                            Image(systemName: "info.circle")
+                                .font(.title3)
+                                .foregroundColor(.cyan)
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
                 .listStyle(.plain)
@@ -337,6 +417,18 @@ private struct ExerciseLibrarySheet: View {
                     onSelect(created)
                     dismiss()
                 }
+            }
+            .sheet(item: $previewCatalogItem) { ex in
+                ExercisePreviewSheet(
+                    exerciseId: ex.id,
+                    title: ex.localizedName(lang: lang),
+                    groupLabel: ex.group.localizedName(lang: lang),
+                    lang: lang,
+                    onAdd: {
+                        onSelect(ex)
+                        dismiss()
+                    }
+                )
             }
         }
     }

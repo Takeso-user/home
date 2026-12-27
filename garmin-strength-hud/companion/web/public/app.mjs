@@ -1,4 +1,37 @@
 import { KG_TO_LB, parseFitWorkoutBytes, parseTextWorkout, WEB_CATALOG } from "./importer.mjs";
+import { getExerciseMuscles } from "./exercise-muscles.mjs";
+import { renderMuscleChipsHtml, renderMuscleMapSvg } from "./muscle-map.mjs";
+
+const GROUP_LIST = ["All", "Chest", "Back", "Shoulders", "Arms", "Legs", "Core", "Full Body"];
+const GROUP_LABELS = {
+  All:         { en: "All",       ru: "Все",        pl: "Wszystkie", de: "Alle",      es: "Todos",      fr: "Tous" },
+  Chest:       { en: "Chest",     ru: "Грудь",      pl: "Klatka",    de: "Brust",     es: "Pecho",      fr: "Pectoraux" },
+  Back:        { en: "Back",      ru: "Спина",      pl: "Plecy",     de: "Rücken",    es: "Espalda",    fr: "Dos" },
+  Shoulders:   { en: "Shoulders", ru: "Плечи",      pl: "Barki",     de: "Schultern", es: "Hombros",    fr: "Épaules" },
+  Arms:        { en: "Arms",      ru: "Руки",       pl: "Ramiona",   de: "Arme",      es: "Brazos",     fr: "Bras" },
+  Legs:        { en: "Legs",      ru: "Ноги",       pl: "Nogi",      de: "Beine",     es: "Piernas",    fr: "Jambes" },
+  Core:        { en: "Core",      ru: "Кор",        pl: "Brzuch",    de: "Core",      es: "Core",       fr: "Abdos" },
+  "Full Body": { en: "Full Body", ru: "Фулбоди",    pl: "Całe ciało", de: "Ganzkörper", es: "Cuerpo",  fr: "Corps entier" }
+};
+const PREVIEW_I18N = {
+  en: { anim: "Exercise Animation", muscles: "Target Muscles", add: "+ Add to Workout", close: "Close", noAnim: "Custom exercise" },
+  ru: { anim: "Техника выполнения", muscles: "Целевые мышцы", add: "+ Добавить в тренировку", close: "Закрыть", noAnim: "Своё упражнение" },
+  pl: { anim: "Animacja techniki", muscles: "Docelowe mięśnie", add: "+ Dodaj do treningu", close: "Zamknij", noAnim: "Własne ćwiczenie" },
+  de: { anim: "Übungsanimation", muscles: "Zielmuskeln", add: "+ Zum Training", close: "Schließen", noAnim: "Eigene Übung" },
+  es: { anim: "Animación", muscles: "Músculos objetivo", add: "+ Añadir", close: "Cerrar", noAnim: "Ejercicio propio" },
+  fr: { anim: "Animation", muscles: "Muscles ciblés", add: "+ Ajouter", close: "Fermer", noAnim: "Exercice perso" }
+};
+let selectedCatalogGroup = "All";
+let previewCatalogItem = null;
+
+function localizedGroup(group) {
+  return GROUP_LABELS[group]?.[state.lang] || GROUP_LABELS[group]?.en || group;
+}
+
+function exerciseMediaUrl(id) {
+  if (!id || String(id).startsWith("cust_")) return "";
+  return `/media/exercises/${encodeURIComponent(id)}.webp`;
+}
 
 const STORAGE_KEY = "strength_hud_web_v2";
 const MAX_WATCH_BYTES = 7800;
@@ -655,9 +688,20 @@ function renderEditor() {
     const goalLabel = ex.timed ? dict.ed_sec : dict.ed_reps;
     const goalVal = ex.timed ? (ex.targetSec || 45) : ex.reps;
 
+    const muscles = getExerciseMuscles(ex.id, ex.group);
+    const mediaUrl = exerciseMediaUrl(ex.id);
+    const fallbackMiniSvg = renderMuscleMapSvg({ ...muscles, lang: state.lang, showLabels: false, compact: true });
+    const thumbInner = mediaUrl
+      ? `<img src="${mediaUrl}" alt="" loading="lazy" onerror="const p=this.parentNode;if(p){p.innerHTML=p.dataset.fallback||'';}" />`
+      : fallbackMiniSvg;
+
     card.innerHTML = `
       <div class="ex-top">
-        <input type="text" class="ex-name" value="${escapeHtml(ex.name)}" maxlength="26" />
+        <div class="ex-top-left">
+          <button type="button" class="ex-thumb-btn" title="Preview" data-fallback="${escapeHtml(fallbackMiniSvg)}">${thumbInner}</button>
+          <input type="text" class="ex-name" value="${escapeHtml(ex.name)}" maxlength="26" />
+          <button type="button" class="ex-muscle-mini-btn" title="Target Muscles">${fallbackMiniSvg}</button>
+        </div>
         <div class="row-gap">
           <button class="btn-mini ex-up" ${i === 0 ? "disabled" : ""}>↑</button>
           <button class="btn-mini ex-dn" ${i === w.exercises.length - 1 ? "disabled" : ""}>↓</button>
@@ -686,6 +730,8 @@ function renderEditor() {
       </div>
     `;
 
+    card.querySelector(".ex-thumb-btn").addEventListener("click", () => openExercisePreview(ex, false));
+    card.querySelector(".ex-muscle-mini-btn").addEventListener("click", () => openExercisePreview(ex, false));
     card.querySelector(".ex-name").addEventListener("input", (e) => { ex.name = e.target.value; saveState(); });
     card.querySelector(".ex-sets").addEventListener("input", (e) => { ex.sets = Math.max(1, Number(e.target.value) || 1); saveState(); });
     card.querySelector(".ex-wu").addEventListener("input", (e) => { ex.warmupSets = Math.max(0, Number(e.target.value) || 0); saveState(); });
@@ -730,40 +776,124 @@ function renderEditor() {
   });
 }
 
+function addCatalogExerciseToWorkout(c) {
+  const w = state.workouts[activeIdx];
+  if (!w) return;
+  w.exercises.push({
+    id: c.id,
+    name: localizedCatName(c).slice(0, 26),
+    group: c.group,
+    sets: 3,
+    warmupSets: 0,
+    reps: c.timed ? 1 : 12,
+    weight: c.weight || 0,
+    restSec: 90,
+    uni: Boolean(c.uni),
+    bw: Boolean(c.bw),
+    timed: Boolean(c.timed),
+    targetSec: c.targetSec || 0,
+    ss: ""
+  });
+  saveState();
+  document.getElementById("catalogModal").close();
+  renderAll();
+}
+
+function openExercisePreview(item, showAddButton = false) {
+  const modal = document.getElementById("exercisePreviewModal");
+  const pText = PREVIEW_I18N[state.lang] || PREVIEW_I18N.en;
+  const catMatch = WEB_CATALOG.find((c) => c.id === item.id);
+  const title = catMatch ? localizedCatName(catMatch) : (item.name || item.id);
+  const group = catMatch ? catMatch.group : (item.group || "Gym");
+  const muscles = getExerciseMuscles(item.id, group);
+  const mediaUrl = exerciseMediaUrl(item.id);
+
+  previewCatalogItem = showAddButton ? (catMatch || item) : null;
+  document.getElementById("previewExTitle").textContent = title;
+  document.getElementById("previewExMeta").textContent = localizedGroup(group);
+  document.getElementById("previewAnimLabel").textContent = pText.anim;
+  document.getElementById("previewMuscleLabel").textContent = pText.muscles;
+  document.getElementById("btnPreviewDone").textContent = pText.close;
+
+  const animBox = document.getElementById("previewAnimBox");
+  if (mediaUrl) {
+    animBox.innerHTML = `<img src="${mediaUrl}" alt="${escapeHtml(title)}" onerror="this.parentNode.innerHTML='<span class=muted>${escapeHtml(pText.noAnim)}</span>'" />`;
+  } else {
+    animBox.innerHTML = `<span class="muted">${escapeHtml(pText.noAnim)}</span>`;
+  }
+
+  document.getElementById("previewMuscleBox").innerHTML = renderMuscleMapSvg({ ...muscles, lang: state.lang, showLabels: true, compact: false });
+  document.getElementById("previewMuscleChips").innerHTML = renderMuscleChipsHtml({ ...muscles, lang: state.lang });
+
+  const addBtn = document.getElementById("btnPreviewAdd");
+  addBtn.textContent = pText.add;
+  addBtn.classList.toggle("hidden", !showAddButton);
+
+  if (!modal.open) modal.showModal();
+}
+
+function renderCatalogGroups() {
+  const wrap = document.getElementById("catalogGroups");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  GROUP_LIST.forEach((grp) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `group-chip${selectedCatalogGroup === grp ? " active" : ""}`;
+    btn.textContent = localizedGroup(grp);
+    btn.addEventListener("click", () => {
+      selectedCatalogGroup = grp;
+      renderCatalogGroups();
+      renderCatalog(document.getElementById("catalogSearch").value);
+    });
+    wrap.appendChild(btn);
+  });
+}
+
 function renderCatalog(filterText = "") {
   const grid = document.getElementById("catalogGrid");
   grid.innerHTML = "";
   const q = filterText.trim().toLowerCase();
   WEB_CATALOG.filter((c) => {
+    if (selectedCatalogGroup !== "All" && c.group !== selectedCatalogGroup) return false;
     if (!q) return true;
-    return c.name.toLowerCase().includes(q) || localizedCatName(c).toLowerCase().includes(q) || c.group.toLowerCase().includes(q);
+    return (
+      c.name.toLowerCase().includes(q) ||
+      localizedCatName(c).toLowerCase().includes(q) ||
+      c.group.toLowerCase().includes(q) ||
+      localizedGroup(c.group).toLowerCase().includes(q)
+    );
   }).forEach((c) => {
-    const btn = document.createElement("button");
-    btn.className = "cat-btn";
-    btn.innerHTML = `<strong>${escapeHtml(localizedCatName(c))}</strong><small>${escapeHtml(c.group)}</small>`;
-    btn.addEventListener("click", () => {
-      const w = state.workouts[activeIdx];
-      if (!w) return;
-      w.exercises.push({
-        id: c.id,
-        name: localizedCatName(c).slice(0, 26),
-        group: c.group,
-        sets: 3,
-        warmupSets: 0,
-        reps: c.timed ? 1 : 12,
-        weight: c.weight || 0,
-        restSec: 90,
-        uni: Boolean(c.uni),
-        bw: Boolean(c.bw),
-        timed: Boolean(c.timed),
-        targetSec: c.targetSec || 0,
-        ss: ""
-      });
-      saveState();
-      document.getElementById("catalogModal").close();
-      renderAll();
+    const muscles = getExerciseMuscles(c.id, c.group);
+    const miniMap = renderMuscleMapSvg({ ...muscles, lang: state.lang, showLabels: false, compact: true });
+    const mediaUrl = exerciseMediaUrl(c.id);
+    const tags = [
+      c.bw ? '<span class="cat-tag bw">BW</span>' : "",
+      c.uni ? '<span class="cat-tag">1-ARM</span>' : "",
+      c.timed ? `<span class="cat-tag timed">${c.targetSec || 45}s</span>` : ""
+    ].join("");
+
+    const row = document.createElement("div");
+    row.className = "cat-card";
+    row.innerHTML = `
+      <button type="button" class="cat-main">
+        <div class="cat-thumb" data-fallback="${escapeHtml(miniMap)}">
+          <img src="${mediaUrl}" alt="" loading="lazy" onerror="const p=this.parentNode;if(p){p.innerHTML=p.dataset.fallback||'';}" />
+        </div>
+        <div class="cat-info">
+          <strong>${escapeHtml(localizedCatName(c))}</strong>
+          <small>${escapeHtml(localizedGroup(c.group))}${tags}</small>
+        </div>
+        <div class="cat-muscle">${miniMap}</div>
+      </button>
+      <button type="button" class="cat-preview-btn" title="Preview">ℹ</button>
+    `;
+    row.querySelector(".cat-main").addEventListener("click", () => addCatalogExerciseToWorkout(c));
+    row.querySelector(".cat-preview-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      openExercisePreview(c, true);
     });
-    grid.appendChild(btn);
+    grid.appendChild(row);
   });
 }
 
@@ -887,11 +1017,24 @@ document.getElementById("btnDelWorkout").addEventListener("click", () => {
 const catalogModal = document.getElementById("catalogModal");
 document.getElementById("btnAddEx").addEventListener("click", () => {
   document.getElementById("catalogSearch").value = "";
+  selectedCatalogGroup = "All";
+  renderCatalogGroups();
   renderCatalog("");
   catalogModal.showModal();
 });
 document.getElementById("btnCloseCatalog").addEventListener("click", () => catalogModal.close());
 document.getElementById("catalogSearch").addEventListener("input", (e) => renderCatalog(e.target.value));
+
+// Exercise Preview Modal
+const previewModal = document.getElementById("exercisePreviewModal");
+document.getElementById("btnClosePreview")?.addEventListener("click", () => previewModal.close());
+document.getElementById("btnPreviewDone")?.addEventListener("click", () => previewModal.close());
+document.getElementById("btnPreviewAdd")?.addEventListener("click", () => {
+  if (previewCatalogItem) {
+    addCatalogExerciseToWorkout(previewCatalogItem);
+  }
+  previewModal.close();
+});
 document.getElementById("btnAddCustomEx").addEventListener("click", () => {
   const input = document.getElementById("customExName");
   const name = input.value.trim();

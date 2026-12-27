@@ -27,7 +27,9 @@ const MIME_TYPES = {
   ".json": "application/json; charset=utf-8",
   ".webmanifest": "application/manifest+json; charset=utf-8",
   ".svg": "image/svg+xml",
-  ".png": "image/png"
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".jpg": "image/jpeg"
 };
 
 function sendJson(res, status, obj, extraHeaders = {}) {
@@ -128,9 +130,10 @@ async function serveStaticFile(res, relPath) {
   try {
     const data = await fs.readFile(fullPath);
     const ext = path.extname(fullPath);
+    const cacheHeader = ext === ".webp" ? "public, max-age=604800" : "no-cache";
     res.writeHead(200, {
       "Content-Type": MIME_TYPES[ext] || "application/octet-stream",
-      "Cache-Control": "no-cache"
+      "Cache-Control": cacheHeader
     });
     res.end(data);
   } catch {

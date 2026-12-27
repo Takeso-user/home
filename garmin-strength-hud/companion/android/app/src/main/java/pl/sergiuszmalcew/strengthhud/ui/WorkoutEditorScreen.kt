@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -19,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -49,6 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import pl.sergiuszmalcew.strengthhud.R
 import pl.sergiuszmalcew.strengthhud.core.CatalogExercise
+import pl.sergiuszmalcew.strengthhud.core.ExerciseMuscleDatabase
 import pl.sergiuszmalcew.strengthhud.core.MuscleGroup
 import pl.sergiuszmalcew.strengthhud.core.PlannedExercise
 import pl.sergiuszmalcew.strengthhud.core.WeightUnitPref
@@ -71,6 +75,7 @@ fun WorkoutEditorScreen(
 
     var showLibrary by remember { mutableStateOf(false) }
     var editingIndex by remember { mutableStateOf<Int?>(null) }
+    var previewPlanned by remember { mutableStateOf<PlannedExercise?>(null) }
 
     val lang = store.appLanguage.resolvedCode()
 
@@ -136,9 +141,16 @@ fun WorkoutEditorScreen(
                     modifier = Modifier.fillMaxWidth().clickable { editingIndex = idx }
                 ) {
                     Row(
-                        modifier = Modifier.padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        modifier = Modifier.padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
+                        ExerciseThumbnail(
+                            exerciseId = ex.exerciseId,
+                            fallbackGroup = ex.group,
+                            size = 50.dp,
+                            modifier = Modifier.clickable { previewPlanned = ex }
+                        )
                         Column(Modifier.weight(1f)) {
                             val badge = buildString {
                                 if (ex.supersetId.isNotEmpty()) append("[SS ${ex.supersetId}] ")
@@ -197,6 +209,8 @@ fun WorkoutEditorScreen(
             ExerciseDetailDialog(
                 initial = exercises[idx],
                 unitPref = store.unitPref,
+                lang = lang,
+                onPreview = { previewPlanned = exercises[idx] },
                 onSave = { updated ->
                     exercises = exercises.toMutableList().also { it[idx] = updated }
                     editingIndex = null
@@ -204,6 +218,16 @@ fun WorkoutEditorScreen(
                 onDismiss = { editingIndex = null }
             )
         }
+    }
+
+    previewPlanned?.let { ex ->
+        ExercisePreviewDialog(
+            exerciseId = ex.exerciseId,
+            title = ex.name,
+            groupLabel = ex.group,
+            lang = lang,
+            onDismiss = { previewPlanned = null }
+        )
     }
 }
 
@@ -227,6 +251,8 @@ private fun StepperRow(label: String, value: String, onMinus: () -> Unit, onPlus
 private fun ExerciseDetailDialog(
     initial: PlannedExercise,
     unitPref: WeightUnitPref,
+    lang: String,
+    onPreview: () -> Unit,
     onSave: (PlannedExercise) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -242,6 +268,19 @@ private fun ExerciseDetailDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().clickable { onPreview() },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    ExerciseThumbnail(exerciseId = ex.exerciseId, fallbackGroup = ex.group, size = 64.dp)
+                    MuscleMapCanvas(
+                        profile = ExerciseMuscleDatabase.profile(ex.exerciseId, ex.group),
+                        modifier = Modifier.size(64.dp)
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Icon(Icons.Outlined.Info, contentDescription = null, tint = Color(0xFF00BBFF))
+                }
                 OutlinedTextField(value = ex.name, onValueChange = { ex = ex.copy(name = it) }, singleLine = true)
                 StepperRow(stringResource(R.string.editor_working_sets), "${ex.sets}", { ex = ex.copy(sets = (ex.sets - 1).coerceAtLeast(1)) }, { ex = ex.copy(sets = (ex.sets + 1).coerceAtMost(20)) })
                 StepperRow(stringResource(R.string.editor_warmup_sets), "${ex.warmupSets}", { ex = ex.copy(warmupSets = (ex.warmupSets - 1).coerceAtLeast(0)) }, { ex = ex.copy(warmupSets = (ex.warmupSets + 1).coerceAtMost(5)) })
@@ -309,6 +348,7 @@ private fun ExerciseLibraryDialog(
     var query by remember { mutableStateOf("") }
     var selectedGroup by remember { mutableStateOf<MuscleGroup?>(null) }
     var showCustom by remember { mutableStateOf(false) }
+    var previewCatalog by remember { mutableStateOf<CatalogExercise?>(null) }
 
     val filtered = remember(query, selectedGroup, store.customExercises.size) {
         store.allCatalogExercises.filter { ex ->
@@ -343,12 +383,26 @@ private fun ExerciseLibraryDialog(
                         FilterChip(selected = selectedGroup == g, onClick = { selectedGroup = g }, label = { Text(g.localizedName(lang)) })
                     }
                 }
-                LazyColumn(modifier = Modifier.height(280.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                LazyColumn(modifier = Modifier.height(320.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(filtered, key = { it.id }) { ex ->
                         Card(modifier = Modifier.fillMaxWidth().clickable { onSelect(ex) }) {
-                            Column(Modifier.padding(10.dp)) {
-                                Text(ex.localizedName(lang), fontWeight = FontWeight.Medium)
-                                Text(ex.group.localizedName(lang), style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                            Row(
+                                modifier = Modifier.padding(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                ExerciseThumbnail(exerciseId = ex.id, fallbackGroup = ex.group.raw, size = 48.dp)
+                                Column(Modifier.weight(1f)) {
+                                    Text(ex.localizedName(lang), fontWeight = FontWeight.Medium)
+                                    Text(ex.group.localizedName(lang), style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                                }
+                                MuscleMapCanvas(
+                                    profile = ExerciseMuscleDatabase.profile(ex.id, ex.group.raw),
+                                    modifier = Modifier.size(40.dp)
+                                )
+                                IconButton(onClick = { previewCatalog = ex }, modifier = Modifier.size(32.dp)) {
+                                    Icon(Icons.Outlined.Info, contentDescription = null, tint = Color(0xFF00BBFF))
+                                }
                             }
                         }
                     }
@@ -359,6 +413,20 @@ private fun ExerciseLibraryDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.editor_cancel)) }
         }
     )
+
+    previewCatalog?.let { ex ->
+        ExercisePreviewDialog(
+            exerciseId = ex.id,
+            title = ex.localizedName(lang),
+            groupLabel = ex.group.localizedName(lang),
+            lang = lang,
+            onAdd = {
+                previewCatalog = null
+                onSelect(ex)
+            },
+            onDismiss = { previewCatalog = null }
+        )
+    }
 
     if (showCustom) {
         var customName by remember { mutableStateOf("") }

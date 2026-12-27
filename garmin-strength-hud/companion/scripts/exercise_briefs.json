@@ -1,0 +1,1111 @@
+{
+  "chest": [
+    {
+      "id": "incline_bench",
+      "name": "Incline Barbell Press",
+      "view": "Strict clean SIDE PROFILE VIEW (athlete's head on left, feet planted on floor on right)",
+      "equipment": "30-degree incline weight bench with upright barbell rack posts on left, silver Olympic barbell with gunmetal weight plates ringed in bright cyan (#00BBFF)",
+      "primary": "upper chest (clavicular pectorals) and front deltoids in coral-red (#FF4455)",
+      "secondary": "triceps in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete reclining on the 30-degree incline bench, arms extended straight vertically upward holding the Olympic barbell above the upper chest",
+      "frame3": "BOTTOM POSITION: Olympic barbell lowered straight down until the silver bar gently touches the upper chest, elbows bent at ~90 degrees tucked below bench level, forearms vertical",
+      "frame2": "50% MID-DESCENT: barbell halfway down between lockout and upper chest, elbows bent halfway"
+    },
+    {
+      "id": "decline_bench",
+      "name": "Decline Bench Press",
+      "view": "Strict clean SIDE PROFILE VIEW (athlete's head lower on left, ankles hooked under leg rollers higher on right)",
+      "equipment": "decline weight bench angled down ~20 degrees toward the left with padded ankle rollers on right and upright barbell rack on left, Olympic barbell with cyan-rimmed gunmetal plates",
+      "primary": "lower and mid chest (pectorals) in coral-red (#FF4455)",
+      "secondary": "triceps and front deltoids in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete lying on the decline bench with ankles hooked under rollers, arms fully extended straight up vertically holding the barbell above lower chest",
+      "frame3": "BOTTOM POSITION: barbell lowered vertically until touching the lower chest, elbows bent ~90 degrees tucked cleanly below bench edge, forearms vertical",
+      "frame2": "50% MID-DESCENT: barbell halfway down between full extension and lower chest"
+    },
+    {
+      "id": "db_bench_press",
+      "name": "Dumbbell Bench Press",
+      "view": "Clean 3/4 SIDE-FRONT VIEW (athlete lying on flat bench, head toward back-left, feet planted toward front-right so both dumbbells are clearly visible)",
+      "equipment": "sleek dark gunmetal flat weight bench, pair of hexagonal gunmetal dumbbells with bright cyan (#00BBFF) accent bands",
+      "primary": "chest (pectorals) in coral-red (#FF4455)",
+      "secondary": "front deltoids and triceps in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete lying flat on bench, feet planted, both arms extended straight upward pressing both dumbbells close together directly above mid-chest",
+      "frame3": "BOTTOM POSITION: both dumbbells lowered out to chest sides at chest height, elbows bent ~90 degrees below bench level, chest stretched wide",
+      "frame2": "50% MID-DESCENT: dumbbells halfway between top lockout and bottom chest stretch"
+    },
+    {
+      "id": "incline_db_press",
+      "name": "Incline Dumbbell Press",
+      "view": "Clean 3/4 SIDE-FRONT VIEW (athlete seated/reclining on 30-degree incline bench facing front-right so both arms and dumbbells are clearly visible)",
+      "equipment": "sleek dark gunmetal 30-degree incline bench, pair of gunmetal dumbbells with bright cyan (#00BBFF) accent bands",
+      "primary": "upper chest (pectorals) and front deltoids in coral-red (#FF4455)",
+      "secondary": "triceps in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete reclining on incline bench, feet planted, both arms extended straight up holding dumbbells together directly over upper chest",
+      "frame3": "BOTTOM POSITION: both dumbbells lowered to outer upper-chest level, elbows bent ~90 degrees slightly below torso line, forearms vertical",
+      "frame2": "50% MID-DESCENT: dumbbells halfway between top extension and chest level"
+    },
+    {
+      "id": "chest_press",
+      "name": "Chest Press Machine",
+      "view": "Strict clean SIDE PROFILE VIEW facing RIGHT (machine weight stack column on left, seated athlete facing right pressing machine handles forward)",
+      "equipment": "sleek dark gunmetal seated chest press machine with upright backrest pad, seat, rear weight stack with cyan cable/accent, and pivoting dual press arm handles",
+      "primary": "chest (pectorals) in coral-red (#FF4455)",
+      "secondary": "triceps and front deltoids in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete seated upright against backrest, feet flat on floor, hands gripping machine press handles near chest sides with elbows bent back behind torso",
+      "frame3": "PEAK CONTRACTION: athlete pushes the machine press arms forward until elbows are nearly straight in front of chest, weight stack plates lifted inside rear column",
+      "frame2": "50% MID-PRESS: press arms pushed halfway forward, elbows bent ~45 degrees, weight stack halfway lifted"
+    },
+    {
+      "id": "incline_chest_mach",
+      "name": "Incline Chest Press Machine",
+      "view": "Strict clean SIDE PROFILE VIEW facing RIGHT (plate-loaded converging incline chest press machine on left, athlete seated facing right pressing upward-forward at 35 degrees)",
+      "equipment": "sleek dark gunmetal plate-loaded incline Hammer-style chest press machine with angled seat/backrest and cyan-rimmed weight plates on lever arms",
+      "primary": "upper chest (pectorals) and front deltoids in coral-red (#FF4455)",
+      "secondary": "triceps in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete seated against angled backrest, gripping handles at upper chest level with elbows bent back and down",
+      "frame3": "PEAK CONTRACTION: athlete presses the lever handles forward and upward at a 35-degree angle to near full arm extension, lever arm and cyan-rimmed plates swung forward-up",
+      "frame2": "50% MID-PRESS: lever handles pushed halfway forward-upward"
+    },
+    {
+      "id": "pec_deck",
+      "name": "Pec Deck Fly Machine",
+      "view": "Clean FRONT-3/4 VIEW (athlete seated facing slightly right on pec deck machine so both sweeping lever arms and chest contraction are unmistakably clear)",
+      "equipment": "sleek dark gunmetal pec deck fly machine with vertical backrest, seat, rear weight stack column, and two curved horizontal pivoting fly arms with bright cyan (#00BBFF) grip accents",
+      "primary": "chest (pectorals) in coral-red (#FF4455)",
+      "secondary": "front deltoids in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete seated upright, both arms spread wide out to the sides gripping the pec deck handles with a slight elbow bend, chest fully stretched open",
+      "frame3": "PEAK CONTRACTION: both pec deck arms swept forward in a wide hugging arc until hands nearly touch directly in front of mid-chest, pectorals strongly contracted",
+      "frame2": "50% MID-FLY: both arms halfway swept forward in front of torso"
+    },
+    {
+      "id": "cable_crossover",
+      "name": "High-to-Low Cable Crossover",
+      "view": "Clean FRONT-3/4 VIEW (athlete standing centered between twin dark gunmetal high cable towers on left and right edges, staggered stance leaning slightly forward)",
+      "equipment": "twin minimalist dark gunmetal cable crossover towers on left and right edges with high pulleys and taut bright cyan (#00BBFF) cables leading to D-handles",
+      "primary": "chest (pectorals) in coral-red (#FF4455)",
+      "secondary": "front deltoids and abs in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete standing in slight forward stagger stance between towers, both arms raised wide and high out to the sides holding cyan cable handles, chest stretched open",
+      "frame3": "PEAK CONTRACTION: both arms swept downward and inward in a wide hugging arc until hands meet in front of the lower abdomen/hips, taut cyan cables angled down from top pulleys",
+      "frame2": "50% MID-CROSSOVER: arms halfway swept inward and downward at mid-chest level"
+    },
+    {
+      "id": "low_cable_fly",
+      "name": "Low-to-High Cable Fly",
+      "view": "Clean FRONT-3/4 VIEW (athlete standing centered between twin dark gunmetal cable towers with LOW pulleys at ankle height on left and right edges)",
+      "equipment": "twin minimalist dark gunmetal cable towers on left and right edges with low bottom pulleys and taut bright cyan (#00BBFF) cables leading to D-handles",
+      "primary": "upper chest (pectorals) and front deltoids in coral-red (#FF4455)",
+      "secondary": "biceps in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete standing upright in staggered stance, arms lowered down and slightly back at hip sides holding low cable D-handles, palms forward",
+      "frame3": "PEAK CONTRACTION: both arms swept upward and inward with slight elbow bend until hands meet directly in front of upper chest/chin height, taut cyan cables angled upward from bottom pulleys",
+      "frame2": "50% MID-FLY: hands halfway raised in an upward arc at ribcage height"
+    },
+    {
+      "id": "db_fly",
+      "name": "Flat Dumbbell Fly",
+      "view": "Clean 3/4 FRONT-SIDE VIEW (athlete lying flat on bench, head toward back-left, feet planted toward front-right so the wide hugging arc of both arms is crystal clear)",
+      "equipment": "sleek dark gunmetal flat bench, pair of gunmetal dumbbells with bright cyan (#00BBFF) accent bands",
+      "primary": "chest (pectorals) in coral-red (#FF4455)",
+      "secondary": "front deltoids in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete lying flat on bench, arms extended up over chest with slight soft elbow bend, palms facing each other holding dumbbells together at top",
+      "frame3": "BOTTOM STRETCH: both arms opened wide out to the sides in a broad hugging arc down to shoulder height with fixed slight elbow bend, chest deeply stretched",
+      "frame2": "50% MID-ARC: arms halfway opened out to a 45-degree V-angle above torso"
+    },
+    {
+      "id": "pushups",
+      "name": "Push-Ups",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (athlete's head on left, toes on floor on right, full straight plank body across center)",
+      "equipment": "bodyweight only on clean horizontal floor line (subtle cyan floor contact markers under palms)",
+      "primary": "chest (pectorals) in coral-red (#FF4455)",
+      "secondary": "triceps, front deltoids, and abs in warm amber (#FFAA00)",
+      "frame1": "START POSITION: high plank push-up top position, arms fully extended straight under shoulders, body forming a rigid straight line from head to heels",
+      "frame3": "BOTTOM POSITION: elbows bent ~90 degrees tucked cleanly back at 45 degrees, chest lowered hovering just above the floor line, body still perfectly straight and rigid",
+      "frame2": "50% MID-DESCENT: elbows bent halfway, torso halfway lowered toward floor maintaining straight plank line"
+    },
+    {
+      "id": "chest_dips",
+      "name": "Chest Dips",
+      "view": "Strict clean SIDE PROFILE VIEW facing RIGHT (athlete suspended on dark gunmetal parallel dip station bars, leaning torso forward ~30 degrees for chest emphasis)",
+      "equipment": "sleek dark gunmetal parallel dip bar station with bright cyan (#00BBFF) grip bands on the horizontal bars",
+      "primary": "lower chest (pectorals) and triceps in coral-red (#FF4455)",
+      "secondary": "front deltoids in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete supported at top of parallel dip bars with arms fully extended, torso leaning slightly forward ~25 degrees, knees bent with ankles crossed behind",
+      "frame3": "BOTTOM POSITION: athlete lowered down between the bars until upper arms are parallel to floor and shoulders sit slightly below elbows, torso leaning forward ~35 degrees to load chest",
+      "frame2": "50% MID-DIP: elbows bent halfway, body lowered halfway down between the bars"
+    },
+    {
+      "id": "smith_bench",
+      "name": "Smith Machine Bench Press",
+      "view": "Strict clean SIDE PROFILE VIEW (athlete lying on flat bench inside a dark gunmetal vertical Smith machine guide-rail frame, head left, feet right)",
+      "equipment": "sleek dark gunmetal Smith machine with vertical chrome guide rails, safety stops, flat weight bench, and guided barbell with cyan-rimmed gunmetal plates",
+      "primary": "chest (pectorals) in coral-red (#FF4455)",
+      "secondary": "front deltoids and triceps in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete lying on flat bench inside Smith machine, arms fully extended vertically pushing the guided barbell high along the vertical rails",
+      "frame3": "BOTTOM POSITION: guided barbell lowered straight down the vertical Smith rails until bar touches mid-chest, elbows bent ~90 degrees below bench level",
+      "frame2": "50% MID-DESCENT: guided barbell halfway down the vertical rails"
+    },
+    {
+      "id": "db_pullover",
+      "name": "Dumbbell Pullover",
+      "view": "Strict clean SIDE PROFILE VIEW (athlete lying flat on back on a horizontal bench, head on left near edge of bench, feet planted on floor on right)",
+      "equipment": "sleek dark gunmetal flat bench, single heavy gunmetal dumbbell with bright cyan (#00BBFF) accent bands gripped with both hands under the top plate",
+      "primary": "chest (pectorals) and lats in coral-red (#FF4455)",
+      "secondary": "triceps and abs in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete lying on flat bench, both hands gripping one dumbbell held straight up vertically directly over the chest with nearly straight arms",
+      "frame3": "PEAK STRETCH: arms kept nearly straight (slight soft elbow bend) swept backward in a wide arc behind and below the head past the left end of the bench, deep lat and ribcage stretch",
+      "frame2": "50% MID-ARC: arms angled 45 degrees back behind the head holding the dumbbell"
+    }
+  ],
+
+  "back": [
+    {
+      "id": "lat_pulldown",
+      "name": "Lat Pulldown",
+      "view": "Clean FRONT-3/4 VIEW (athlete seated facing forward-right at a lat pulldown machine with thigh pads locked over knees, rear tall cable tower behind)",
+      "equipment": "sleek dark gunmetal lat pulldown machine with tall overhead pulley tower, weight stack, padded knee rollers, taut bright cyan (#00BBFF) cable, and wide angled lat pulldown bar",
+      "primary": "lats in coral-red (#FF4455)",
+      "secondary": "biceps, mid-back, and forearms in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete seated with thighs locked under pads, arms extended straight overhead holding the wide lat bar with a wide overhand grip, slight proud chest",
+      "frame3": "PEAK CONTRACTION: wide lat bar pulled down smoothly to the upper chest/collarbone, elbows driven down and back beside ribs, weight stack plates lifted inside tower",
+      "frame2": "50% MID-PULL: lat bar halfway down near forehead height, elbows bent ~90 degrees, weight stack halfway lifted"
+    },
+    {
+      "id": "close_grip_pulldown",
+      "name": "Close-Grip V-Bar Pulldown",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (tall overhead cable pulldown tower on left, athlete seated on right facing left with thighs under knee pad)",
+      "equipment": "sleek dark gunmetal lat pulldown tower on left with overhead pulley, weight stack, padded thigh hold-down, taut bright cyan (#00BBFF) vertical cable, and close-grip neutral V-bar handle",
+      "primary": "lats in coral-red (#FF4455)",
+      "secondary": "biceps, mid-back, and forearms in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete seated facing cable tower, arms fully extended straight overhead gripping the close neutral V-bar handle",
+      "frame3": "PEAK CONTRACTION: V-bar pulled straight down to upper chest with slight ~15-degree lean back, elbows tucked close and driven down past ribs, weight stack lifted",
+      "frame2": "50% MID-PULL: V-bar halfway down near face level, elbows bent halfway, weight stack halfway lifted"
+    },
+    {
+      "id": "db_one_arm_row",
+      "name": "1-Arm Dumbbell Row",
+      "view": "Strict clean SIDE PROFILE VIEW facing RIGHT (athlete hinged over a flat bench with left knee and left hand braced on bench, right foot planted on floor, right arm rowing dumbbell)",
+      "equipment": "sleek dark gunmetal flat weight bench, single gunmetal dumbbell with bright cyan (#00BBFF) accent bands in the near right hand",
+      "primary": "lats and mid-back in coral-red (#FF4455)",
+      "secondary": "biceps, rear delts, and forearms in warm amber (#FFAA00)",
+      "frame1": "START POSITION: flat back parallel to floor, left knee and left hand planted firmly on bench, near right arm hanging straight down vertically holding the dumbbell",
+      "frame3": "PEAK CONTRACTION: right elbow driven high past the torso pulling the dumbbell tightly back toward the right hip, lat and mid-back strongly contracted",
+      "frame2": "50% MID-PULL: dumbbell pulled halfway up toward hip, right elbow bent ~70 degrees"
+    },
+    {
+      "id": "incline_db_row",
+      "name": "Chest-Supported Incline DB Row",
+      "view": "Strict clean SIDE PROFILE VIEW facing RIGHT (athlete lying chest-down prone on a 35-degree incline bench, head upper-right, toes braced on floor bottom-left, holding dumbbells)",
+      "equipment": "sleek dark gunmetal 35-degree incline bench, pair of gunmetal dumbbells with bright cyan (#00BBFF) accent bands",
+      "primary": "mid-back (rhomboids/traps) and lats in coral-red (#FF4455)",
+      "secondary": "rear delts and biceps in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete lying chest-down on incline bench, arms hanging straight down vertically underneath chest holding dumbbells",
+      "frame3": "PEAK CONTRACTION: elbows driven high and back behind torso pulling both dumbbells up beside the lower ribs/hips, shoulder blades squeezed together",
+      "frame2": "50% MID-PULL: dumbbells rowed halfway up, elbows bent ~80 degrees"
+    },
+    {
+      "id": "barbell_row",
+      "name": "Bent-Over Barbell Row",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (athlete standing hinged forward at hips ~45 degrees with flat straight back and soft knees, holding loaded Olympic barbell)",
+      "equipment": "silver Olympic barbell with dark gunmetal weight plates ringed in bright cyan (#00BBFF)",
+      "primary": "lats and mid-back in coral-red (#FF4455)",
+      "secondary": "lower back, biceps, rear delts, and forearms in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete hinged forward at 45 degrees with flat neutral spine, arms hanging straight down holding the loaded barbell below knees",
+      "frame3": "PEAK CONTRACTION: barbell pulled cleanly up to touch the lower abdomen/navel, elbows driven high behind torso while torso angle stays rock-solid",
+      "frame2": "50% MID-PULL: barbell pulled halfway up past knees, elbows bent halfway"
+    },
+    {
+      "id": "t_bar_row",
+      "name": "T-Bar Landmine Row",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (landmine barbell anchored at floor pivot on left, loaded with cyan-rimmed plates near athlete, athlete straddling bar hinged forward ~45 degrees using V-handle)",
+      "equipment": "sleek dark gunmetal landmine floor pivot on left, angled barbell shaft with cyan-rimmed weight plates and V-bar close-grip handle",
+      "primary": "mid-back and lats in coral-red (#FF4455)",
+      "secondary": "lower back, biceps, and rear delts in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete straddling the angled T-bar hinged forward 45 degrees with straight back, arms extended downward gripping the V-handle under the plates",
+      "frame3": "PEAK CONTRACTION: V-handle and loaded barbell end rowed high until plates nearly touch lower chest/sternum, elbows pulled tightly back behind torso",
+      "frame2": "50% MID-PULL: barbell end lifted halfway along its arc toward torso"
+    },
+    {
+      "id": "machine_row",
+      "name": "Hammer Chest-Supported Row Machine",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (plate-loaded seated row machine with chest pad on left, athlete seated facing left pulling lever handles back)",
+      "equipment": "sleek dark gunmetal Hammer-style chest-supported seated row machine with vertical chest pad, seat, pivoting lever arms, and cyan-rimmed weight plates",
+      "primary": "lats and mid-back in coral-red (#FF4455)",
+      "secondary": "biceps and rear delts in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete seated with chest pressed firmly against front pad, arms extended straight forward gripping machine lever handles",
+      "frame3": "PEAK CONTRACTION: lever handles pulled all the way back to lower ribs, elbows retracted far behind torso, lever weight plates swung back",
+      "frame2": "50% MID-PULL: lever handles pulled halfway back, elbows beside torso"
+    },
+    {
+      "id": "pullups",
+      "name": "Pull-Ups",
+      "view": "Clean BACK-3/4 VIEW (showing the wide back/lats clearly while athlete hangs from high horizontal pull-up bar, overhand wide grip)",
+      "equipment": "sleek dark gunmetal overhead pull-up bar frame with subtle bright cyan (#00BBFF) grip markers",
+      "primary": "lats in coral-red (#FF4455)",
+      "secondary": "biceps, mid-back, forearms, and abs in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete hanging at full arm extension (dead hang) with wide overhand pronated grip on the overhead bar, ankles gently crossed behind",
+      "frame3": "PEAK CONTRACTION: athlete pulled all the way up with chin clearly above the bar, elbows driven down and back toward ribs, lats and mid-back fully contracted",
+      "frame2": "50% MID-PULL: athlete pulled halfway up, elbows bent ~90 degrees, forehead approaching bar height"
+    },
+    {
+      "id": "chinups",
+      "name": "Chin-Ups",
+      "view": "Clean FRONT-3/4 VIEW (showing underhand supinated palms-facing-athlete grip on high horizontal bar and biceps + lats clearly)",
+      "equipment": "sleek dark gunmetal overhead pull-up bar frame with subtle bright cyan (#00BBFF) grip markers",
+      "primary": "lats and biceps in coral-red (#FF4455)",
+      "secondary": "mid-back, forearms, and abs in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete hanging at full arm extension from overhead bar using shoulder-width underhand (palms-facing-self) grip, ankles crossed",
+      "frame3": "PEAK CONTRACTION: athlete pulled all the way up with chin clearly over the bar, elbows tightly tucked down in front of ribs, biceps and lats strongly engaged",
+      "frame2": "50% MID-PULL: athlete halfway up, elbows bent ~90 degrees"
+    },
+    {
+      "id": "assisted_pullup",
+      "name": "Assisted Pull-Up Machine (Gravitron)",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (assisted pull-up machine frame with weight stack on left, hinged padded knee platform supporting athlete's bent knees, wide top handles)",
+      "equipment": "sleek dark gunmetal assisted pull-up machine (Gravitron) with tall frame, weight stack, cyan cable/accent, overhead pull-up handles, and counterweighted padded knee rest",
+      "primary": "lats in coral-red (#FF4455)",
+      "secondary": "biceps and mid-back in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete kneeling on the counterweighted knee pad at the bottom position with arms fully extended upward holding the overhead handles",
+      "frame3": "PEAK CONTRACTION: athlete pulled upward so chin clears the top handles while the padded knee platform rises vertically beneath their knees",
+      "frame2": "50% MID-PULL: athlete and knee pad halfway up, elbows bent ~90 degrees"
+    },
+    {
+      "id": "straight_arm_pulldown",
+      "name": "Straight-Arm Cable Pulldown",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (tall cable tower on left with high pulley, athlete standing on right hinged slightly forward ~25 degrees holding straight bar with straight arms)",
+      "equipment": "sleek dark gunmetal tall cable tower on left with high pulley, weight stack, taut bright cyan (#00BBFF) cable, and straight lat attachment bar",
+      "primary": "lats in coral-red (#FF4455)",
+      "secondary": "triceps, abs, and rear delts in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete standing facing cable tower hinged slightly forward at hips, arms extended straight forward and up at forehead height holding the straight bar",
+      "frame3": "PEAK CONTRACTION: keeping arms completely straight (locked slight bend), athlete sweeps the bar down in a wide arc until touching the front of the thighs, weight stack lifted",
+      "frame2": "50% MID-SWEEP: straight arms angled diagonally forward-down at waist level, weight stack halfway lifted"
+    },
+    {
+      "id": "face_pull",
+      "name": "Cable Face Pull",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (cable tower on left with pulley at upper-chest/face height, athlete standing in staggered stance pulling dual-ended rope toward face)",
+      "equipment": "sleek dark gunmetal cable tower on left, pulley at face height, taut bright cyan (#00BBFF) cable with dual-ended black/cyan tricep rope attachment",
+      "primary": "rear delts and mid-back in coral-red (#FF4455)",
+      "secondary": "upper traps and biceps in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete standing upright facing cable tower, arms extended straight forward gripping both ends of the rope attachment",
+      "frame3": "PEAK CONTRACTION: athlete pulls rope handles apart directly toward ears/temples with high elbows flared out at shoulder height and external shoulder rotation (double-biceps style), weight stack lifted",
+      "frame2": "50% MID-PULL: rope pulled halfway toward face, elbows lifting high to shoulder height"
+    },
+    {
+      "id": "deadlift",
+      "name": "Conventional Deadlift",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (athlete standing over loaded Olympic barbell resting on floor line, full deadlift hinge mechanics crystal clear)",
+      "equipment": "silver Olympic barbell with large dark gunmetal 20kg weight plates ringed in bright cyan (#00BBFF)",
+      "primary": "lower back, glutes, and hamstrings in coral-red (#FF4455)",
+      "secondary": "lats, upper traps, quads, and forearms in warm amber (#FFAA00)",
+      "frame1": "START POSITION (FLOOR): barbell resting on the floor line over mid-foot, hips hinged back, knees bent with shins near bar, flat neutral back angled ~40 degrees, arms hanging straight gripping bar",
+      "frame3": "TOP LOCKOUT: athlete standing completely tall and upright, hips fully extended, shoulders back, arms straight down holding the loaded barbell against upper thighs",
+      "frame2": "50% MID-LIFT: barbell lifted vertically to knee height, hips rising smoothly while maintaining flat straight back"
+    },
+    {
+      "id": "rack_pull",
+      "name": "Barbell Rack Pull",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (heavy dark gunmetal power rack safety pins at knee height holding the loaded Olympic barbell, athlete pulling from knee height to standing lockout)",
+      "equipment": "sleek dark gunmetal power rack uprights with horizontal safety pins at knee height, Olympic barbell with cyan-rimmed weight plates",
+      "primary": "lower back and upper traps in coral-red (#FF4455)",
+      "secondary": "glutes, hamstrings, lats, and forearms in warm amber (#FFAA00)",
+      "frame1": "START POSITION: loaded barbell resting on the knee-height rack safety pins, athlete hinged forward at hips ~35 degrees with flat spine gripping bar with straight arms",
+      "frame3": "TOP LOCKOUT: athlete standing tall and upright holding the barbell at upper thighs with hips locked out and shoulders retracted",
+      "frame2": "50% MID-LIFT: barbell lifted halfway between knee-height pins and full hip lockout"
+    },
+    {
+      "id": "shrugs_db",
+      "name": "Dumbbell Shrugs",
+      "view": "Clean FRONT-3/4 VIEW (athlete standing tall facing front-left holding heavy dumbbells straight down at sides so shoulder elevation and upper traps are crystal clear)",
+      "equipment": "pair of heavy dark gunmetal dumbbells with bright cyan (#00BBFF) accent bands",
+      "primary": "upper traps in coral-red (#FF4455)",
+      "secondary": "forearms in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete standing upright, arms hanging straight down at sides holding heavy dumbbells, shoulders relaxed and depressed low",
+      "frame3": "PEAK CONTRACTION: shoulders shrugged high straight up toward ears while arms remain completely straight, upper traps visibly bunched and elevated",
+      "frame2": "50% MID-SHRUG: shoulders lifted halfway toward ears"
+    },
+    {
+      "id": "dead_hang",
+      "name": "Dead Hang (Timed Hold)",
+      "view": "Clean FRONT-3/4 VIEW (athlete hanging calmly from high overhead pull-up bar, full vertical decompression posture)",
+      "equipment": "sleek dark gunmetal overhead pull-up bar frame with subtle bright cyan (#00BBFF) grip rings",
+      "primary": "forearms and lats in coral-red (#FF4455)",
+      "secondary": "upper traps and abs in warm amber (#FFAA00)",
+      "frame1": "PASSIVE HANG: athlete hanging straight vertically from overhead bar with fully extended arms, shoulders elevated near ears, relaxed long torso and straight legs",
+      "frame3": "ACTIVE SCAPULAR HANG: athlete maintains straight arms while subtly depressing/engaging shoulder blades slightly down away from ears with braced core (isometric engagement cue)",
+      "frame2": "MID TRANSITION: gentle halfway scapular engagement while hanging cleanly with straight arms"
+    }
+  ],
+
+  "shoulders": [
+    {
+      "id": "ohp_barbell",
+      "name": "Standing Overhead Barbell Press",
+      "view": "Clean 3/4 SIDE-FRONT VIEW facing LEFT (athlete standing upright pressing loaded Olympic barbell from front shoulders straight overhead)",
+      "equipment": "silver Olympic barbell with dark gunmetal weight plates ringed in bright cyan (#00BBFF)",
+      "primary": "front deltoids and side deltoids in coral-red (#FF4455)",
+      "secondary": "triceps, upper traps, and abs in warm amber (#FFAA00)",
+      "frame1": "START POSITION (RACK): athlete standing tall with braced core, barbell resting at collarbone/front-shoulder height, elbows slightly in front of bar",
+      "frame3": "TOP LOCKOUT: arms fully extended pressing the barbell straight overhead directly above mid-foot/ears, shoulders elevated cleanly",
+      "frame2": "50% MID-PRESS: barbell halfway up past forehead height, elbows halfway extended"
+    },
+    {
+      "id": "ohp_db",
+      "name": "Seated Dumbbell Shoulder Press",
+      "view": "Clean FRONT-3/4 VIEW (athlete seated upright on high-back vertical utility bench pressing a pair of dumbbells straight overhead)",
+      "equipment": "sleek dark gunmetal upright seated shoulder press bench, pair of gunmetal dumbbells with bright cyan (#00BBFF) accent bands",
+      "primary": "front deltoids and side deltoids in coral-red (#FF4455)",
+      "secondary": "triceps and upper traps in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete seated upright against backrest, feet planted, holding dumbbells at ear/shoulder height with elbows bent ~90 degrees out to sides",
+      "frame3": "TOP LOCKOUT: both arms extended straight overhead pressing dumbbells together cleanly above head",
+      "frame2": "50% MID-PRESS: dumbbells halfway up above head level"
+    },
+    {
+      "id": "shoulder_press_mach",
+      "name": "Shoulder Press Machine",
+      "view": "Strict clean SIDE PROFILE VIEW facing RIGHT (vertical overhead shoulder press machine with rear weight stack on left, seated athlete pressing overhead lever handles)",
+      "equipment": "sleek dark gunmetal seated overhead shoulder press machine with rear weight stack, cyan cable/accent, upright backrest, and overhead lever handles",
+      "primary": "front deltoids and side deltoids in coral-red (#FF4455)",
+      "secondary": "triceps in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete seated upright against backrest gripping machine handles at shoulder height, elbows tucked down below hands",
+      "frame3": "TOP LOCKOUT: lever handles pushed straight upward to full arm extension overhead, weight stack lifted inside rear column",
+      "frame2": "50% MID-PRESS: handles halfway pressed above head, weight stack halfway lifted"
+    },
+    {
+      "id": "arnold_press",
+      "name": "Seated Arnold Press",
+      "view": "Clean FRONT-3/4 VIEW (athlete seated upright on utility bench demonstrating the signature palms-in-to-palms-out rotation press)",
+      "equipment": "sleek dark gunmetal upright utility bench, pair of gunmetal dumbbells with bright cyan (#00BBFF) accent bands",
+      "primary": "front deltoids and side deltoids in coral-red (#FF4455)",
+      "secondary": "triceps and upper traps in warm amber (#FFAA00)",
+      "frame1": "START POSITION: dumbbells held in front of chest/chin with elbows tucked close in front and PALMS FACING INWARD toward athlete's face",
+      "frame3": "TOP LOCKOUT: arms rotated open and pressed fully straight overhead with PALMS FACING FORWARD, dumbbells cleanly overhead",
+      "frame2": "50% MID-ROTATION: elbows opened out wide to shoulder sides as wrists rotate forward at head level"
+    },
+    {
+      "id": "lateral_raise",
+      "name": "Standing Dumbbell Lateral Raise",
+      "view": "Clean FRONT VIEW (slight 15-degree turn, athlete standing upright raising dumbbells smoothly out to both sides into a crisp T-shape)",
+      "equipment": "pair of dark gunmetal dumbbells with bright cyan (#00BBFF) accent bands",
+      "primary": "side (lateral) deltoids in coral-red (#FF4455)",
+      "secondary": "upper traps and front deltoids in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete standing tall, arms hanging at sides with slight elbow bend holding dumbbells just beside outer thighs",
+      "frame3": "PEAK CONTRACTION: both arms raised out wide horizontally to exact shoulder height forming a clean T-shape, soft slight elbow bend, palms facing floor",
+      "frame2": "50% MID-RAISE: both arms raised diagonally to 45 degrees out from torso"
+    },
+    {
+      "id": "cable_lateral_raise",
+      "name": "1-Arm Cable Lateral Raise",
+      "view": "Clean FRONT VIEW (tall dark gunmetal cable tower on LEFT side of frame with low bottom pulley, athlete standing beside tower raising RIGHT arm out to the right)",
+      "equipment": "sleek dark gunmetal cable tower on left edge with low bottom pulley, weight stack, taut bright cyan (#00BBFF) cable crossing in front of hips to D-handle in right hand",
+      "primary": "side (lateral) deltoid in coral-red (#FF4455)",
+      "secondary": "upper traps in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete standing upright next to cable tower, left hand resting on tower frame for stability, right arm resting across front of thighs holding low cyan cable handle",
+      "frame3": "PEAK CONTRACTION: right arm swept straight out to the right side to exact shoulder height (horizontal), taut cyan cable angled across torso, weight stack lifted",
+      "frame2": "50% MID-RAISE: right arm raised diagonally to 45 degrees out to the right"
+    },
+    {
+      "id": "machine_lateral_raise",
+      "name": "Lateral Raise Machine",
+      "view": "Clean FRONT-3/4 VIEW (athlete seated upright on lateral raise machine with padded side lever arms resting against outer elbows/forearms)",
+      "equipment": "sleek dark gunmetal seated lateral raise machine with backrest, rear weight stack, and dual hinged side arm pads with cyan accent trim",
+      "primary": "side (lateral) deltoids in coral-red (#FF4455)",
+      "secondary": "upper traps in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete seated upright, elbows bent ~90 degrees resting down against side machine pads at ribcage sides",
+      "frame3": "PEAK CONTRACTION: athlete drives both padded lever arms upward and outward until upper arms are horizontal at shoulder height, weight stack lifted",
+      "frame2": "50% MID-RAISE: padded lever arms lifted halfway to 45 degrees"
+    },
+    {
+      "id": "front_raise",
+      "name": "Dumbbell Front Raise",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (athlete standing upright raising dumbbells straight forward to eye/shoulder height)",
+      "equipment": "pair of dark gunmetal dumbbells with bright cyan (#00BBFF) accent bands",
+      "primary": "front deltoids in coral-red (#FF4455)",
+      "secondary": "side deltoids and upper chest in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete standing tall, arms hanging straight down in front of thighs holding dumbbells with overhand grip",
+      "frame3": "PEAK CONTRACTION: arms raised straight forward horizontally to exact shoulder height, soft elbow bend, torso completely upright without leaning back",
+      "frame2": "50% MID-RAISE: arms angled forward-down at 45 degrees"
+    },
+    {
+      "id": "rear_delt_fly",
+      "name": "Rear Delt Reverse Pec Deck Machine",
+      "view": "Clean BACK-3/4 VIEW (athlete seated facing chest-against-pad on reverse pec deck machine so rear delts and wide backward sweep of lever arms are crystal clear)",
+      "equipment": "sleek dark gunmetal reverse pec deck machine with chest pad, seat, front weight stack column, and dual horizontal pivoting fly arms with bright cyan (#00BBFF) handles",
+      "primary": "rear deltoids in coral-red (#FF4455)",
+      "secondary": "mid-back (rhomboids/traps) in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete seated facing the chest pad, arms extended straight forward together gripping the reverse fly handles directly in front",
+      "frame3": "PEAK CONTRACTION: both arms swept wide backward in a horizontal arc until inline with shoulders (wide T-shape), squeezing rear delts and upper back",
+      "frame2": "50% MID-FLY: both arms opened halfway out to a 45-degree V-angle"
+    },
+    {
+      "id": "bent_over_rear_delt",
+      "name": "Bent-Over Dumbbell Rear Delt Fly",
+      "view": "Clean 3/4 REAR-SIDE VIEW facing LEFT (athlete standing hinged forward ~70 degrees with flat back raising dumbbells out wide to sides)",
+      "equipment": "pair of dark gunmetal dumbbells with bright cyan (#00BBFF) accent bands",
+      "primary": "rear deltoids in coral-red (#FF4455)",
+      "secondary": "mid-back and lower back in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete hinged forward at hips with nearly horizontal flat back and soft knees, arms hanging straight down beneath chest holding dumbbells",
+      "frame3": "PEAK CONTRACTION: both arms raised out wide to the sides horizontally to shoulder level with soft elbow bend, squeezing rear delts and scapulae",
+      "frame2": "50% MID-RAISE: arms opened halfway out to sides at 45 degrees"
+    },
+    {
+      "id": "upright_row",
+      "name": "Barbell Upright Row",
+      "view": "Clean FRONT-3/4 VIEW (athlete standing upright pulling Olympic barbell vertically up close to torso with elbows flaring high)",
+      "equipment": "silver Olympic barbell with dark gunmetal weight plates ringed in bright cyan (#00BBFF)",
+      "primary": "side deltoids and upper traps in coral-red (#FF4455)",
+      "secondary": "biceps and front deltoids in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete standing tall, arms extended straight down holding barbell with shoulder-width overhand grip resting in front of thighs",
+      "frame3": "PEAK CONTRACTION: barbell pulled vertically up to upper chest height with elbows flaring high and wide above the bar and shoulders",
+      "frame2": "50% MID-PULL: barbell pulled halfway up at lower ribcage height, elbows bending outward"
+    },
+    {
+      "id": "landmine_press",
+      "name": "1-Arm Standing Landmine Press",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (landmine floor anchor on left, angled barbell shaft loaded with cyan-rimmed plate resting at athlete's right shoulder)",
+      "equipment": "sleek dark gunmetal landmine floor pivot on left, angled Olympic barbell with cyan-rimmed weight plate at upper end",
+      "primary": "front deltoid and upper chest in coral-red (#FF4455)",
+      "secondary": "triceps, abs, and obliques in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete standing in slight staggered athletic stance facing pivot, right hand holding the end of the loaded barbell right in front of the right shoulder, elbow tucked",
+      "frame3": "TOP LOCKOUT: right arm fully extended pressing the angled barbell upward and forward at a 45-degree angle cleanly overhead-front",
+      "frame2": "50% MID-PRESS: barbell end pressed halfway forward-up along the landmine arc"
+    },
+    {
+      "id": "lu_raise",
+      "name": "Dumbbell Lu Raise (Full Overhead Lateral Raise)",
+      "view": "Clean FRONT VIEW (athlete standing upright sweeping dumbbells from thighs through a lateral T-raise all the way overhead until dumbbells nearly touch)",
+      "equipment": "pair of light dark gunmetal dumbbells with bright cyan (#00BBFF) accent bands",
+      "primary": "side deltoids and upper traps in coral-red (#FF4455)",
+      "secondary": "front deltoids in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete standing tall, arms straight down at outer thighs holding dumbbells",
+      "frame3": "PEAK CONTRACTION: arms swept in a full 180-degree lateral arc straight overhead above head with palms facing inward/forward, dumbbells nearly touching overhead",
+      "frame2": "50% MID-ARC: arms extended horizontally out to exact shoulder height in a crisp T-shape with thumbs rotating upward"
+    },
+    {
+      "id": "barbell_shrug",
+      "name": "Barbell Shrugs",
+      "view": "Clean FRONT-3/4 VIEW (athlete standing upright holding a loaded Olympic barbell across front thighs, shrugging shoulders high)",
+      "equipment": "silver Olympic barbell with heavy dark gunmetal weight plates ringed in bright cyan (#00BBFF)",
+      "primary": "upper traps in coral-red (#FF4455)",
+      "secondary": "forearms in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete standing tall, straight arms holding barbell in front of thighs with shoulders relaxed down low",
+      "frame3": "PEAK CONTRACTION: shoulders shrugged high straight up toward ears while arms remain straight, upper traps strongly elevated",
+      "frame2": "50% MID-SHRUG: shoulders lifted halfway up"
+    }
+  ],
+
+  "arms": [
+    {
+      "id": "barbell_curl",
+      "name": "Standing Barbell Curl",
+      "view": "Clean 3/4 SIDE-FRONT VIEW facing LEFT (athlete standing tall curling straight Olympic barbell with underhand grip, elbows pinned to torso sides)",
+      "equipment": "silver straight Olympic barbell with dark gunmetal weight plates ringed in bright cyan (#00BBFF)",
+      "primary": "biceps in coral-red (#FF4455)",
+      "secondary": "forearms in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete standing upright, arms hanging straight down with palms facing forward holding barbell resting against front thighs",
+      "frame3": "PEAK CONTRACTION: elbows pinned cleanly at ribcage sides, forearms curled all the way up bringing the barbell to front shoulder/upper-chest height, biceps fully peaked",
+      "frame2": "50% MID-CURL: forearms horizontal at 90 degrees holding barbell in front of waist"
+    },
+    {
+      "id": "ez_bar_curl",
+      "name": "EZ-Bar Biceps Curl",
+      "view": "Clean FRONT-3/4 VIEW (athlete standing tall curling a distinct cambered/wavy EZ-curl bar with semi-supinated grip)",
+      "equipment": "curved/wavy silver EZ-curl barbell with dark gunmetal weight plates ringed in bright cyan (#00BBFF)",
+      "primary": "biceps in coral-red (#FF4455)",
+      "secondary": "forearms in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete standing tall, arms fully extended downward holding the wavy EZ-curl bar across front thighs",
+      "frame3": "PEAK CONTRACTION: elbows fixed at torso sides, EZ-bar curled high up to upper chest height, biceps strongly contracted",
+      "frame2": "50% MID-CURL: forearms horizontal at 90 degrees holding the wavy EZ-bar"
+    },
+    {
+      "id": "db_curl",
+      "name": "Standing Dumbbell Biceps Curl",
+      "view": "Clean 3/4 SIDE-FRONT VIEW facing LEFT (athlete standing upright curling a pair of dumbbells simultaneously with palms-up supinated grip)",
+      "equipment": "pair of dark gunmetal dumbbells with bright cyan (#00BBFF) accent bands",
+      "primary": "biceps in coral-red (#FF4455)",
+      "secondary": "forearms in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete standing upright, arms fully extended straight down at sides holding dumbbells",
+      "frame3": "PEAK CONTRACTION: elbows pinned to sides, both dumbbells curled all the way up toward front shoulders with palms facing up, biceps sharply contracted",
+      "frame2": "50% MID-CURL: forearms horizontal at 90 degrees curling dumbbells halfway up"
+    },
+    {
+      "id": "incline_db_curl",
+      "name": "Incline Bench Dumbbell Curl",
+      "view": "Strict clean SIDE PROFILE VIEW facing RIGHT (athlete reclining back on a 45-degree incline bench so upper arms hang slightly behind torso for deep bicep stretch)",
+      "equipment": "sleek dark gunmetal 45-degree incline weight bench, pair of gunmetal dumbbells with bright cyan (#00BBFF) accent bands",
+      "primary": "biceps in coral-red (#FF4455)",
+      "secondary": "forearms in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete seated back on 45-degree incline bench, arms hanging straight down vertically behind the shoulder line holding dumbbells in deep stretch",
+      "frame3": "PEAK CONTRACTION: keeping upper arms anchored pointing down, forearms curl dumbbells all the way up toward front shoulders, biceps peaked",
+      "frame2": "50% MID-CURL: forearms curled to horizontal 90 degrees holding dumbbells"
+    },
+    {
+      "id": "hammer_curl",
+      "name": "Standing Dumbbell Hammer Curl",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (athlete standing upright curling dumbbells with NEUTRAL thumbs-up hammer grip so vertical dumbbell orientation and brachioradialis/biceps are unmistakable)",
+      "equipment": "pair of dark gunmetal dumbbells with bright cyan (#00BBFF) accent bands held vertically with thumbs pointing up",
+      "primary": "biceps and forearms (brachioradialis) in coral-red (#FF4455)",
+      "secondary": "none (keep primary focus crisp on biceps and forearms)",
+      "frame1": "START POSITION: athlete standing tall, arms straight down at sides holding dumbbells in neutral palms-facing-in hammer grip",
+      "frame3": "PEAK CONTRACTION: elbows fixed at sides, dumbbells curled high toward shoulders keeping vertical neutral hammer grip (thumbs pointing up)",
+      "frame2": "50% MID-CURL: forearms horizontal at 90 degrees, dumbbells vertical in neutral grip"
+    },
+    {
+      "id": "preacher_curl",
+      "name": "Preacher Bench EZ-Bar Curl",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (athlete seated on dark gunmetal preacher curl bench with upper arms resting flat down the angled Scott pad, curling EZ-bar)",
+      "equipment": "sleek dark gunmetal Scott preacher curl bench with angled arm pad, wavy EZ-curl bar with cyan-rimmed gunmetal plates",
+      "primary": "biceps in coral-red (#FF4455)",
+      "secondary": "forearms in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete seated with armpits snug over top of angled preacher pad, arms extended down along pad holding EZ-bar near full extension",
+      "frame3": "PEAK CONTRACTION: upper arms stay glued to the angled pad while forearms curl the EZ-bar up toward chin/shoulders, biceps maximally contracted",
+      "frame2": "50% MID-CURL: forearms curled halfway up perpendicular to the angled preacher pad"
+    },
+    {
+      "id": "cable_curl",
+      "name": "Low-Pulley Cable Biceps Curl",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (tall dark gunmetal cable tower on left with low bottom pulley, athlete standing on right curling straight cable bar)",
+      "equipment": "sleek dark gunmetal cable tower on left with low bottom pulley, weight stack, taut bright cyan (#00BBFF) cable attached to straight curl bar",
+      "primary": "biceps in coral-red (#FF4455)",
+      "secondary": "forearms in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete standing upright facing low pulley, arms extended downward gripping straight cable bar with palms up, taut cyan cable angled down to pulley",
+      "frame3": "PEAK CONTRACTION: elbows pinned at ribcage sides, cable bar curled high toward shoulders, taut cyan cable angled steeply upward, weight stack lifted",
+      "frame2": "50% MID-CURL: forearms horizontal at 90 degrees, weight stack halfway lifted"
+    },
+    {
+      "id": "concentration_curl",
+      "name": "Seated Concentration Curl",
+      "view": "Clean FRONT-3/4 VIEW (athlete seated on flat bench with knees spread, leaning forward bracing right elbow against inner right thigh, left hand resting on left knee)",
+      "equipment": "sleek dark gunmetal flat weight bench, single gunmetal dumbbell with bright cyan (#00BBFF) accent bands in right hand",
+      "primary": "right biceps in coral-red (#FF4455)",
+      "secondary": "right forearm in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete seated leaning slightly forward, right elbow braced firmly against inner right thigh, right arm hanging straight down holding dumbbell between legs",
+      "frame3": "PEAK CONTRACTION: keeping right elbow anchored against inner thigh, right forearm curls dumbbell all the way up toward chest/shoulder, bicep sharply peaked",
+      "frame2": "50% MID-CURL: right forearm curled halfway up at 90 degrees"
+    },
+    {
+      "id": "triceps_pushdown",
+      "name": "Cable Bar Triceps Pushdown",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (tall dark gunmetal cable tower on left with high top pulley, athlete standing upright pushing straight bar downward)",
+      "equipment": "sleek dark gunmetal cable tower on left with high overhead pulley, weight stack, taut bright cyan (#00BBFF) vertical cable attached to straight/angled pressdown bar",
+      "primary": "triceps in coral-red (#FF4455)",
+      "secondary": "forearms in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete standing upright facing high pulley, elbows pinned tightly at ribcage sides, forearms angled up above horizontal holding bar near chest height",
+      "frame3": "PEAK CONTRACTION: keeping upper arms completely vertical and elbows pinned, forearms extend straight down locking out arms beside thighs, triceps strongly contracted, weight stack lifted",
+      "frame2": "50% MID-PUSHDOWN: forearms horizontal at 90 degrees pushing bar halfway down, weight stack halfway lifted"
+    },
+    {
+      "id": "rope_pushdown",
+      "name": "Rope Triceps Pushdown",
+      "view": "Clean 3/4 SIDE-FRONT VIEW facing LEFT (tall dark gunmetal cable tower on left with high pulley, athlete pressing dual-ended rope downward and flaring ends apart at bottom)",
+      "equipment": "sleek dark gunmetal cable tower on left with high pulley, weight stack, taut bright cyan (#00BBFF) cable with dual-ended tricep rope",
+      "primary": "triceps in coral-red (#FF4455)",
+      "secondary": "forearms in warm amber (#FFAA00)",
+      "frame1": "START POSITION: elbows pinned tightly to sides, hands together near chest height gripping both ends of the vertical tricep rope",
+      "frame3": "PEAK CONTRACTION: arms extended completely straight down beside hips with rope ends flared outward apart for peak triceps squeeze, weight stack lifted",
+      "frame2": "50% MID-PUSHDOWN: forearms at 90 degrees pushing rope halfway down"
+    },
+    {
+      "id": "overhead_triceps",
+      "name": "Overhead Cable Rope Triceps Extension",
+      "view": "Strict clean SIDE PROFILE VIEW facing RIGHT (cable tower behind athlete on left, athlete facing RIGHT in staggered stance leaning slightly forward extending rope forward-overhead)",
+      "equipment": "sleek dark gunmetal cable tower on left behind athlete, taut bright cyan (#00BBFF) cable running over athlete's shoulder to dual-ended rope handle",
+      "primary": "triceps in coral-red (#FF4455)",
+      "secondary": "abs in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete facing away from cable tower in staggered stance leaning forward ~20 degrees, upper arms angled up beside ears, elbows sharply bent with hands holding rope behind head",
+      "frame3": "PEAK CONTRACTION: keeping upper arms locked beside head, forearms extend completely straight forward-upward stretching cyan cable taut, weight stack lifted",
+      "frame2": "50% MID-EXTENSION: elbows extended halfway to 90 degrees above forehead"
+    },
+    {
+      "id": "skullcrusher",
+      "name": "Lying EZ-Bar Skullcrusher",
+      "view": "Strict clean SIDE PROFILE VIEW (athlete lying flat on back on horizontal bench, head left, feet planted right, lowering EZ-bar behind forehead keeping upper arms angled slightly back)",
+      "equipment": "sleek dark gunmetal flat weight bench, wavy EZ-curl bar with cyan-rimmed gunmetal plates",
+      "primary": "triceps in coral-red (#FF4455)",
+      "secondary": "forearms in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete lying flat on bench, arms extended straight up vertically over upper chest/chin holding EZ-bar",
+      "frame3": "BOTTOM STRETCH: keeping upper arms fixed angled slightly back, elbows bend deeply lowering the EZ-bar right behind/above the forehead",
+      "frame2": "50% MID-DESCENT: elbows bent ~70 degrees lowering EZ-bar halfway toward forehead"
+    },
+    {
+      "id": "close_grip_bench",
+      "name": "Close-Grip Barbell Bench Press",
+      "view": "Clean 3/4 SIDE-FRONT VIEW (athlete lying flat on bench so the narrow shoulder-width hand spacing on the Olympic barbell and tucked elbows are unmistakable)",
+      "equipment": "sleek dark gunmetal flat bench with rack posts, Olympic barbell with cyan-rimmed gunmetal plates gripped with narrow shoulder-width grip",
+      "primary": "triceps and inner chest in coral-red (#FF4455)",
+      "secondary": "front deltoids in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete lying on flat bench, narrow shoulder-width grip on barbell, arms locked straight vertically overhead",
+      "frame3": "BOTTOM POSITION: barbell lowered to lower chest with elbows kept tightly tucked close against the ribcage sides",
+      "frame2": "50% MID-DESCENT: barbell halfway down, elbows tucked close to torso"
+    },
+    {
+      "id": "dips",
+      "name": "Upright Triceps Dips",
+      "view": "Strict clean SIDE PROFILE VIEW facing RIGHT (athlete suspended upright vertically on parallel dip bars — upright vertical torso distinguishes triceps dips from leaning chest dips)",
+      "equipment": "sleek dark gunmetal parallel dip station with bright cyan (#00BBFF) grip accents",
+      "primary": "triceps in coral-red (#FF4455)",
+      "secondary": "chest and front deltoids in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete supported at top of parallel bars with arms locked straight and torso strictly vertical upright",
+      "frame3": "BOTTOM POSITION: athlete lowered vertically straight down between bars until elbows reach 90 degrees directly behind torso while torso stays strictly upright",
+      "frame2": "50% MID-DIP: elbows bent halfway, vertical torso halfway lowered"
+    },
+    {
+      "id": "dip_machine",
+      "name": "Seated Triceps Dip Machine",
+      "view": "Strict clean SIDE PROFILE VIEW facing RIGHT (seated triceps dip machine with rear weight stack on left, seated athlete pressing side lever handles straight downward)",
+      "equipment": "sleek dark gunmetal seated triceps dip machine with backrest, rear weight stack, cyan cable/accent, and pivoting dual side dip handles",
+      "primary": "triceps in coral-red (#FF4455)",
+      "secondary": "chest and front deltoids in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete seated upright against backrest, hands gripping side dip handles high near lower chest with elbows bent high behind torso",
+      "frame3": "PEAK CONTRACTION: athlete pushes side lever handles straight down to full arm extension beside hips, weight stack lifted inside rear column",
+      "frame2": "50% MID-PRESS: dip handles pressed halfway down, weight stack halfway lifted"
+    },
+    {
+      "id": "db_kickback",
+      "name": "1-Arm Dumbbell Triceps Kickback",
+      "view": "Strict clean SIDE PROFILE VIEW facing RIGHT (athlete braced with left knee and left hand on flat bench, torso horizontal, right upper arm pinned horizontally beside ribs extending dumbbell straight back)",
+      "equipment": "sleek dark gunmetal flat weight bench, single gunmetal dumbbell with bright cyan (#00BBFF) accent bands in near right hand",
+      "primary": "triceps in coral-red (#FF4455)",
+      "secondary": "rear deltoid in warm amber (#FFAA00)",
+      "frame1": "START POSITION: torso horizontal braced on bench, right upper arm held parallel to torso with elbow bent 90 degrees so forearm hangs straight down holding dumbbell",
+      "frame3": "PEAK CONTRACTION: keeping right upper arm locked horizontally along ribs, forearm extends completely straight backward parallel to floor, triceps strongly contracted",
+      "frame2": "50% MID-EXTENSION: forearm swung halfway back at 45 degrees"
+    },
+    {
+      "id": "wrist_curl",
+      "name": "Seated Barbell Forearm Wrist Curl",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (athlete seated on flat bench leaning forward with forearms resting flat across thighs, wrists extending past knees curling barbell)",
+      "equipment": "sleek dark gunmetal flat weight bench, light silver straight barbell with small cyan-rimmed gunmetal plates",
+      "primary": "forearms (wrist flexors) in coral-red (#FF4455)",
+      "secondary": "none (keep crisp primary focus on forearms)",
+      "frame1": "START POSITION: seated athlete with forearms resting flat palms-up along thighs, wrists extended downward letting barbell roll slightly toward fingertips",
+      "frame3": "PEAK CONTRACTION: keeping forearms glued to thighs, wrists curl smoothly upward as high as possible lifting the barbell, forearm flexors strongly contracted",
+      "frame2": "50% MID-CURL: wrists neutral straight horizontally holding barbell level"
+    }
+  ],
+
+  "legs": [
+    {
+      "id": "front_squat",
+      "name": "Barbell Front Squat",
+      "view": "Clean 3/4 SIDE-FRONT VIEW facing LEFT (athlete standing holding Olympic barbell racked across FRONT shoulders/collarbone with elbows pointed high forward)",
+      "equipment": "silver Olympic barbell with dark gunmetal weight plates ringed in bright cyan (#00BBFF)",
+      "primary": "quadriceps in coral-red (#FF4455)",
+      "secondary": "glutes, abs, and upper traps in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete standing tall and upright with barbell resting across front delts/collarbone, elbows lifted high pointing straight forward",
+      "frame3": "BOTTOM SQUAT: deep upright squat with thighs parallel/below parallel, knees tracking forward, torso remarkably upright with elbows staying lifted high forward, feet anchored on exact same spot",
+      "frame2": "50% MID-SQUAT: halfway down half-squat with elbows high and upright chest"
+    },
+    {
+      "id": "goblet_squat",
+      "name": "Dumbbell Goblet Squat",
+      "view": "Clean 3/4 SIDE-FRONT VIEW facing LEFT (athlete standing holding one heavy dumbbell vertically cupped against the chest with both hands)",
+      "equipment": "single heavy dark gunmetal dumbbell with bright cyan (#00BBFF) accent bands held vertically at chest height",
+      "primary": "quadriceps and glutes in coral-red (#FF4455)",
+      "secondary": "abs and adductors in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete standing upright feet slightly wider than shoulder-width, holding vertical dumbbell tightly against upper chest with elbows tucked down",
+      "frame3": "BOTTOM SQUAT: deep squat with hips below parallel, elbows tracking cleanly inside knees, upright chest holding dumbbell at sternum, feet planted in exact same spot",
+      "frame2": "50% MID-SQUAT: halfway down half-squat maintaining upright torso"
+    },
+    {
+      "id": "hack_squat",
+      "name": "Hack Squat Machine",
+      "view": "Strict clean SIDE PROFILE VIEW facing RIGHT (45-degree angled dark gunmetal hack squat sled machine, athlete leaning back against carriage pad with shoulder pads over traps and feet on angled footplate)",
+      "equipment": "sleek dark gunmetal 45-degree hack squat sled machine with angled guide rails, shoulder pads, footplate, and cyan-rimmed weight plates mounted on sled",
+      "primary": "quadriceps in coral-red (#FF4455)",
+      "secondary": "glutes and calves in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete standing near top of 45-degree hack squat sled with legs extended (soft knee lockout), back flat on carriage pad",
+      "frame3": "BOTTOM POSITION: sled carriage glided smoothly down the 45-degree rails until knees are deeply bent and thighs past parallel to footplate, feet stay anchored on footplate",
+      "frame2": "50% MID-DESCENT: sled carriage halfway down rails, knees bent ~75 degrees"
+    },
+    {
+      "id": "leg_press",
+      "name": "45-Degree Leg Press Machine",
+      "view": "Strict clean SIDE PROFILE VIEW facing RIGHT (athlete seated low on left pushing a heavy 45-degree angled leg press sled platform upward to the upper right)",
+      "equipment": "sleek dark gunmetal 45-degree leg press machine with angled seat backrest on left, rails sloping up to right, heavy footplate sled loaded with cyan-rimmed gunmetal plates",
+      "primary": "quadriceps and glutes in coral-red (#FF4455)",
+      "secondary": "hamstrings and calves in warm amber (#FFAA00)",
+      "frame1": "START POSITION (EXTENDED): athlete seated back firmly on pad, hands gripping side handles, legs extended upward-right pushing the loaded sled high along the 45-degree rails (soft knees)",
+      "frame3": "BOTTOM POSITION (FLEXED): sled lowered smoothly down the 45-degree rails until knees are deeply bent toward chest (~90-100 degrees), lower back staying flat against seat pad",
+      "frame2": "50% MID-PRESS: sled halfway down rails, knees bent ~60 degrees"
+    },
+    {
+      "id": "rdl",
+      "name": "Barbell Romanian Deadlift (RDL)",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (athlete standing performing a crisp hip hinge pushing hips far back while keeping shins vertical and knees only slightly soft, gliding barbell close along thighs/shins)",
+      "equipment": "silver Olympic barbell with dark gunmetal weight plates ringed in bright cyan (#00BBFF)",
+      "primary": "hamstrings and glutes in coral-red (#FF4455)",
+      "secondary": "lower back, forearms, and lats in warm amber (#FFAA00)",
+      "frame1": "START POSITION (TOP): athlete standing tall and upright holding loaded barbell straight down across upper thighs, shoulders retracted",
+      "frame3": "BOTTOM HINGE STRETCH: hips pushed far backward with nearly vertical shins and soft 15-degree knee bend, flat neutral torso hinged down nearly horizontal, barbell lowered close along mid-shins",
+      "frame2": "50% MID-HINGE: torso hinged ~45 degrees forward, barbell sliding right past knees"
+    },
+    {
+      "id": "db_rdl",
+      "name": "Dumbbell Romanian Deadlift",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (athlete performing clean hip hinge pushing hips far back, sliding pair of dumbbells close down the front/sides of thighs and shins)",
+      "equipment": "pair of dark gunmetal dumbbells with bright cyan (#00BBFF) accent bands",
+      "primary": "hamstrings and glutes in coral-red (#FF4455)",
+      "secondary": "lower back and forearms in warm amber (#FFAA00)",
+      "frame1": "START POSITION (TOP): athlete standing tall and upright holding dumbbells resting in front of upper thighs",
+      "frame3": "BOTTOM HINGE STRETCH: hips pushed far back with soft slight knee bend, straight flat torso hinged nearly horizontal, dumbbells lowered straight down to mid-shin height close to legs",
+      "frame2": "50% MID-HINGE: torso hinged ~45 degrees, dumbbells at knee height"
+    },
+    {
+      "id": "leg_extension",
+      "name": "Seated Leg Extension Machine",
+      "view": "Strict clean SIDE PROFILE VIEW facing RIGHT (athlete seated upright on leg extension machine with padded ankle roller resting in front of shins/ankles)",
+      "equipment": "sleek dark gunmetal seated leg extension machine with backrest, rear weight stack with cyan cable, seat, and pivoting lower-leg padded roller arm",
+      "primary": "quadriceps in coral-red (#FF4455)",
+      "secondary": "none (pure quad isolation)",
+      "frame1": "START POSITION: athlete seated upright gripping side handles, knees bent 90 degrees with padded roller resting against lower shins",
+      "frame3": "PEAK CONTRACTION: legs extended completely straight horizontally forward lifting the padded roller arm to full knee extension, quads strongly contracted, weight stack lifted",
+      "frame2": "50% MID-EXTENSION: shins lifted halfway forward at 45 degrees"
+    },
+    {
+      "id": "leg_curl",
+      "name": "Seated Leg Curl Machine",
+      "view": "Strict clean SIDE PROFILE VIEW facing RIGHT (athlete seated upright with lap restraint pad over thighs and rear padded roller behind ankles)",
+      "equipment": "sleek dark gunmetal seated leg curl machine with backrest, thigh hold-down pad, rear weight stack with cyan accent, and pivoting padded ankle roller arm",
+      "primary": "hamstrings in coral-red (#FF4455)",
+      "secondary": "calves in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete seated upright with thighs locked under lap pad, legs extended almost straight forward resting heels on top of the padded ankle roller",
+      "frame3": "PEAK CONTRACTION: heels curled all the way back and underneath the seat flexing knees past 90 degrees, hamstrings strongly contracted, weight stack lifted",
+      "frame2": "50% MID-CURL: shins curled halfway down at 45 degrees"
+    },
+    {
+      "id": "lying_leg_curl",
+      "name": "Lying Prone Leg Curl Machine",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (athlete lying face-down on angled leg curl bench, head on left, padded ankle roller resting behind Achilles/ankles on right)",
+      "equipment": "sleek dark gunmetal lying prone leg curl bench with angled hip pad, front handles, weight stack with cyan accent, and pivoting padded ankle roller",
+      "primary": "hamstrings in coral-red (#FF4455)",
+      "secondary": "calves and glutes in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete lying face-down with legs extended straight horizontally back, padded roller resting cleanly behind ankles",
+      "frame3": "PEAK CONTRACTION: knees deeply flexed curling the padded roller up in an arc toward the glutes while hips stay pressed flat on the bench, weight stack lifted",
+      "frame2": "50% MID-CURL: shins lifted vertically to 90 degrees halfway through curl"
+    },
+    {
+      "id": "bulgarian_squat",
+      "name": "Bulgarian Split Squat",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (horizontal bench on right behind athlete, athlete's rear right foot elevated laces-down on bench, front left foot planted forward on floor, holding dumbbells at sides)",
+      "equipment": "sleek dark gunmetal flat weight bench behind athlete on right, pair of gunmetal dumbbells with bright cyan (#00BBFF) accent bands",
+      "primary": "quadriceps and glutes in coral-red (#FF4455)",
+      "secondary": "hamstrings, adductors, and abs in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete standing tall on front left leg with rear right foot resting on bench behind, arms hanging straight down holding dumbbells at sides",
+      "frame3": "BOTTOM SPLIT SQUAT: athlete lowered straight down until front thigh is parallel to floor and rear knee hovers just above the floor line, slight proud forward torso lean, front foot anchored on exact same spot",
+      "frame2": "50% MID-DESCENT: hips lowered halfway down, front knee bent ~55 degrees"
+    },
+    {
+      "id": "walking_lunge",
+      "name": "Dumbbell Lunges",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (athlete in long athletic split-lunge stance holding dumbbells at sides, front left foot forward, rear right heel lifted)",
+      "equipment": "pair of dark gunmetal dumbbells with bright cyan (#00BBFF) accent bands",
+      "primary": "quadriceps and glutes in coral-red (#FF4455)",
+      "secondary": "hamstrings, calves, and abs in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete standing tall in athletic split stance (front foot forward, rear foot back on ball of foot), legs nearly extended, dumbbells hanging at sides",
+      "frame3": "BOTTOM LUNGE: both knees bent cleanly to 90 degrees, front thigh horizontal parallel to floor, rear knee hovering just above the floor line, upright proud torso",
+      "frame2": "50% MID-LUNGE: hips halfway lowered between tall stance and 90/90 lunge"
+    },
+    {
+      "id": "hip_thrust",
+      "name": "Barbell Hip Thrust",
+      "view": "Strict clean SIDE PROFILE VIEW (athlete's upper back/shoulder blades resting against a low horizontal bench on left, feet planted flat on floor on right, padded Olympic barbell resting across hip crease)",
+      "equipment": "sleek dark gunmetal flat bench on left, Olympic barbell with dark pad across hips and cyan-rimmed gunmetal weight plates",
+      "primary": "glutes in coral-red (#FF4455)",
+      "secondary": "hamstrings, quads, and abs in warm amber (#FFAA00)",
+      "frame1": "START POSITION (BOTTOM): upper back anchored on bench edge, hips lowered low toward floor while shins stay vertical and barbell rests in hip crease",
+      "frame3": "TOP LOCKOUT: hips thrust high upward until torso and thighs form a completely flat horizontal tabletop line parallel to floor, shins strictly vertical at 90 degrees, glutes maximally squeezed",
+      "frame2": "50% MID-THRUST: hips elevated halfway toward horizontal tabletop"
+    },
+    {
+      "id": "hip_abduction",
+      "name": "Seated Hip Abduction Machine",
+      "view": "Clean FRONT-3/4 VIEW (athlete seated upright on hip abduction machine with outer thigh pads pressing knees outward apart)",
+      "equipment": "sleek dark gunmetal seated hip abduction machine with backrest, rear weight stack with cyan accent, footrests, and dual pivoting outer thigh pads",
+      "primary": "outer hip abductors and glutes in coral-red (#FF4455)",
+      "secondary": "none (focused hip abductor isolation)",
+      "frame1": "START POSITION: athlete seated upright gripping side handles, knees and thighs together in center against outer pads",
+      "frame3": "PEAK CONTRACTION: athlete drives both knees wide apart outward pressing the padded lever arms open as wide as possible, outer glutes/abductors contracted",
+      "frame2": "50% MID-OPEN: knees pushed halfway open"
+    },
+    {
+      "id": "hip_adduction",
+      "name": "Seated Hip Adduction Machine",
+      "view": "Clean FRONT-3/4 VIEW (athlete seated upright on hip adduction machine with inner thigh pads squeezing knees inward together)",
+      "equipment": "sleek dark gunmetal seated hip adduction machine with backrest, rear weight stack with cyan accent, footrests, and dual pivoting inner thigh pads",
+      "primary": "inner thigh adductors in coral-red (#FF4455)",
+      "secondary": "none (focused adductor isolation)",
+      "frame1": "START POSITION: athlete seated upright gripping side handles, thighs and knees spread wide open against the inner thigh pads",
+      "frame3": "PEAK CONTRACTION: athlete squeezes both knees cleanly inward until inner thigh pads meet together at center, inner thigh adductors strongly contracted",
+      "frame2": "50% MID-SQUEEZE: knees brought halfway inward toward center"
+    },
+    {
+      "id": "calf_raise",
+      "name": "Standing Calf Raise Machine",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (standing calf raise machine with padded shoulder yoke over shoulders and raised calf block under balls of feet so heel range of motion is crystal clear)",
+      "equipment": "sleek dark gunmetal standing calf raise machine with vertical shoulder yoke pads, rear weight stack with cyan accent, and raised front foot block",
+      "primary": "calves (gastrocnemius/soleus) in coral-red (#FF4455)",
+      "secondary": "none (pure calf isolation)",
+      "frame1": "BOTTOM STRETCH: athlete standing straight under shoulder pads with balls of feet on raised block and heels dropped low below the block edge in deep calf stretch",
+      "frame3": "TOP PEAK: athlete rises high straight up onto tiptoes lifting heels as high as possible, calves sharply contracted, shoulder yoke and weight stack elevated",
+      "frame2": "50% MID-RAISE: feet flat neutral horizontal on the block edge"
+    },
+    {
+      "id": "seated_calf_raise",
+      "name": "Seated Calf Raise Machine",
+      "view": "Strict clean SIDE PROFILE VIEW facing RIGHT (plate-loaded seated calf raise machine with padded knee lever resting across lower thighs above knees, balls of feet on front footplate)",
+      "equipment": "sleek dark gunmetal seated calf raise machine with seat, front foot block, hinged knee pad lever arm loaded with cyan-rimmed gunmetal plates",
+      "primary": "calves (soleus/gastrocnemius) in coral-red (#FF4455)",
+      "secondary": "none (pure seated calf isolation)",
+      "frame1": "BOTTOM STRETCH: athlete seated with knees at 90 degrees under knee pad, balls of feet on foot bar, heels dropped deep below the bar",
+      "frame3": "TOP PEAK: athlete pushes high onto tiptoes lifting knees, lever pad, and cyan-rimmed weight plates smoothly upward, calves strongly contracted",
+      "frame2": "50% MID-RAISE: feet level horizontal on foot bar"
+    },
+    {
+      "id": "wall_sit",
+      "name": "Wall Sit (Timed Hold)",
+      "view": "Strict clean SIDE PROFILE VIEW facing RIGHT (minimalist vertical dark gunmetal wall column on left, athlete seated invisibly with flat back against wall and thighs strictly horizontal at 90 degrees)",
+      "equipment": "minimalist dark gunmetal architectural wall pillar on left edge with subtle cyan accent stripe, clean floor line",
+      "primary": "quadriceps in coral-red (#FF4455)",
+      "secondary": "glutes and calves in warm amber (#FFAA00)",
+      "frame1": "START HOLD: athlete with flat back pressed against left wall, knees bent cleanly at 90 degrees, thighs perfectly parallel to floor, hands resting lightly at sides",
+      "frame3": "ENGAGED HOLD: identical locked 90-degree wall sit posture with slightly intensified coral-red quad activation glow and subtle chest breathing/bracing cue",
+      "frame2": "MID HOLD: gentle halfway isometric pulse maintaining exact 90-degree posture"
+    }
+  ],
+
+  "core": [
+    {
+      "id": "plank",
+      "name": "Forearm Plank Hold",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (athlete's head on left, elbows/forearms planted on floor mat on left, toes on right, straight rigid plank body across center)",
+      "equipment": "minimalist dark charcoal exercise floor mat with subtle cyan edge trim",
+      "primary": "abs (rectus abdominis) in coral-red (#FF4455)",
+      "secondary": "obliques, lower back, and front delts in warm amber (#FFAA00)",
+      "frame1": "HOLD POSE: athlete balanced on forearms and toes, elbows directly under shoulders, completely flat straight line from head through hips to heels",
+      "frame3": "BRACED PEAK HOLD: identical locked straight forearm plank posture with slightly intensified coral-red core contraction glow and crisp braced abdomen",
+      "frame2": "MID HOLD: subtle halfway isometric bracing breath maintaining exact straight plank alignment"
+    },
+    {
+      "id": "side_plank",
+      "name": "Side Plank Hold",
+      "view": "Clean FRONT VIEW (athlete balanced sideways on right forearm on left side of mat, feet stacked on right side of mat, body forming a crisp diagonal straight line, left hand on hip)",
+      "equipment": "minimalist dark charcoal exercise floor mat with subtle cyan edge trim",
+      "primary": "obliques in coral-red (#FF4455)",
+      "secondary": "abs, side delt, and outer hip abductors in warm amber (#FFAA00)",
+      "frame1": "HOLD POSE: athlete propped cleanly on bottom forearm and stacked feet, hips lifted high forming a straight rigid diagonal plank, top hand resting on top hip",
+      "frame3": "ENGAGED HOLD: identical locked straight side plank with intensified coral-red oblique glow and subtle hip lift bracing",
+      "frame2": "MID HOLD: gentle halfway isometric bracing maintaining straight side plank"
+    },
+    {
+      "id": "ab_crunch",
+      "name": "Seated Ab Crunch Machine",
+      "view": "Strict clean SIDE PROFILE VIEW facing RIGHT (seated ab crunch machine with rear weight stack on left, athlete gripping overhead shoulder straps/handles crunching ribs down toward pelvis)",
+      "equipment": "sleek dark gunmetal seated ab crunch machine with curved backrest, seat, rear weight stack with cyan cable, and overhead padded crunch handles",
+      "primary": "abs in coral-red (#FF4455)",
+      "secondary": "obliques in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete seated upright against backrest holding overhead crunch handles beside shoulders, torso open and upright",
+      "frame3": "PEAK CONTRACTION: athlete flexes spine smoothly forward-downward curling ribs tightly toward pelvis, elbows driven toward thighs, weight stack lifted",
+      "frame2": "50% MID-CRUNCH: torso curled halfway forward"
+    },
+    {
+      "id": "cable_crunch",
+      "name": "Kneeling Cable Rope Crunch",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (tall dark gunmetal cable tower on left with high top pulley, athlete kneeling on dark mat facing tower holding rope ends beside temples)",
+      "equipment": "sleek dark gunmetal cable tower on left with high pulley, weight stack, taut bright cyan (#00BBFF) cable with dual rope, minimalist dark floor mat",
+      "primary": "abs in coral-red (#FF4455)",
+      "secondary": "obliques in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete kneeling upright on mat facing cable tower, hips stacked over knees, hands holding rope handles pinned beside ears/temples, upright neutral torso",
+      "frame3": "PEAK CONTRACTION: keeping hips locked stationary over knees, athlete curls spine downward bringing elbows toward thighs/floor in a tight abdominal crunch, weight stack lifted",
+      "frame2": "50% MID-CRUNCH: torso flexed halfway down toward thighs"
+    },
+    {
+      "id": "hanging_leg_raise",
+      "name": "Hanging Leg Raise",
+      "view": "Strict clean SIDE PROFILE VIEW facing RIGHT (athlete hanging vertically from high overhead pull-up bar raising straight legs up past horizontal)",
+      "equipment": "sleek dark gunmetal overhead pull-up bar frame with subtle bright cyan (#00BBFF) grip accents",
+      "primary": "abs in coral-red (#FF4455)",
+      "secondary": "obliques, forearms, and quads in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete hanging straight vertically from overhead bar with extended arms and straight legs hanging directly underneath",
+      "frame3": "PEAK CONTRACTION: athlete raises straight legs (very slight soft knee) high up above horizontal with pelvis curled upward toward ribs, abs strongly contracted",
+      "frame2": "50% MID-RAISE: legs raised forward to 45 degrees"
+    },
+    {
+      "id": "captains_chair",
+      "name": "Captain's Chair Knee Raise",
+      "view": "Strict clean SIDE PROFILE VIEW facing RIGHT (vertical knee raise / Captain's Chair tower on left with backrest and forearm armrests, athlete tucked against pad lifting knees high)",
+      "equipment": "sleek dark gunmetal vertical Captain's Chair knee-raise station with padded backrest, forearm armrest pads, and cyan grip handles",
+      "primary": "abs in coral-red (#FF4455)",
+      "secondary": "obliques and quads in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete supported upright on forearm pads with back flat against backrest, legs hanging straight down vertically",
+      "frame3": "PEAK CONTRACTION: knees tucked tightly upward toward chest with pelvis curled off bottom of pad, abs strongly contracted",
+      "frame2": "50% MID-RAISE: knees lifted halfway to hip height (90 degrees)"
+    },
+    {
+      "id": "ab_wheel",
+      "name": "Ab Wheel Rollout",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (athlete kneeling on dark mat on right rolling a sleek dark ab wheel with cyan rim forward to the left)",
+      "equipment": "minimalist dark exercise mat under knees, sleek dark gunmetal ab roller wheel with bright cyan (#00BBFF) tire rim",
+      "primary": "abs in coral-red (#FF4455)",
+      "secondary": "lats, front delts, and lower back in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete kneeling on mat with hips over knees, straight arms gripping the ab wheel directly underneath shoulders",
+      "frame3": "FULL EXTENSION: athlete rolled smoothly forward until arms are extended overhead and torso/hips form a long straight hovering line close to the floor without sagging lower back",
+      "frame2": "50% MID-ROLLOUT: body extended halfway forward at a 45-degree angle"
+    },
+    {
+      "id": "russian_twist",
+      "name": "Seated Weighted Russian Twist",
+      "view": "Clean FRONT-3/4 VIEW (athlete seated on dark floor mat in V-sit balance with torso leaned back ~45 degrees and heels hovering off floor, rotating a cyan-rimmed weight plate side to side)",
+      "equipment": "minimalist dark exercise mat, dark gunmetal round weight plate ringed in bright cyan (#00BBFF) held with both hands",
+      "primary": "obliques and abs in coral-red (#FF4455)",
+      "secondary": "none (pure rotational core focus)",
+      "frame1": "LEFT ROTATION: athlete in balanced V-sit, torso rotated cleanly to the LEFT touching/holding the cyan-rimmed weight plate beside left hip",
+      "frame3": "RIGHT ROTATION: hips and legs stay balanced in center while torso rotates cleanly across to the RIGHT holding the weight plate beside right hip",
+      "frame2": "CENTER TRANSITION: torso facing straight forward holding the weight plate directly in front of lower chest"
+    },
+    {
+      "id": "pallof_press",
+      "name": "Cable Pallof Press (Anti-Rotation)",
+      "view": "Clean FRONT-3/4 VIEW (cable tower on LEFT edge at chest height, athlete standing sideways facing front-right pressing cyan cable handle straight out in front of sternum)",
+      "equipment": "sleek dark gunmetal cable tower on left edge with mid-height pulley, weight stack, taut bright cyan (#00BBFF) horizontal cable and D-handle",
+      "primary": "obliques and abs in coral-red (#FF4455)",
+      "secondary": "front deltoids in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete standing tall sideways to cable tower in athletic stance, both hands clasped together holding cable D-handle tightly against center of chest/sternum",
+      "frame3": "PEAK CONTRACTION: athlete presses both arms straight forward away from chest to full extension resisting the lateral cable pull, torso completely square and unrotated",
+      "frame2": "50% MID-PRESS: arms extended halfway forward from sternum"
+    },
+    {
+      "id": "back_extension",
+      "name": "45-Degree Back Extension (Hyperextension)",
+      "view": "Strict clean SIDE PROFILE VIEW facing RIGHT (45-degree Roman chair hyperextension bench with ankle rollers on bottom-left and hip pad at mid-thigh, athlete hugging a small cyan-rimmed plate to chest)",
+      "equipment": "sleek dark gunmetal 45-degree Roman chair back extension bench, small cyan-rimmed weight plate hugged cleanly against chest",
+      "primary": "lower back (erector spinae) and glutes in coral-red (#FF4455)",
+      "secondary": "hamstrings in warm amber (#FFAA00)",
+      "frame1": "BOTTOM FLEXION: legs anchored straight along 45-degree bench, torso hinged cleanly downward at hips toward the floor with neutral back hugging plate to chest",
+      "frame3": "TOP EXTENSION: torso raised cleanly into a straight neutral diagonal line inline with legs (no hyper-arching), glutes and lower back strongly contracted",
+      "frame2": "50% MID-RAISE: torso halfway lifted at horizontal"
+    },
+    {
+      "id": "hollow_hold",
+      "name": "Hollow Body Hold",
+      "view": "Strict clean SIDE PROFILE VIEW facing RIGHT (athlete lying on back on dark mat in classic gymnastics banana-curve hollow shape: lower back pressed flat, shoulders and straight legs hovering off floor, arms extended overhead)",
+      "equipment": "minimalist dark charcoal exercise mat with subtle cyan trim",
+      "primary": "abs in coral-red (#FF4455)",
+      "secondary": "obliques and quads in warm amber (#FFAA00)",
+      "frame1": "HOLD POSE: lower back pressed flat to mat, shoulder blades lifted off floor, arms extended straight behind ears, straight legs hovering ~20 degrees above floor",
+      "frame3": "ENGAGED HOLD: identical locked hollow-body banana posture with intensified coral-red abdominal activation and crisp core brace",
+      "frame2": "MID HOLD: gentle halfway isometric breathing cue maintaining exact hollow posture"
+    },
+    {
+      "id": "dead_bug",
+      "name": "Dead Bug Core Exercise",
+      "view": "Strict clean SIDE PROFILE VIEW (athlete lying flat on back on dark mat, head left, demonstrating contralateral opposite-arm / opposite-leg extension)",
+      "equipment": "minimalist dark charcoal exercise mat with subtle cyan trim",
+      "primary": "abs in coral-red (#FF4455)",
+      "secondary": "obliques in warm amber (#FFAA00)",
+      "frame1": "START TABLETOP: athlete lying flat on back, lower back pressed to mat, both arms pointing straight up vertically toward ceiling, both hips and knees bent at 90-degree tabletop",
+      "frame3": "CONTRA-EXTENSION: right arm extended straight back hovering just above floor behind head AND left leg extended straight out hovering just above floor, while opposite arm and 90-degree knee stay locked upright",
+      "frame2": "50% MID-EXTEND: opposite arm and leg extended halfway out at 45 degrees"
+    }
+  ],
+
+  "full_body": [
+    {
+      "id": "burpee",
+      "name": "Burpees",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (clean full-body silhouette with generous vertical headspace for jump)",
+      "equipment": "bodyweight only on clean horizontal floor line",
+      "primary": "quads, chest, and abs in coral-red (#FF4455)",
+      "secondary": "front delts, triceps, glutes, and calves in warm amber (#FFAA00)",
+      "frame1": "BOTTOM PLANK/PUSH-UP: athlete in athletic straight high-plank position with palms planted on floor line and legs extended back",
+      "frame3": "TOP VERTICAL JUMP: athlete exploding straight upward off the floor in mid-air jump with body fully extended and arms reaching straight overhead",
+      "frame2": "MID CROUCH TRANSITION: athlete snapped feet forward into low athletic squat crouch with hands near floor ready to jump"
+    },
+    {
+      "id": "kb_swing",
+      "name": "Kettlebell Swing",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (athlete swinging a sleek dark gunmetal kettlebell with cyan handle accent via crisp hip hinge)",
+      "equipment": "sleek dark gunmetal kettlebell with bright cyan (#00BBFF) accent ring",
+      "primary": "glutes and hamstrings in coral-red (#FF4455)",
+      "secondary": "lower back, abs, front delts, and forearms in warm amber (#FFAA00)",
+      "frame1": "BACKSWING HINGE: hips pushed far back in athletic hip hinge with flat back and soft knees, straight arms holding kettlebell hiked back high between upper thighs",
+      "frame3": "TOP LOCKOUT: athlete standing completely tall and upright with hips snapped fully locked, straight arms floating the kettlebell horizontally forward at chest/shoulder height",
+      "frame2": "50% MID-SWING: hips halfway driving forward, kettlebell swinging forward past knees"
+    },
+    {
+      "id": "db_thruster",
+      "name": "Dumbbell Thrusters",
+      "view": "Clean 3/4 SIDE-FRONT VIEW facing LEFT (seamless squat-to-overhead-press compound movement with dumbbells, generous top headspace)",
+      "equipment": "pair of dark gunmetal dumbbells with bright cyan (#00BBFF) accent bands",
+      "primary": "quadriceps and front deltoids in coral-red (#FF4455)",
+      "secondary": "glutes, triceps, and abs in warm amber (#FFAA00)",
+      "frame1": "BOTTOM SQUAT: deep parallel squat with upright chest, feet anchored on floor, holding both dumbbells racked right at shoulder height",
+      "frame3": "TOP OVERHEAD LOCKOUT: athlete standing completely tall with legs straight and both arms fully extended pressing dumbbells straight overhead, feet in exact same floor spot",
+      "frame2": "50% MID-DRIVE: athlete rising out of squat nearly standing while initiating explosive press with dumbbells at forehead height"
+    },
+    {
+      "id": "medball_slam",
+      "name": "Medicine Ball Overhead Slam",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (athlete slamming a textured dark gunmetal medicine ball with bright cyan accent seams down onto floor)",
+      "equipment": "sleek dark gunmetal medicine ball with subtle bright cyan (#00BBFF) geometric seam accents",
+      "primary": "abs and lats in coral-red (#FF4455)",
+      "secondary": "front delts, triceps, and quads in warm amber (#FFAA00)",
+      "frame1": "TOP REACH: athlete tall on balls of feet with full athletic extension reaching both straight arms high overhead holding the medicine ball",
+      "frame3": "BOTTOM SLAM: athlete dropped into athletic quarter-squat hinge with arms whipped downward releasing/slamming the medicine ball right onto the floor line in front of toes",
+      "frame2": "50% MID-SLAM: arms driving explosively downward at chest height flexing core"
+    },
+    {
+      "id": "farmers_walk",
+      "name": "Dumbbell Farmer's Walk",
+      "view": "Clean 3/4 SIDE-FRONT VIEW facing LEFT (athlete striding powerfully forward carrying two heavy dumbbells down at sides with tall proud posture)",
+      "equipment": "pair of heavy dark gunmetal dumbbells with bright cyan (#00BBFF) accent bands",
+      "primary": "forearms and upper traps in coral-red (#FF4455)",
+      "secondary": "abs, obliques, quads, and calves in warm amber (#FFAA00)",
+      "frame1": "LEFT STRIDE: athlete walking tall with proud chest and straight vertical arms holding heavy dumbbells, left leg stepping forward and right heel pushing off behind",
+      "frame3": "RIGHT STRIDE: identical tall upright torso and straight arms carrying heavy dumbbells, right leg stepping forward and left heel pushing off behind",
+      "frame2": "MID-STEP PASSING: feet passing smoothly under hips during steady loaded carry"
+    },
+    {
+      "id": "battle_ropes",
+      "name": "Alternating Battle Ropes",
+      "view": "Clean 3/4 SIDE-FRONT VIEW facing LEFT (thick dark rope pair anchored at left floor edge with bright cyan spiral tracer stripe, athlete in athletic quarter-squat stance making alternating waves)",
+      "equipment": "pair of thick braided dark charcoal battle ropes anchored at left floor point with crisp bright cyan (#00BBFF) tracer stripe along the waves",
+      "primary": "front and side deltoids in coral-red (#FF4455)",
+      "secondary": "abs, forearms, lats, and quads in warm amber (#FFAA00)",
+      "frame1": "LEFT ARM HIGH / RIGHT LOW: athlete in stable athletic quarter-squat, left arm raised whipping left rope into high crest wave while right arm drives low",
+      "frame3": "RIGHT ARM HIGH / LEFT LOW: identical grounded athletic quarter-squat stance, right arm raised high whipping right rope crest while left arm drives low",
+      "frame2": "MID CROSSING: both arms passing at waist level as twin rope waves travel smoothly toward anchor"
+    },
+    {
+      "id": "sled_push",
+      "name": "Prowler Sled Push",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (heavy dark gunmetal prowler push sled loaded with cyan-rimmed plates on left, athlete leaning sharply forward ~45 degrees driving sled to the left)",
+      "equipment": "sleek dark gunmetal prowler turf sled with dual tall vertical push poles and stacked cyan-rimmed weight plates",
+      "primary": "quads, glutes, and calves in coral-red (#FF4455)",
+      "secondary": "abs, front delts, and triceps in warm amber (#FFAA00)",
+      "frame1": "LEFT DRIVE STRIDE: athlete leaning forward 45 degrees with straight strong arms gripping upright sled poles, left knee driven high forward while right leg pushes straight back",
+      "frame3": "RIGHT DRIVE STRIDE: identical 45-degree leaning push torso on sled poles, right knee driven high forward while left leg pushes straight back",
+      "frame2": "MID-DRIVE SWITCH: knees passing underneath hips mid-sprint drive"
+    },
+    {
+      "id": "box_jump",
+      "name": "Plyometric Box Jumps",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (sturdy dark gunmetal plyometric jump box with cyan top edge trim positioned on the left, athlete jumping from floor on right onto top of box)",
+      "equipment": "sleek dark gunmetal 24-inch plyometric jump box on left with subtle bright cyan (#00BBFF) top edge accent",
+      "primary": "quads, glutes, and calves in coral-red (#FF4455)",
+      "secondary": "hamstrings and abs in warm amber (#FFAA00)",
+      "frame1": "START CROUCH ON FLOOR: athlete standing on floor to right of box in loaded athletic countermovement quarter-squat with arms swung back ready to explode",
+      "frame3": "LANDING ON BOX: athlete landed softly on top of the plyometric box in athletic quarter-squat with arms forward for balance, feet centered solidly on top surface",
+      "frame2": "MID-AIR FLIGHT: athlete soaring upward above front edge of box with knees tucked high and arms swinging upward"
+    },
+    {
+      "id": "clean_and_press",
+      "name": "Barbell Clean & Press",
+      "view": "Clean 3/4 SIDE-FRONT VIEW facing LEFT (athlete lifting loaded Olympic barbell from shins through front-rack to full overhead lockout, generous top headspace)",
+      "equipment": "silver Olympic barbell with dark gunmetal weight plates ringed in bright cyan (#00BBFF)",
+      "primary": "quads, glutes, and front deltoids in coral-red (#FF4455)",
+      "secondary": "upper traps, triceps, lower back, and hamstrings in warm amber (#FFAA00)",
+      "frame1": "START PULL (MID-SHIN): athlete in athletic deadlift-clean setup gripping barbell at mid-shin with flat back and hips loaded",
+      "frame3": "TOP OVERHEAD PRESS LOCKOUT: athlete standing completely tall with barbell pressed straight overhead at full arm extension",
+      "frame2": "FRONT-RACK CATCH: athlete standing upright with barbell caught cleanly across front shoulders/collarbone, elbows pointed forward ready to press"
+    }
+  ]
+}
