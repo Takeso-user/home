@@ -546,7 +546,7 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed.workouts) && parsed.workouts.length > 0) {
+      if (Array.isArray(parsed.workouts)) {
         return {
           lang: SUPPORTED_LANGS.includes(parsed.lang) ? parsed.lang : detectDefaultLang(),
           unit: parsed.unit || "kg",
@@ -569,7 +569,7 @@ let autoSyncTimer = null;
 function saveState(skipAutoSync = false) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   updateByteBudget();
-  if (!skipAutoSync && state.workspaceId && state.workspaceToken) {
+  if (!skipAutoSync && state.workspaceId && state.workspaceToken && state.workouts.length > 0) {
     clearTimeout(autoSyncTimer);
     autoSyncTimer = setTimeout(() => {
       pushPlansToPairedWorkspace().catch(() => {});
@@ -643,6 +643,18 @@ function renderWorkoutsList() {
   const list = document.getElementById("workoutsList");
   const dict = I18N[state.lang] || I18N.en;
   list.innerHTML = "";
+  if (state.workouts.length === 0) {
+    const emptyMsg = {
+      en: "No workouts yet. Click «+ New» or «Import Text / .FIT / JSON».",
+      de: "Noch keine Trainings. Klicke auf «+ Neu» oder «Importieren».",
+      es: "Sin rutinas aún. Pulsa «+ Nueva» o «Importar».",
+      fr: "Aucune séance. Cliquez sur «+ Nouvelle» ou «Importer».",
+      pl: "Brak treningów. Kliknij «+ Nowy» lub «Import tekstu / .FIT / JSON».",
+      ru: "Тренировок нет. Нажмите «+ Новая» или «Импорт текста / .FIT / JSON»."
+    }[state.lang] || "No workouts yet.";
+    list.innerHTML = `<div class="muted" style="padding:12px 4px;font-size:13px;">${escapeHtml(emptyMsg)}</div>`;
+    return;
+  }
   state.workouts.forEach((w, idx) => {
     const el = document.createElement("div");
     el.className = `workout-item${idx === activeIdx ? " active" : ""}`;
@@ -1006,9 +1018,9 @@ document.getElementById("btnDupWorkout").addEventListener("click", () => {
 });
 
 document.getElementById("btnDelWorkout").addEventListener("click", () => {
-  if (state.workouts.length <= 1) return;
+  if (state.workouts.length === 0) return;
   state.workouts.splice(activeIdx, 1);
-  activeIdx = Math.max(0, activeIdx - 1);
+  activeIdx = Math.max(0, Math.min(activeIdx, state.workouts.length - 1));
   saveState();
   renderAll();
 });

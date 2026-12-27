@@ -1,8 +1,8 @@
-const CACHE_NAME = "strength-hud-pwa-v2.8";
+const CACHE_NAME = "strength-hud-pwa-v2.9";
 const ASSETS = [
   "/",
   "/styles.css?v=2.8",
-  "/app.mjs?v=2.8",
+  "/app.mjs?v=2.9",
   "/docs-i18n.mjs?v=2.6",
   "/importer.mjs",
   "/exercise-muscles.mjs",
