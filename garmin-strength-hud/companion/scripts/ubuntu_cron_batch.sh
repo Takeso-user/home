@@ -4,6 +4,8 @@
 set -euo pipefail
 
 export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+# Force agy headless credential store (~/.config/antigravity) under cron (no desktop keyring)
+export SSH_CONNECTION="${SSH_CONNECTION:-127.0.0.1 0 127.0.0.1 22}"
 REPO_DIR="$HOME/projects/home"
 SCRIPTS_DIR="$REPO_DIR/garmin-strength-hud/companion/scripts"
 OUT_DIR="$REPO_DIR/garmin-strength-hud/companion/web/public/media/exercises"
