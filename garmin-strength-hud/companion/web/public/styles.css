@@ -966,3 +966,33 @@ input:focus, select:focus, textarea:focus {
 .legacy-inner {
   margin-top: 10px;
 }
+
+.goal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(0, 187, 255, 0.06);
+  border: 1px solid rgba(0, 187, 255, 0.22);
+}
+
+.goal-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cyan);
+  white-space: nowrap;
+}
+
+.goal-select {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12px;
+}

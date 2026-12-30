@@ -9,4 +9,5 @@
     <property id="autoRepCount" type="boolean">true</property>
     <property id="autoStartMotion" type="boolean">true</property>
     <property id="voicePrompts" type="boolean">false</property>
+    <property id="adaptiveCoach" type="boolean">true</property>
 </properties>

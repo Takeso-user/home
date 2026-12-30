@@ -348,35 +348,51 @@ final class StrengthHudCoreTests: XCTestCase {
             id: "prog_test",
             title: "Bench Day",
             exercises: [
-                PlannedExercise(exerciseId: "bench_press", name: "Bench Press", sets: 3, reps: 10, weightKg: 60.0)
+                PlannedExercise(exerciseId: "bench_press", name: "Bench Press", group: "Chest", sets: 3, reps: 10, weightKg: 60.0),
+                PlannedExercise(exerciseId: "lat_raise", name: "Lateral Raise", group: "Shoulders", sets: 3, reps: 15, weightKg: 10.0),
+                PlannedExercise(exerciseId: "leg_press", name: "Leg Press", group: "Legs", sets: 3, reps: 12, weightKg: 80.0)
             ]
         )
         store.addPlan(plan)
 
-        // Ingest log where all 3 working sets hit 10 reps @ 60 kg -> should trigger +2.5 kg progression!
-        let sets = (1...3).map { n in
+        // Ingest log where all working sets hit target reps -> +2.5 kg Chest, +1.0 kg Shoulders, +5.0 kg Heavy Legs!
+        var sets: [CompletedSetLog] = (1...3).map { n in
             CompletedSetLog(
                 exerciseId: "bench_press", exerciseName: "Bench Press",
                 setNumber: n, reps: 10, weightKg: 60.0, durationSec: 35, restBeforeSec: 90
             )
         }
+        sets += (1...3).map { n in
+            CompletedSetLog(
+                exerciseId: "lat_raise", exerciseName: "Lateral Raise",
+                setNumber: n, reps: 15, weightKg: 10.0, durationSec: 30, restBeforeSec: 60
+            )
+        }
+        sets += (1...3).map { n in
+            CompletedSetLog(
+                exerciseId: "leg_press", exerciseName: "Leg Press",
+                setNumber: n, reps: 12, weightKg: 80.0, durationSec: 40, restBeforeSec: 120
+            )
+        }
         let log = WorkoutLog(
             id: "log_prog_1", planId: "prog_test", title: "Bench Day",
             startedAt: Date(), durationSec: 1200,
-            totalSets: 3, totalReps: 30, totalVolumeKg: 1800.0, sets: sets
+            totalSets: 9, totalReps: 111, totalVolumeKg: 5130.0, sets: sets
         )
 
         let progressed = store.ingestWorkoutLog(log)
-        XCTAssertEqual(progressed, ["Bench Press"])
+        XCTAssertEqual(progressed, ["Bench Press", "Lateral Raise", "Leg Press"])
 
         // Idempotent duplicate ingestion returns empty
         XCTAssertTrue(store.ingestWorkoutLog(log).isEmpty)
         XCTAssertEqual(store.logs.count, 1)
 
-        // Verify Smart Progression updated plan weight to 62.5 kg and persisted across reload!
+        // Verify Smart Progression updated plan weights (+2.5 / +1.0 / +5.0 kg) and persisted across reload!
         let reloaded = WorkoutStore(storageURL: tmpFile)
         let updatedPlan = reloaded.plans.first { $0.id == "prog_test" }
-        XCTAssertEqual(updatedPlan?.exercises.first?.weightKg ?? 0, 62.5, accuracy: 0.05)
+        XCTAssertEqual(updatedPlan?.exercises[0].weightKg ?? 0, 62.5, accuracy: 0.05)
+        XCTAssertEqual(updatedPlan?.exercises[1].weightKg ?? 0, 11.0, accuracy: 0.05)
+        XCTAssertEqual(updatedPlan?.exercises[2].weightKg ?? 0, 85.0, accuracy: 0.05)
 
         // Verify Epley 1RM: 60 * (1 + 10/30) = 80.0 kg
         let pr = reloaded.personalRecord(for: "bench_press")
@@ -388,9 +404,9 @@ final class StrengthHudCoreTests: XCTestCase {
         XCTAssertEqual(series.count, 1)
         XCTAssertEqual(series[0].totalVolumeKg, 1800.0, accuracy: 0.1)
 
-        // Verify CSV export contains header + 3 set rows
+        // Verify CSV export contains header + 9 set rows
         let csvLines = reloaded.exportHistoryCSV().components(separatedBy: .newlines)
-        XCTAssertEqual(csvLines.count, 4)
+        XCTAssertEqual(csvLines.count, 10)
         XCTAssertTrue(csvLines[0].contains("est_1rm_kg"))
         XCTAssertTrue(csvLines[1].contains("bench_press"))
     }

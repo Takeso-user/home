@@ -223,4 +223,21 @@
     <string id="LicenseTrialPrefix">Trial: </string>
     <string id="LicenseTrialEnded">Koniec triala</string>
     <string id="LicenseUnlockHint">Odblokuj Pro w Web</string>
+
+    <!-- Adaptive Coach -->
+    <string id="SettingAdaptiveCoachTitle">Trener adaptacyjny (Auto-progresja)</string>
+    <string id="MenuAdaptiveCoach">Trener adapt.</string>
+    <string id="CoachGoalFatLoss">Redukcja / Forma</string>
+    <string id="CoachGoalHyper">Siła i Masa</string>
+    <string id="CoachGoalMaint">Utrzymanie</string>
+    <string id="CoachBadgeGreen">GOTÓW+</string>
+    <string id="CoachBadgeYellow">UTRZYMAJ</string>
+    <string id="CoachBadgeRed">ZMĘCZENIE</string>
+    <string id="CoachDeloadTitle">Słaba regeneracja</string>
+    <string id="CoachDeloadApply">Tryb lekki (-10%)</string>
+    <string id="CoachDeloadSub">-1 seria, -10% ciężar</string>
+    <string id="CoachProgTitle">Gotowy na progres</string>
+    <string id="CoachProgApply">Zastosuj progres</string>
+    <string id="CoachKeepNormal">Zwykły plan</string>
+    <string id="ToastHrExtendRest">Wysokie HR: +30s</string>
 </strings>

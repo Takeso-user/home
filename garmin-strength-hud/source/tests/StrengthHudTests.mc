@@ -981,4 +981,82 @@ module StrengthHudTests {
         logger.debug("Full-day timeline statuses & navigation OK");
         return true;
     }
+
+    // -------------------------------------------------------------------------
+    // 17. Adaptive Coach: Biometric Zones, Age 46 Joint-Safe Streak, Steps & Deload
+    // -------------------------------------------------------------------------
+    (:test)
+    function testAdaptiveCoachBiometricsDoubleProgressionAndDeload(logger as Test.Logger) as Boolean {
+        resetStorageAndPrefs();
+        var sync = new SyncService();
+
+        // 1. Muscle-group & weight-aware gradations: +1 kg (isolation), +2.5 kg (upper), +5 kg (heavy legs)
+        Test.assertEqual(1.0f, AdaptiveCoach.getWeightStepKg("Плечи", 14.0f));
+        Test.assertEqual(1.0f, AdaptiveCoach.getWeightStepKg("Shoulders", 20.0f));
+        Test.assertEqual(2.5f, AdaptiveCoach.getWeightStepKg("Спина", 50.0f));
+        Test.assertEqual(5.0f, AdaptiveCoach.getWeightStepKg("Ноги", 100.0f));
+
+        // 2. Tanaka HRmax * 78% for age 46 => round((208 - 32.2) * 0.78) = 137 bpm
+        Test.assertEqual(137, AdaptiveCoach.getHrRecoveryThresholdBpm(46));
+
+        // 3. Age 46 + fat_loss requires 2 consecutive clean sessions before weight bump
+        AdaptiveCoach.setMockBiometrics(46, 92.0f, 78, 4, 28); // ZONE_GREEN
+        var snapGreen = AdaptiveCoach.getReadinessSnapshot();
+        Test.assertEqual(AdaptiveCoach.ZONE_GREEN, snapGreen.zone);
+
+        var exPull = new WorkoutModels.PlannedExercise("lat_pulldown", "Тяга верх. блока", "Спина", 2, 0, 15, 50.0f, 90, false, false, false, 0, "");
+        var exRaise = new WorkoutModels.PlannedExercise("lateral_raise", "Махи в стороны", "Плечи", 2, 0, 15, 6.0f, 90, false, false, false, 0, "");
+        var plan = new WorkoutModels.DayPlan("d1", "1: Спина", 0, 0, 0, [exPull, exRaise]);
+
+        var sets1 = [
+            new WorkoutModels.CompletedSet(0, "lat_pulldown", "Тяга", 1, 15, 50.0f, 35, 0, false, false, false),
+            new WorkoutModels.CompletedSet(0, "lat_pulldown", "Тяга", 2, 15, 50.0f, 38, 90, false, false, false),
+            new WorkoutModels.CompletedSet(1, "lateral_raise", "Махи", 1, 15, 6.0f, 30, 90, false, false, false),
+            new WorkoutModels.CompletedSet(1, "lateral_raise", "Махи", 2, 15, 6.0f, 32, 90, false, false, false)
+        ] as Array<WorkoutModels.CompletedSet>;
+
+        // After 1st clean session at age 46: streak=1 -> NO premature weight bump yet!
+        AdaptiveCoach.recordWorkoutOutcome(plan, sets1);
+        var sugsAfter1 = AdaptiveCoach.computePlanSuggestions(plan, snapGreen, "fat_loss");
+        Test.assertEqual(0, sugsAfter1.size());
+
+        // After 2nd clean session: streak=2 -> BOTH exercises mature with tailored steps (+2.5 kg & +1.0 kg)
+        // and targetReps resets to bottom of corridor (12 for top=15)!
+        AdaptiveCoach.recordWorkoutOutcome(plan, sets1);
+        var sugsAfter2 = AdaptiveCoach.computePlanSuggestions(plan, snapGreen, "fat_loss");
+        Test.assertEqual(2, sugsAfter2.size());
+        Test.assertEqual(52.5f, sugsAfter2[0].newWeightKg);
+        Test.assertEqual(12, sugsAfter2[0].newReps);
+        Test.assertEqual(7.0f, sugsAfter2[1].newWeightKg);
+        Test.assertEqual(12, sugsAfter2[1].newReps);
+
+        // In ZONE_YELLOW (BB=45, recov=18h), progression is held back
+        AdaptiveCoach.setMockBiometrics(46, 92.0f, 45, 18, 40);
+        var snapYellow = AdaptiveCoach.getReadinessSnapshot();
+        Test.assertEqual(AdaptiveCoach.ZONE_YELLOW, snapYellow.zone);
+        Test.assertEqual(0, AdaptiveCoach.computePlanSuggestions(plan, snapYellow, "fat_loss").size());
+
+        // Apply suggestions in ZONE_GREEN -> updates weights & persists to SyncService
+        AdaptiveCoach.applySuggestions(plan, sugsAfter2, sync);
+        Test.assertEqual(52.5f, plan.exercises[0].weightKg);
+        Test.assertEqual(12, plan.exercises[0].targetReps);
+        Test.assertEqual(52.5f, sync.getSavedWeight("lat_pulldown", 50.0f));
+
+        // 4. ZONE_RED Auto-Deload (-1 set min 2, -10% weight) does NOT overwrite saved working weight!
+        var deloadEx = new WorkoutModels.PlannedExercise("lat_pulldown", "Тяга", "Спина", 4, 0, 15, 52.5f, 90, false, false, false, 0, "");
+        var deloadPlan = new WorkoutModels.DayPlan("d1", "1: Спина", 0, 0, 0, [deloadEx]);
+        AdaptiveCoach.setMockBiometrics(46, 92.0f, 24, 34, 72);
+        var snapRed = AdaptiveCoach.getReadinessSnapshot();
+        Test.assertEqual(AdaptiveCoach.ZONE_RED, snapRed.zone);
+        AdaptiveCoach.applyDeloadToSession(deloadPlan);
+        Test.assert(deloadPlan.isDeloadSession);
+        Test.assertEqual(3, deloadPlan.exercises[0].targetSets);
+        Test.assertEqual(47.5f, deloadPlan.exercises[0].weightKg);
+        Test.assertEqual(52.5f, sync.getSavedWeight("lat_pulldown", 50.0f));
+
+        AdaptiveCoach.clearMockBiometrics();
+        resetStorageAndPrefs();
+        logger.debug("AdaptiveCoach biometrics, double progression & deload OK");
+        return true;
+    }
 }

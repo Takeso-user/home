@@ -70,11 +70,14 @@ class MainWorkoutView extends WatchUi.View {
     private var _exitToLaunchPending as Boolean = false;
     private var _openSummaryPending as Boolean = false;
 
-    // Alert deduplication flags
+    // Alert deduplication & live HR autoregulation flags
     private var _warn10Fired as Boolean = false;
     private var _zeroFired as Boolean = false;
     private var _lastCountdownVibeSec as Number = -1;
     private var _autoStartMotion as Boolean = true;
+    private var _coachEnabled as Boolean = true;
+    private var _hrRecoveryThreshold as Number = 140;
+    private var _hrRestExtended as Boolean = false;
 
     // Full-day timeline overlay state
     private var _timelineOpen as Boolean = false;
@@ -140,6 +143,7 @@ class MainWorkoutView extends WatchUi.View {
     private var _sTimelineTitle as String = "";
     private var _sTimelineHint as String = "";
     private var _sToastAutoStarted as String = "";
+    private var _sToastHrExtend as String = "";
     private var _sMinShort as String = "";
     private var _sSecShort as String = "";
 
@@ -195,6 +199,12 @@ class MainWorkoutView extends WatchUi.View {
         if (checkpoint != null) {
             restoreFromCheckpoint(checkpoint);
         } else {
+            var goal = syncService.getBundle().goal;
+            _coachEnabled = AdaptiveCoach.isEnabled(goal);
+            if (_coachEnabled) {
+                var snap = AdaptiveCoach.getReadinessSnapshot();
+                _hrRecoveryThreshold = AdaptiveCoach.getHrRecoveryThresholdBpm(snap.age);
+            }
             _voice.sayWorkoutStart(plan);
             vibrateStart();
             if (plan.warmupSec > 0) {
@@ -253,6 +263,7 @@ class MainWorkoutView extends WatchUi.View {
         _sTimelineTitle = I18n.str(Rez.Strings.HudTimelineTitle);
         _sTimelineHint = I18n.str(Rez.Strings.HudTimelineHint);
         _sToastAutoStarted = I18n.str(Rez.Strings.ToastAutoStarted);
+        _sToastHrExtend = I18n.str(Rez.Strings.ToastHrExtendRest);
         _sMinShort = I18n.str(Rez.Strings.UnitMinShort);
         _sSecShort = I18n.str(Rez.Strings.UnitSecShort);
     }
@@ -507,6 +518,15 @@ class MainWorkoutView extends WatchUi.View {
 
         if (isRestLike && _phaseTargetSec > 0) {
             var remaining = _phaseTargetSec - _phaseSec;
+            if (_state == WorkoutModels.STATE_REST && remaining == 15 && !_hrRestExtended && _coachEnabled) {
+                var liveHr = getCurrentHeartRateBpm();
+                if (liveHr >= _hrRecoveryThreshold) {
+                    _hrRestExtended = true;
+                    _phaseTargetSec = _phaseTargetSec + 30;
+                    remaining = remaining + 30;
+                    showToast(_sToastHrExtend);
+                }
+            }
             if (remaining == 10 && !_warn10Fired) {
                 _warn10Fired = true;
                 _voice.sayWarn10(_state, ex);
@@ -608,6 +628,7 @@ class MainWorkoutView extends WatchUi.View {
         _phaseTargetSec = targetSec;
         _warn10Fired = false;
         _zeroFired = false;
+        _hrRestExtended = false;
         _lastCountdownVibeSec = -1;
         updateMotionWatcher();
         WatchUi.requestUpdate();
@@ -1517,6 +1538,7 @@ class MainWorkoutView extends WatchUi.View {
         stopTimers();
         _fitRecorder.saveSession(_totalVolumeKg, _completedSets.size());
         _syncService.clearCheckpoint();
+        AdaptiveCoach.recordWorkoutOutcome(_plan, _completedSets);
         _syncService.enqueueWorkoutLog(
             _plan,
             _startedAtSec,
@@ -1596,7 +1618,7 @@ class MainWorkoutView extends WatchUi.View {
     }
 
     // --- Sensor & Theme Helpers ---
-    private function getHeartRateText() as String {
+    private function getCurrentHeartRateBpm() as Number {
         var hr = null;
         var actInfo = Activity.getActivityInfo();
         if (actInfo != null && actInfo.currentHeartRate != null) {
@@ -1609,6 +1631,14 @@ class MainWorkoutView extends WatchUi.View {
             }
         }
         if (hr instanceof Number && hr > 0) {
+            return hr as Number;
+        }
+        return 0;
+    }
+
+    private function getHeartRateText() as String {
+        var hr = getCurrentHeartRateBpm();
+        if (hr > 0) {
             return "HR " + hr.format("%d");
         }
         return "HR --";

@@ -550,6 +550,7 @@ function loadState() {
         return {
           lang: SUPPORTED_LANGS.includes(parsed.lang) ? parsed.lang : detectDefaultLang(),
           unit: parsed.unit || "kg",
+          goal: ["fat_loss", "hypertrophy", "maintenance", "off"].includes(parsed.goal) ? parsed.goal : "fat_loss",
           code: parsed.code || "",
           editToken: parsed.editToken || "",
           workspaceId: parsed.workspaceId || "",
@@ -561,7 +562,7 @@ function loadState() {
       }
     }
   } catch {}
-  return { lang: detectDefaultLang(), unit: "kg", code: "", editToken: "", workouts: defaultWorkouts() };
+  return { lang: detectDefaultLang(), unit: "kg", goal: "fat_loss", code: "", editToken: "", workouts: defaultWorkouts() };
 }
 
 let autoSyncTimer = null;
@@ -592,6 +593,7 @@ function dispToKg(val) {
 function buildPayload() {
   return {
     version: 2,
+    goal: state.goal || "fat_loss",
     defaultRestSec: 90,
     transitionRestSec: 90,
     catalog: WEB_CATALOG.slice(0, 20).map((c) => ({
@@ -634,10 +636,38 @@ function applyI18n() {
   });
   const langSel = document.getElementById("langSelect");
   if (langSel) langSel.value = state.lang;
+  renderGoalControl();
   document.querySelectorAll("#unitSwitch button").forEach((b) => {
     b.classList.toggle("active", b.dataset.unit === state.unit);
   });
 }
+
+const GOAL_I18N = {
+  en: { label: "Adaptive Coach:", fat_loss: "Fat Loss & Fit (Joint-Safe)", hypertrophy: "Strength & Mass", maintenance: "Maintenance (Hold)", off: "Off (Manual)" },
+  de: { label: "Adaptiver Coach:", fat_loss: "Fettabbau & Form (Gelenkschonend)", hypertrophy: "Kraft & Masse", maintenance: "Erhaltung", off: "Aus (Manuell)" },
+  es: { label: "Entrenador adapt.:", fat_loss: "Quema grasa y Forma (Articulaciones)", hypertrophy: "Fuerza y Masa", maintenance: "Mantenimiento", off: "Desactivado" },
+  fr: { label: "Coach adaptatif :", fat_loss: "Perte gras & Forme (Articulations)", hypertrophy: "Force & Masse", maintenance: "Maintien", off: "Désactivé" },
+  pl: { label: "Trener adapt.:", fat_loss: "Redukcja i Forma (Ochrona stawów)", hypertrophy: "Siła i Masa", maintenance: "Utrzymanie", off: "Wyłączony" },
+  ru: { label: "Адапт. тренер:", fat_loss: "Сброс веса и Форма (беречь суставы)", hypertrophy: "Сила и Масса", maintenance: "Поддержка", off: "Выкл (вручную)" }
+};
+
+function renderGoalControl() {
+  const g = GOAL_I18N[state.lang] || GOAL_I18N.en;
+  const lbl = document.getElementById("goalLabel");
+  if (lbl) lbl.textContent = g.label;
+  const sel = document.getElementById("goalSelect");
+  if (sel) {
+    for (const opt of sel.options) {
+      if (g[opt.value]) opt.textContent = g[opt.value];
+    }
+    sel.value = state.goal || "fat_loss";
+  }
+}
+
+document.getElementById("goalSelect")?.addEventListener("change", (e) => {
+  state.goal = e.target.value;
+  saveState();
+});
 
 function renderWorkoutsList() {
   const list = document.getElementById("workoutsList");
@@ -1161,6 +1191,9 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
       const parsed = JSON.parse(text);
       const rawList = Array.isArray(parsed.workouts) ? parsed.workouts : [];
       if (rawList.length === 0) throw new Error("No workouts[] found in JSON");
+      if (["fat_loss", "hypertrophy", "maintenance", "off"].includes(parsed.goal)) {
+        state.goal = parsed.goal;
+      }
       const list = hydrateWorkouts(rawList, parsed.catalog);
       state.workouts.push(...list);
       activeIdx = state.workouts.length - 1;
@@ -1324,6 +1357,9 @@ async function claimPairCode(rawCode) {
       if (pullRes.ok) {
         const pulled = await pullRes.json();
         if (pulled?.bundle?.workouts?.length > 0) {
+          if (["fat_loss", "hypertrophy", "maintenance", "off"].includes(pulled.bundle.goal)) {
+            state.goal = pulled.bundle.goal;
+          }
           state.workouts = hydrateWorkouts(pulled.bundle.workouts, pulled.bundle.catalog);
           activeIdx = 0;
           saveState(true);
@@ -1397,7 +1433,17 @@ document.getElementById("btnLoadLogs").addEventListener("click", async () => {
       const row = document.createElement("div");
       row.className = "log-row";
       const vol = state.unit === "lb" ? `${Math.round((log.totalVolKg || 0) * KG_TO_LB)} lb` : `${Math.round(log.totalVolKg || 0)} kg`;
-      row.innerHTML = `<strong>${escapeHtml(log.title || log.planId)}</strong><span>${log.totalSets || 0} ${escapeHtml(dict.sets_short)} · ${vol}</span>`;
+      const bio = log.biometrics;
+      let bioTag = "";
+      if (log.deload) {
+        bioTag = " · LIGHT -10%";
+      } else if (bio && typeof bio === "object") {
+        const parts = [];
+        if (typeof bio.bb === "number" && bio.bb >= 0) parts.push(`BB ${bio.bb}`);
+        if (typeof bio.recH === "number" && bio.recH > 0) parts.push(`${bio.recH}h`);
+        if (parts.length > 0) bioTag = ` · ${parts.join("/")}`;
+      }
+      row.innerHTML = `<strong>${escapeHtml(log.title || log.planId)}</strong><span>${log.totalSets || 0} ${escapeHtml(dict.sets_short)} · ${vol}${escapeHtml(bioTag)}</span>`;
       list.appendChild(row);
     });
   } catch (err) {
@@ -1510,6 +1556,9 @@ async function checkUrlParams() {
     if (!res.ok) return;
     const data = await res.json();
     if (data?.bundle?.workouts?.length) {
+      if (["fat_loss", "hypertrophy", "maintenance", "off"].includes(data.bundle.goal)) {
+        state.goal = data.bundle.goal;
+      }
       state.workouts = hydrateWorkouts(data.bundle.workouts, data.bundle.catalog);
       state.code = "";
       state.editToken = "";

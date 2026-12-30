@@ -63,12 +63,54 @@ class LaunchMenuDelegate extends WatchUi.BehaviorDelegate {
             openPairWatchView(true);
             return;
         }
-        LicenseService.recordPlanStarted(dayKey);
-        _syncService.clearCheckpoint();
         var plan = _syncService.createSessionPlan(dayKey);
+        var bundle = _syncService.getBundle();
+        if (!dayKey.equals("free") && AdaptiveCoach.isEnabled(bundle.goal)) {
+            var snap = AdaptiveCoach.getReadinessSnapshot();
+            if (snap.zone == AdaptiveCoach.ZONE_RED) {
+                openDeloadPrompt(plan, snap);
+                return;
+            } else if (snap.zone == AdaptiveCoach.ZONE_GREEN) {
+                var sugs = AdaptiveCoach.computePlanSuggestions(plan, snap, bundle.goal);
+                if (sugs.size() > 0) {
+                    openProgressionPrompt(plan, sugs);
+                    return;
+                }
+            }
+        }
+        launchWorkoutSession(plan);
+    }
+
+    public function launchWorkoutSession(plan as WorkoutModels.DayPlan) as Void {
+        LicenseService.recordPlanStarted(plan.dayKey);
+        _syncService.clearCheckpoint();
         var workoutView = new MainWorkoutView(plan, _syncService, null);
         var workoutDelegate = new MainWorkoutDelegate(workoutView, _syncService);
         WatchUi.switchToView(workoutView, workoutDelegate, WatchUi.SLIDE_LEFT);
+    }
+
+    private function openDeloadPrompt(plan as WorkoutModels.DayPlan, snap as AdaptiveCoach.BiometricSnapshot) as Void {
+        var menu = new WatchUi.Menu2({ :title => I18n.str(Rez.Strings.CoachDeloadTitle) });
+        menu.addItem(new WatchUi.MenuItem(I18n.str(Rez.Strings.CoachDeloadApply), I18n.str(Rez.Strings.CoachDeloadSub), :apply_deload, null));
+        menu.addItem(new WatchUi.MenuItem(I18n.str(Rez.Strings.CoachKeepNormal), AdaptiveCoach.formatLaunchBadge(snap), :keep_normal, null));
+        WatchUi.pushView(menu, new AdaptiveCoachPromptDelegate(self, _syncService, plan, null), WatchUi.SLIDE_UP);
+    }
+
+    private function openProgressionPrompt(plan as WorkoutModels.DayPlan, sugs as Array<AdaptiveCoach.ExerciseSuggestion>) as Void {
+        var menu = new WatchUi.Menu2({ :title => I18n.str(Rez.Strings.CoachProgTitle) });
+        var first = sugs[0];
+        var sub = first.exerciseName + ": ";
+        if (first.newWeightKg > 0.0f) {
+            sub = sub + I18n.formatWeight(first.newWeightKg, false) + " x" + first.newReps.format("%d");
+        } else {
+            sub = sub + first.newReps.format("%d") + " " + I18n.str(Rez.Strings.HudRepsUnit);
+        }
+        if (sugs.size() > 1) {
+            sub = "+" + sugs.size().format("%d") + " · " + sub;
+        }
+        menu.addItem(new WatchUi.MenuItem(I18n.str(Rez.Strings.CoachProgApply), sub, :apply_prog, null));
+        menu.addItem(new WatchUi.MenuItem(I18n.str(Rez.Strings.CoachKeepNormal), plan.title, :keep_normal, null));
+        WatchUi.pushView(menu, new AdaptiveCoachPromptDelegate(self, _syncService, plan, sugs), WatchUi.SLIDE_UP);
     }
 
     public function openPairWatchView(trialEndedPrompt as Boolean) as Void {
@@ -169,10 +211,25 @@ class LaunchMenuDelegate extends WatchUi.BehaviorDelegate {
             : I18n.str(Rez.Strings.MenuVoiceOff);
         menu.addItem(new WatchUi.MenuItem(I18n.str(Rez.Strings.LaunchVoiceBle), voiceLabel, :toggle_voice, null));
 
+        menu.addItem(new WatchUi.MenuItem(I18n.str(Rez.Strings.MenuAdaptiveCoach), formatCoachSubLabel(), :toggle_coach, null));
+
         menu.addItem(new WatchUi.MenuItem(I18n.str(Rez.Strings.LaunchWeightUnits), formatUnitPrefLabel(), :cycle_units, null));
         menu.addItem(new WatchUi.MenuItem(I18n.str(Rez.Strings.MenuVersion), "v" + _syncService.APP_VERSION, :about_version, null));
 
         WatchUi.pushView(menu, new LaunchOptionsMenuDelegate(self, _syncService), WatchUi.SLIDE_UP);
+    }
+
+    public function formatCoachSubLabel() as String {
+        var goal = _syncService.getBundle().goal;
+        if (!AdaptiveCoach.isEnabled(goal)) {
+            return I18n.str(Rez.Strings.MenuAutoOff);
+        }
+        return I18n.str(Rez.Strings.MenuAutoOn) + " · " + AdaptiveCoach.getGoalLabel(goal);
+    }
+
+    public function refreshReadinessView() as Void {
+        _view.refreshReadinessBadge();
+        WatchUi.requestUpdate();
     }
 
     public function formatUnitPrefLabel() as String {
@@ -261,6 +318,10 @@ class LaunchOptionsMenuDelegate extends WatchUi.Menu2InputDelegate {
             var curVoice = _syncService.getVoicePromptsEnabled();
             _syncService.setVoicePromptsEnabled(!curVoice);
             item.setSubLabel(!curVoice ? I18n.str(Rez.Strings.MenuVoiceOn) : I18n.str(Rez.Strings.MenuVoiceOff));
+        } else if (id == :toggle_coach) {
+            AdaptiveCoach.toggleEnabled();
+            item.setSubLabel(_parent.formatCoachSubLabel());
+            _parent.refreshReadinessView();
         } else if (id == :cycle_units) {
             var nextPref = (I18n.getWeightUnitPref() + 1) % 3;
             I18n.setWeightUnitPref(nextPref);
@@ -314,5 +375,41 @@ class DayPickerMenuDelegate extends WatchUi.Menu2InputDelegate {
 
     public function onBack() as Void {
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
+    }
+}
+
+class AdaptiveCoachPromptDelegate extends WatchUi.Menu2InputDelegate {
+
+    private var _parent as LaunchMenuDelegate;
+    private var _syncService as SyncService;
+    private var _plan as WorkoutModels.DayPlan;
+    private var _sugs as Array<AdaptiveCoach.ExerciseSuggestion>?;
+
+    public function initialize(
+        parent as LaunchMenuDelegate,
+        syncService as SyncService,
+        plan as WorkoutModels.DayPlan,
+        sugs as Array<AdaptiveCoach.ExerciseSuggestion>?
+    ) {
+        Menu2InputDelegate.initialize();
+        _parent = parent;
+        _syncService = syncService;
+        _plan = plan;
+        _sugs = sugs;
+    }
+
+    public function onSelect(item as WatchUi.MenuItem) as Void {
+        var id = item.getId();
+        WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
+        if (id == :apply_deload) {
+            AdaptiveCoach.applyDeloadToSession(_plan);
+        } else if (id == :apply_prog && _sugs != null) {
+            AdaptiveCoach.applySuggestions(_plan, _sugs as Array<AdaptiveCoach.ExerciseSuggestion>, _syncService);
+        }
+        _parent.launchWorkoutSession(_plan);
+    }
+
+    public function onBack() as Void {
+        WatchUi.popView(WatchUi.SLIDE_DOWN);
     }
 }

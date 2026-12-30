@@ -223,4 +223,21 @@
     <string id="LicenseTrialPrefix">Триал: </string>
     <string id="LicenseTrialEnded">Триал завершён</string>
     <string id="LicenseUnlockHint">Откройте Pro на Web</string>
+
+    <!-- Adaptive Coach -->
+    <string id="SettingAdaptiveCoachTitle">Адаптивный тренер (Авто-прогрессия)</string>
+    <string id="MenuAdaptiveCoach">Адапт. тренер</string>
+    <string id="CoachGoalFatLoss">Сброс веса / Форма</string>
+    <string id="CoachGoalHyper">Сила и Масса</string>
+    <string id="CoachGoalMaint">Поддержка</string>
+    <string id="CoachBadgeGreen">ГОТОВ+</string>
+    <string id="CoachBadgeYellow">НОРМА</string>
+    <string id="CoachBadgeRed">УСТАЛОСТЬ</string>
+    <string id="CoachDeloadTitle">Недовосстановление</string>
+    <string id="CoachDeloadApply">Лёгкий режим (-10%)</string>
+    <string id="CoachDeloadSub">-1 сет, -10% вес</string>
+    <string id="CoachProgTitle">Готов к росту!</string>
+    <string id="CoachProgApply">Повысить нагрузку</string>
+    <string id="CoachKeepNormal">Обычный план</string>
+    <string id="ToastHrExtendRest">Пульс выс.: +30с отд.</string>
 </strings>

@@ -166,12 +166,26 @@ class WorkoutStore(private val storageFile: File) {
         return progressed
     }
 
+    private fun recommendedStepKg(group: String, currentWeightKg: Double): Double {
+        val g = group.lowercase()
+        val isSmall = currentWeightKg < 16.0 ||
+            g.contains("arm") || g.contains("рук") || g.contains("ramion") ||
+            g.contains("shoulder") || g.contains("плеч") || g.contains("bark")
+        if (isSmall) {
+            return if (unitPref.isImperial) (2.0 / WeightUnitPref.KG_TO_LB) else 1.0
+        }
+        val isLegs = (g.contains("leg") || g.contains("ног") || g.contains("nog")) && currentWeightKg >= 40.0
+        if (isLegs) {
+            return if (unitPref.isImperial) (10.0 / WeightUnitPref.KG_TO_LB) else 5.0
+        }
+        return if (unitPref.isImperial) (5.0 / WeightUnitPref.KG_TO_LB) else 2.5
+    }
+
     private fun applySmartProgression(log: WorkoutLog): List<String> {
         val planIdx = plans.indexOfFirst { it.id == log.planId }
         if (planIdx < 0) return emptyList()
 
         val plan = plans[planIdx]
-        val stepKg = if (unitPref.isImperial) (5.0 / WeightUnitPref.KG_TO_LB) else 2.5
         val progressed = mutableListOf<String>()
 
         val updatedExercises = plan.exercises.map { planned ->
@@ -183,6 +197,7 @@ class WorkoutStore(private val storageFile: File) {
                     it.reps >= planned.reps && it.weightKg >= (planned.weightKg - 0.1)
                 }
                 if (allHit) {
+                    val stepKg = recommendedStepKg(planned.group, planned.weightKg)
                     progressed.add(planned.name)
                     planned.copy(weightKg = round((planned.weightKg + stepKg) * 10.0) / 10.0)
                 } else {

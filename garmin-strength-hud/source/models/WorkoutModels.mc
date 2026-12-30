@@ -277,6 +277,7 @@ module WorkoutModels {
         public var cooldownSec as Number;
         public var transitionRestSec as Number;
         public var exercises as Array<PlannedExercise>;
+        public var isDeloadSession as Boolean;
 
         public function initialize(
             keyVal as String,
@@ -292,6 +293,7 @@ module WorkoutModels {
             cooldownSec = cooldownVal;
             transitionRestSec = transitionVal;
             exercises = exList;
+            isDeloadSession = false;
         }
 
         public function toPlanDict() as Dictionary {
@@ -389,6 +391,7 @@ module WorkoutModels {
     }
 
     class ScheduleBundle {
+        public var goal as String;
         public var defaultRestSec as Number;
         public var transitionRestSec as Number;
         public var warmupSec as Number;
@@ -399,6 +402,7 @@ module WorkoutModels {
         public var dayOrder as Array<String>;
 
         public function initialize() {
+            goal = "fat_loss";
             defaultRestSec = 90;
             transitionRestSec = 120;
             warmupSec = 0;

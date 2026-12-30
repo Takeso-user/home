@@ -302,7 +302,11 @@ class StrengthHudCoreTest {
                 WorkoutPlan(
                     id = "prog_test",
                     title = "Bench Day",
-                    exercises = listOf(PlannedExercise(exerciseId = "bench_press", name = "Bench Press", sets = 3, reps = 10, weightKg = 60.0))
+                    exercises = listOf(
+                        PlannedExercise(exerciseId = "bench_press", name = "Bench Press", group = "Chest", sets = 3, reps = 10, weightKg = 60.0),
+                        PlannedExercise(exerciseId = "lat_raise", name = "Lateral Raise", group = "Shoulders", sets = 3, reps = 15, weightKg = 10.0),
+                        PlannedExercise(exerciseId = "leg_press", name = "Leg Press", group = "Legs", sets = 3, reps = 12, weightKg = 80.0)
+                    )
                 )
             )
 
@@ -311,16 +315,28 @@ class StrengthHudCoreTest {
                     exerciseId = "bench_press", exerciseName = "Bench Press",
                     setNumber = n, reps = 10, weightKg = 60.0, durationSec = 35, restBeforeSec = 90
                 )
+            } + (1..3).map { n ->
+                CompletedSetLog(
+                    exerciseId = "lat_raise", exerciseName = "Lateral Raise",
+                    setNumber = n, reps = 15, weightKg = 10.0, durationSec = 30, restBeforeSec = 60
+                )
+            } + (1..3).map { n ->
+                CompletedSetLog(
+                    exerciseId = "leg_press", exerciseName = "Leg Press",
+                    setNumber = n, reps = 12, weightKg = 80.0, durationSec = 40, restBeforeSec = 120
+                )
             }
-            val log = WorkoutLog("log_1", "prog_test", "Bench Day", 1700000000L, 1200, 3, 30, 1800.0, "kg", sets)
+            val log = WorkoutLog("log_1", "prog_test", "Bench Day", 1700000000L, 1200, 9, 111, 5130.0, "kg", sets)
 
             val progressed = store.ingestWorkoutLog(log)
-            assertEquals(listOf("Bench Press"), progressed)
+            assertEquals(listOf("Bench Press", "Lateral Raise", "Leg Press"), progressed)
             assertTrue(store.ingestWorkoutLog(log).isEmpty())
 
             val reloaded = WorkoutStore(tmp)
             val updated = reloaded.plans.first { it.id == "prog_test" }
             assertEquals(62.5, updated.exercises[0].weightKg, 0.05)
+            assertEquals(11.0, updated.exercises[1].weightKg, 0.05)
+            assertEquals(85.0, updated.exercises[2].weightKg, 0.05)
 
             val pr = reloaded.personalRecord("bench_press")
             assertNotNull(pr)
@@ -328,7 +344,7 @@ class StrengthHudCoreTest {
             assertEquals(1, reloaded.progressSeries("bench_press").size)
 
             val csvLines = reloaded.exportHistoryCsv().lines()
-            assertEquals(4, csvLines.size)
+            assertEquals(10, csvLines.size)
             assertTrue(csvLines[0].contains("est_1rm_kg"))
         } finally {
             tmp.delete()

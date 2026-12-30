@@ -12,6 +12,8 @@ class LaunchMenuView extends WatchUi.View {
     private var _selectedMeta as String = "";
     private var _selectedPreview as String = "";
     private var _dayBadge as String = "";
+    private var _readinessBadge as String = "";
+    private var _readinessColor as Number = 0xAAAAAA;
     private var _hasCheckpoint as Boolean = false;
 
     private var _syncStatus as String = "";
@@ -79,6 +81,28 @@ class LaunchMenuView extends WatchUi.View {
         _titleFont = (_w <= 245) ? Graphics.FONT_SMALL : Graphics.FONT_MEDIUM;
     }
 
+    public function onShow() as Void {
+        refreshReadinessBadge();
+    }
+
+    public function refreshReadinessBadge() as Void {
+        var bundle = _syncService.getBundle();
+        if (AdaptiveCoach.isEnabled(bundle.goal)) {
+            var snap = AdaptiveCoach.getReadinessSnapshot();
+            _readinessBadge = AdaptiveCoach.formatLaunchBadge(snap);
+            if (snap.zone == AdaptiveCoach.ZONE_GREEN) {
+                _readinessColor = 0x00EE66;
+            } else if (snap.zone == AdaptiveCoach.ZONE_RED) {
+                _readinessColor = 0xFF6644;
+            } else {
+                _readinessColor = 0xAAAAAA;
+            }
+        } else {
+            _readinessBadge = "";
+            _readinessColor = 0xAAAAAA;
+        }
+    }
+
     public function refreshFromBundle() as Void {
         var bundle = _syncService.getBundle();
         var keys = [] as Array<String>;
@@ -100,6 +124,7 @@ class LaunchMenuView extends WatchUi.View {
         }
 
         updateSelectionLabels();
+        refreshReadinessBadge();
     }
 
     public function hasCheckpoint() as Boolean {
@@ -214,10 +239,14 @@ class LaunchMenuView extends WatchUi.View {
         dc.setColor(0x00BBFF, Graphics.COLOR_TRANSPARENT);
         dc.drawText(_cx, (_h * 10) / 100, Graphics.FONT_XTINY, _sUpPrev, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        // Manual workout counter badge OR unfinished workout badge
+        // Manual workout counter badge + Adaptive Coach readiness pill OR unfinished workout badge
         if (_hasCheckpoint) {
             dc.setColor(0xFFCC00, Graphics.COLOR_TRANSPARENT);
             dc.drawText(_cx, (_h * 20) / 100, Graphics.FONT_XTINY, _sResumeTitle, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        } else if (_readinessBadge.length() > 0) {
+            var topBadge = fitText(dc, _dayBadge + " · " + _readinessBadge, Graphics.FONT_XTINY, (_w * 72) / 100);
+            dc.setColor(_readinessColor, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(_cx, (_h * 20) / 100, Graphics.FONT_XTINY, topBadge, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         } else {
             dc.setColor(0xAAAAAA, Graphics.COLOR_TRANSPARENT);
             dc.drawText(_cx, (_h * 20) / 100, Graphics.FONT_XTINY, _dayBadge, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);

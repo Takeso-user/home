@@ -36,4 +36,7 @@
     <setting propertyKey="@Properties.voicePrompts" title="@Strings.SettingVoicePromptsTitle">
         <settingConfig type="boolean" />
     </setting>
+    <setting propertyKey="@Properties.adaptiveCoach" title="@Strings.SettingAdaptiveCoachTitle">
+        <settingConfig type="boolean" />
+    </setting>
 </settings>

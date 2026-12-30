@@ -223,4 +223,21 @@
     <string id="LicenseTrialPrefix">Prueba: </string>
     <string id="LicenseTrialEnded">Prueba terminada</string>
     <string id="LicenseUnlockHint">Activar Pro en Web</string>
+
+    <!-- Adaptive Coach -->
+    <string id="SettingAdaptiveCoachTitle">Entrenador adaptativo (Auto-progreso)</string>
+    <string id="MenuAdaptiveCoach">Entrenador adapt.</string>
+    <string id="CoachGoalFatLoss">Quema grasa / Forma</string>
+    <string id="CoachGoalHyper">Fuerza y Masa</string>
+    <string id="CoachGoalMaint">Mantenimiento</string>
+    <string id="CoachBadgeGreen">LISTO+</string>
+    <string id="CoachBadgeYellow">MANTENER</string>
+    <string id="CoachBadgeRed">FATIGA</string>
+    <string id="CoachDeloadTitle">Baja recuperación</string>
+    <string id="CoachDeloadApply">Modo ligero (-10%)</string>
+    <string id="CoachDeloadSub">-1 serie, -10% peso</string>
+    <string id="CoachProgTitle">Listo para subir</string>
+    <string id="CoachProgApply">Aplicar progreso</string>
+    <string id="CoachKeepNormal">Plan estándar</string>
+    <string id="ToastHrExtendRest">FC alta: +30s desc.</string>
 </strings>

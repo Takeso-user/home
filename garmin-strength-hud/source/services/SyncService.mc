@@ -387,6 +387,7 @@ class SyncService {
             setDicts.add(completedSets[i].toLogDict());
         }
 
+        var snap = AdaptiveCoach.getReadinessSnapshot();
         var payload = {
             "v" => 2,
             "type" => "workout_log",
@@ -399,6 +400,8 @@ class SyncService {
             "totalReps" => totalReps,
             "totalVolKg" => totalVolumeKg,
             "unit" => I18n.getUnitCode(),
+            "deload" => plan.isDeloadSession,
+            "biometrics" => snap.toLogDict(),
             "sets" => setDicts
         };
 
@@ -680,6 +683,7 @@ class SyncService {
 
     private function loadFromShardedIndex(idx as Dictionary) as WorkoutModels.ScheduleBundle? {
         var bundle = new WorkoutModels.ScheduleBundle();
+        bundle.goal = WorkoutModels.parseStr(idx, "goal", "fat_loss");
         bundle.defaultRestSec = WorkoutModels.parseNum(idx, "defaultRestSec", 90);
         bundle.transitionRestSec = WorkoutModels.parseNum(idx, "transitionRestSec", 120);
         bundle.warmupSec = WorkoutModels.parseNum(idx, "warmupSec", 0);
@@ -760,6 +764,7 @@ class SyncService {
 
         var idx = {
             "v" => 2,
+            "goal" => bundle.goal,
             "defaultRestSec" => bundle.defaultRestSec,
             "transitionRestSec" => bundle.transitionRestSec,
             "warmupSec" => bundle.warmupSec,
@@ -1208,6 +1213,7 @@ class SyncService {
         }
 
         var bundle = new WorkoutModels.ScheduleBundle();
+        bundle.goal = WorkoutModels.parseStr(root, "goal", "fat_loss");
         bundle.defaultRestSec = WorkoutModels.parseNum(root, "defaultRestSec", 90);
         bundle.transitionRestSec = WorkoutModels.parseNum(root, "transitionRestSec", 120);
         bundle.warmupSec = WorkoutModels.parseNum(root, "warmupSec", 0);

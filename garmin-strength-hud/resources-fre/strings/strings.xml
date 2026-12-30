@@ -223,4 +223,21 @@
     <string id="LicenseTrialPrefix">Essai: </string>
     <string id="LicenseTrialEnded">Essai terminé</string>
     <string id="LicenseUnlockHint">Débloquer sur Web</string>
+
+    <!-- Adaptive Coach -->
+    <string id="SettingAdaptiveCoachTitle">Coach adaptatif (Auto-progression)</string>
+    <string id="MenuAdaptiveCoach">Coach adaptatif</string>
+    <string id="CoachGoalFatLoss">Perte gras / Forme</string>
+    <string id="CoachGoalHyper">Force &amp; Masse</string>
+    <string id="CoachGoalMaint">Maintien</string>
+    <string id="CoachBadgeGreen">PRÊT+</string>
+    <string id="CoachBadgeYellow">STABLE</string>
+    <string id="CoachBadgeRed">FATIGUE</string>
+    <string id="CoachDeloadTitle">Récup. faible</string>
+    <string id="CoachDeloadApply">Mode léger (-10%)</string>
+    <string id="CoachDeloadSub">-1 série, -10% charge</string>
+    <string id="CoachProgTitle">Prêt à progresser</string>
+    <string id="CoachProgApply">Appliquer progrès</string>
+    <string id="CoachKeepNormal">Plan standard</string>
+    <string id="ToastHrExtendRest">FC haute: +30s repos</string>
 </strings>

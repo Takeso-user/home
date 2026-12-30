@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="/icon-192.png" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="stylesheet" href="/styles.css?v=2.8" />
+  <link rel="stylesheet" href="/styles.css?v=2.10" />
 </head>
 <body>
   <header class="topbar">
@@ -98,6 +98,15 @@
       <div class="panel-header">
         <h2 data-i18n="workouts_heading">My Workouts</h2>
         <button id="btnNewWorkout" class="btn btn-cyan" data-i18n="btn_new_workout">+ New</button>
+      </div>
+      <div class="goal-row">
+        <span class="goal-label" id="goalLabel">Adaptive Coach:</span>
+        <select id="goalSelect" class="goal-select" aria-label="Adaptive Coach Goal">
+          <option value="fat_loss">Fat Loss &amp; Fit (Joint-Safe)</option>
+          <option value="hypertrophy">Strength &amp; Mass</option>
+          <option value="maintenance">Maintenance (Hold)</option>
+          <option value="off">Off (Manual)</option>
+        </select>
       </div>
       <div id="workoutsList" class="workouts-list"></div>
     </section>
@@ -246,6 +255,6 @@ Plank Hold 3x60s</textarea>
 
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <script type="module" src="/app.mjs?v=2.9"></script>
+  <script type="module" src="/app.mjs?v=2.10"></script>
 </body>
 </html>

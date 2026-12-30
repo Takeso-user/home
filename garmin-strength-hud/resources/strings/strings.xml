@@ -223,4 +223,21 @@
     <string id="LicenseTrialPrefix">Trial: </string>
     <string id="LicenseTrialEnded">Trial ended</string>
     <string id="LicenseUnlockHint">Pair &amp; unlock on Web</string>
+
+    <!-- Adaptive Coach -->
+    <string id="SettingAdaptiveCoachTitle">Adaptive Coach (Auto-Progression)</string>
+    <string id="MenuAdaptiveCoach">Adaptive Coach</string>
+    <string id="CoachGoalFatLoss">Fat Loss / Fit</string>
+    <string id="CoachGoalHyper">Strength &amp; Mass</string>
+    <string id="CoachGoalMaint">Maintenance</string>
+    <string id="CoachBadgeGreen">READY+</string>
+    <string id="CoachBadgeYellow">HOLD</string>
+    <string id="CoachBadgeRed">LOW REC</string>
+    <string id="CoachDeloadTitle">Low Recovery</string>
+    <string id="CoachDeloadApply">Light Mode (-10%)</string>
+    <string id="CoachDeloadSub">-1 set, -10% weight</string>
+    <string id="CoachProgTitle">Ready to Progress</string>
+    <string id="CoachProgApply">Apply Progression</string>
+    <string id="CoachKeepNormal">Standard Plan</string>
+    <string id="ToastHrExtendRest">High HR: +30s rest</string>
 </strings>

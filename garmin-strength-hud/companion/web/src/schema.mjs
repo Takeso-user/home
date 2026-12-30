@@ -52,6 +52,8 @@ export function validateAndNormalizeBundle(raw) {
     return { ok: false, error: "Body must be a JSON object" };
   }
 
+  const VALID_GOALS = ["fat_loss", "hypertrophy", "maintenance", "off"];
+  const goal = VALID_GOALS.includes(raw.goal) ? raw.goal : "fat_loss";
   const defaultRestSec = clampInt(raw.defaultRestSec, 15, 600, 90);
   const transitionRestSec = clampInt(raw.transitionRestSec, 0, 600, 90);
   const warmupSec = clampInt(raw.warmupSec, 0, 3600, 0);
@@ -154,6 +156,7 @@ export function validateAndNormalizeBundle(raw) {
 
   const shareBundle = {
     version: 2,
+    goal,
     defaultRestSec,
     transitionRestSec,
     warmupSec,
@@ -177,6 +180,7 @@ export function validateAndNormalizeBundle(raw) {
 
   let watchBundle = {
     version: 2,
+    goal,
     defaultRestSec,
     transitionRestSec,
     catalog: watchCatalog,

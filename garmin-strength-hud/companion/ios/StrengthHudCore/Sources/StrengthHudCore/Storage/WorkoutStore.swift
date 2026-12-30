@@ -172,10 +172,24 @@ public final class WorkoutStore: ObservableObject {
         return progressedExercises
     }
 
+    public static func recommendedStepKg(group: String, currentWeightKg: Double, isImperial: Bool) -> Double {
+        let g = group.lowercased()
+        let isSmall = currentWeightKg < 16.0
+            || g.contains("arm") || g.contains("рук") || g.contains("ramion")
+            || g.contains("shoulder") || g.contains("плеч") || g.contains("bark")
+        if isSmall {
+            return isImperial ? (2.0 / WeightUnitPref.kgToLb) : 1.0
+        }
+        let isLegs = (g.contains("leg") || g.contains("ног") || g.contains("nog")) && currentWeightKg >= 40.0
+        if isLegs {
+            return isImperial ? (10.0 / WeightUnitPref.kgToLb) : 5.0
+        }
+        return isImperial ? (5.0 / WeightUnitPref.kgToLb) : 2.5
+    }
+
     private func applySmartProgression(from log: WorkoutLog) -> [String] {
         guard let planIdx = plans.firstIndex(where: { $0.id == log.planId }) else { return [] }
         var progressed: [String] = []
-        let stepKg = unitPref.isImperial ? (5.0 / WeightUnitPref.kgToLb) : 2.5
 
         for exIdx in plans[planIdx].exercises.indices {
             let planned = plans[planIdx].exercises[exIdx]
@@ -188,6 +202,11 @@ public final class WorkoutStore: ObservableObject {
                 $0.reps >= planned.reps && $0.weightKg >= (planned.weightKg - 0.1)
             }
             if allHitTarget {
+                let stepKg = Self.recommendedStepKg(
+                    group: planned.group,
+                    currentWeightKg: planned.weightKg,
+                    isImperial: unitPref.isImperial
+                )
                 let newKg = ((planned.weightKg + stepKg) * 10.0).rounded() / 10.0
                 plans[planIdx].exercises[exIdx].weightKg = newKg
                 progressed.append(planned.name)

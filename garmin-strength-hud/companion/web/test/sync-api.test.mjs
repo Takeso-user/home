@@ -769,3 +769,62 @@ test("15. Server-side S3 incremental backup scheduler, /health status, and resto
     await srv.close();
   }
 });
+
+test("16. Adaptive Coach goal & watch biometric log fields roundtrip cleanly", async () => {
+  const srv = await startTestServer();
+  try {
+    const ps = await (await fetch(`${srv.baseUrl}/v1/watch/pair/start`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ watchId: "garmin_coach_watch_46" })
+    })).json();
+    const cl = await (await fetch(`${srv.baseUrl}/v1/watch/pair/claim`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pairCode: ps.pairCode })
+    })).json();
+
+    // Push plans with explicit Adaptive Coach goal
+    const pushRes = await fetch(`${srv.baseUrl}/v1/workspace/${cl.workspaceId}/plans`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Edit-Token": cl.editToken },
+      body: JSON.stringify({
+        version: 2,
+        goal: "fat_loss",
+        workouts: [{ id: "d1", title: "1: Back & Arms", exercises: [{ id: "lat", name: "Lat", group: "Back", sets: 4, reps: 15, weight: 50, restSec: 90 }] }]
+      })
+    });
+    assert.equal(pushRes.status, 200);
+
+    // Watch sync receives goal field in < 7800 B payload
+    const watchBundle = await (await fetch(`${srv.baseUrl}/v1/watch/sync?watchId=garmin_coach_watch_46`)).json();
+    assert.equal(watchBundle.goal, "fat_loss");
+
+    // Watch uploads workout log with biometrics & deload flag
+    const logRes = await fetch(`${srv.baseUrl}/v1/watch/log`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        watchId: "garmin_coach_watch_46",
+        log: {
+          logId: "log_coach_1",
+          planId: "d1",
+          title: "1: Back & Arms",
+          totalSets: 4,
+          totalVolKg: 3000,
+          deload: false,
+          biometrics: { age: 46, wtKg: 92, bb: 76, recH: 4, stress: 28, zone: "green" }
+        }
+      })
+    });
+    assert.equal(logRes.status, 200);
+
+    const logsData = await (await fetch(`${srv.baseUrl}/v1/workspace/${cl.workspaceId}/logs`, {
+      headers: { "X-Edit-Token": cl.editToken }
+    })).json();
+    assert.equal(logsData.logs[0].biometrics.age, 46);
+    assert.equal(logsData.logs[0].biometrics.zone, "green");
+  } finally {
+    await srv.close();
+  }
+});
