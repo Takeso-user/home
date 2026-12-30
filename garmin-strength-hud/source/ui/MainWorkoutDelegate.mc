@@ -159,6 +159,7 @@ class MainWorkoutDelegate extends WatchUi.BehaviorDelegate {
         menu.addItem(new WatchUi.MenuItem(I18n.str(Rez.Strings.LaunchSyncPlan), _syncService.getLastSyncLabel(), :sync_schedule, null));
         menu.addItem(new WatchUi.MenuItem(I18n.str(Rez.Strings.MenuFinish), I18n.str(Rez.Strings.MenuFinishSub), :finish_workout, null));
         menu.addItem(new WatchUi.MenuItem(I18n.str(Rez.Strings.MenuDiscard), I18n.str(Rez.Strings.MenuDiscardSub), :discard_workout, null));
+        menu.addItem(new WatchUi.MenuItem(I18n.str(Rez.Strings.MenuVersion), "v" + _syncService.APP_VERSION, :about_version, null));
 
         WatchUi.pushView(menu, new ActionMenuDelegate(_view, _syncService), WatchUi.SLIDE_UP);
     }

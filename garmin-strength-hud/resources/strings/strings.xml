@@ -164,6 +164,7 @@
     <string id="MenuFinishSub">Summary &amp; Save FIT</string>
     <string id="MenuDiscard">Discard</string>
     <string id="MenuDiscardSub">Delete without save</string>
+    <string id="MenuVersion">App Version</string>
     <string id="MenuDiscardTitle">Discard Workout?</string>
     <string id="MenuDiscardNo">No — Go Back</string>
     <string id="MenuDiscardYes">YES — Discard</string>

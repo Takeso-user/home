@@ -170,6 +170,7 @@ class LaunchMenuDelegate extends WatchUi.BehaviorDelegate {
         menu.addItem(new WatchUi.MenuItem(I18n.str(Rez.Strings.LaunchVoiceBle), voiceLabel, :toggle_voice, null));
 
         menu.addItem(new WatchUi.MenuItem(I18n.str(Rez.Strings.LaunchWeightUnits), formatUnitPrefLabel(), :cycle_units, null));
+        menu.addItem(new WatchUi.MenuItem(I18n.str(Rez.Strings.MenuVersion), "v" + _syncService.APP_VERSION, :about_version, null));
 
         WatchUi.pushView(menu, new LaunchOptionsMenuDelegate(self, _syncService), WatchUi.SLIDE_UP);
     }

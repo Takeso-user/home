@@ -164,6 +164,7 @@
     <string id="MenuFinishSub">Resumen y FIT</string>
     <string id="MenuDiscard">Descartar</string>
     <string id="MenuDiscardSub">Borrar sin guardar</string>
+    <string id="MenuVersion">Versión</string>
     <string id="MenuDiscardTitle">¿Descartar sesión?</string>
     <string id="MenuDiscardNo">No — Volver</string>
     <string id="MenuDiscardYes">SÍ — Descartar</string>

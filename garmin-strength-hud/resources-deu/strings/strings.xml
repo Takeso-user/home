@@ -164,6 +164,7 @@
     <string id="MenuFinishSub">Übersicht &amp; FIT</string>
     <string id="MenuDiscard">Verwerfen</string>
     <string id="MenuDiscardSub">Ohne Speichern</string>
+    <string id="MenuVersion">Version</string>
     <string id="MenuDiscardTitle">Training verwerfen?</string>
     <string id="MenuDiscardNo">Nein — Zurück</string>
     <string id="MenuDiscardYes">JA — Verwerfen</string>

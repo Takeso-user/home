@@ -164,6 +164,7 @@
     <string id="MenuFinishSub">Итоги и сохранить</string>
     <string id="MenuDiscard">Discard</string>
     <string id="MenuDiscardSub">Удалить без сохр.</string>
+    <string id="MenuVersion">Версия</string>
     <string id="MenuDiscardTitle">Удалить? (Discard)</string>
     <string id="MenuDiscardNo">Нет — вернуться</string>
     <string id="MenuDiscardYes">ДА — Discard</string>

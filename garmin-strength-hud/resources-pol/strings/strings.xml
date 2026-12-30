@@ -164,6 +164,7 @@
     <string id="MenuFinishSub">Podsumowanie i FIT</string>
     <string id="MenuDiscard">Odrzuć</string>
     <string id="MenuDiscardSub">Usuń bez zapisu</string>
+    <string id="MenuVersion">Wersja</string>
     <string id="MenuDiscardTitle">Usunąć trening?</string>
     <string id="MenuDiscardNo">Nie — wróć</string>
     <string id="MenuDiscardYes">TAK — Usuń</string>

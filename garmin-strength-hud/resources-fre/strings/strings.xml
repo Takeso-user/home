@@ -164,6 +164,7 @@
     <string id="MenuFinishSub">Résumé &amp; FIT</string>
     <string id="MenuDiscard">Abandonner</string>
     <string id="MenuDiscardSub">Effacer sans sauver</string>
+    <string id="MenuVersion">Version</string>
     <string id="MenuDiscardTitle">Abandonner ?</string>
     <string id="MenuDiscardNo">Non — Retour</string>
     <string id="MenuDiscardYes">OUI — Effacer</string>
