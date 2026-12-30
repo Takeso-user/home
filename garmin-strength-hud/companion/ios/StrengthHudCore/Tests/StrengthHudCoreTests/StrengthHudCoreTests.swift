@@ -440,6 +440,41 @@ final class StrengthHudCoreTests: XCTestCase {
         XCTAssertNil(CloudSyncClient.extractPairCode(from: "https://example.com/nope"))
     }
 
+    // MARK: - 11. Cloud URL Resolution, Single/Array JSON, & Categorized Gallery
+
+    func testCloudUrlResolutionAndCategorizedGallery() throws {
+        // Google Drive, Dropbox, GitHub URL conversion
+        XCTAssertEqual(
+            WorkoutImporter.resolveCloudDownloadURL("https://drive.google.com/file/d/1AbC_dEf-99/view?usp=sharing"),
+            "https://drive.google.com/uc?export=download&id=1AbC_dEf-99"
+        )
+        XCTAssertEqual(
+            WorkoutImporter.resolveCloudDownloadURL("https://drive.google.com/open?id=XYZ123"),
+            "https://drive.google.com/uc?export=download&id=XYZ123"
+        )
+        XCTAssertEqual(
+            WorkoutImporter.resolveCloudDownloadURL("https://www.dropbox.com/s/abc/plan.json?dl=0"),
+            "https://www.dropbox.com/s/abc/plan.json?dl=1"
+        )
+
+        // Single-plan JSON object & top-level JSON array
+        let singleJson = #"{"title":"Quick Push","exercises":[{"id":"bench_press","name":"Bench","sets":4,"reps":8,"weight":70}]}"#.data(using: .utf8)!
+        let single = try WorkoutImporter.parseAutoData(singleJson)
+        XCTAssertEqual(single.count, 1)
+        XCTAssertEqual(single[0].title, "Quick Push")
+
+        let arrJson = #"[{"title":"Day A","exercises":[{"id":"bench_press","sets":3,"reps":10}]}]"#.data(using: .utf8)!
+        let arrPlans = try WorkoutImporter.parseJsonBundle(arrJson)
+        XCTAssertEqual(arrPlans.count, 1)
+        XCTAssertEqual(arrPlans[0].title, "Day A")
+
+        // Categorized gallery templates cover all 6 categories
+        let gallery = BuiltInCatalog.galleryTemplates(lang: "ru")
+        XCTAssertGreaterThanOrEqual(gallery.count, 12)
+        let categories = Set(gallery.map(\.category))
+        XCTAssertEqual(categories.count, BuiltInCatalog.TemplateCategory.allCases.count)
+    }
+
     // MARK: - Binary FIT test helpers
 
     private func paddedAscii(_ text: String, length: Int) -> [UInt8] {

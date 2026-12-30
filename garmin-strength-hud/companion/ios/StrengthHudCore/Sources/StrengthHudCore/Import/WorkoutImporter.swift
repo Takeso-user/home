@@ -357,10 +357,73 @@ public enum WorkoutImporter {
         )
     }
 
-    // MARK: - 3. Shared JSON Bundle Importer (v2 & v1)
+    // MARK: - 3. Shared JSON Bundle Importer (v2, legacy v1, single plan, or JSON array)
+
+    /// Converts common cloud share links (Google Drive, Dropbox, GitHub) into direct raw download URLs.
+    public static func resolveCloudDownloadURL(_ rawUrl: String) -> String {
+        let trimmed = rawUrl.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return "" }
+
+        // Google Drive: https://drive.google.com/file/d/<ID>/view?... -> direct download
+        if let id = firstCapture(matching: #"drive\.google\.com/file/d/([A-Za-z0-9_-]+)"#, in: trimmed) {
+            return "https://drive.google.com/uc?export=download&id=\(id)"
+        }
+        if let id = firstCapture(matching: #"drive\.google\.com/(?:open|uc)\?(?:[^#]*&)?id=([A-Za-z0-9_-]+)"#, in: trimmed) {
+            return "https://drive.google.com/uc?export=download&id=\(id)"
+        }
+        // Dropbox share link: dl=0 -> dl=1
+        if trimmed.contains("dropbox.com/") {
+            if trimmed.contains("dl=0") {
+                return trimmed.replacingOccurrences(of: "dl=0", with: "dl=1")
+            } else if !trimmed.contains("dl=1") {
+                return trimmed + (trimmed.contains("?") ? "&dl=1" : "?dl=1")
+            }
+        }
+        // GitHub blob -> raw
+        if trimmed.contains("github.com/") && trimmed.contains("/blob/") {
+            return trimmed
+                .replacingOccurrences(of: "https://github.com/", with: "https://raw.githubusercontent.com/")
+                .replacingOccurrences(of: "/blob/", with: "/")
+        }
+        return trimmed
+    }
+
+    /// Auto-detects binary Garmin .FIT, Strength HUD JSON, or plain workout text from raw bytes.
+    public static func parseAutoData(_ data: Data, filenameHint: String? = nil) throws -> [WorkoutPlan] {
+        let bytes = [UInt8](data)
+        let isFitMagic = bytes.count >= 12
+            && bytes[8] == 0x2E && bytes[9] == 0x46 && bytes[10] == 0x49 && bytes[11] == 0x54
+        if isFitMagic || filenameHint?.lowercased().hasSuffix(".fit") == true {
+            return [try parseFitWorkout(data)]
+        }
+        if let text = String(data: data, encoding: .utf8) {
+            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            if trimmed.hasPrefix("{") || trimmed.hasPrefix("[") {
+                return try parseJsonBundle(data)
+            }
+            return [try parseText(trimmed)]
+        }
+        return try parseJsonBundle(data)
+    }
 
     public static func parseJsonBundle(_ data: Data) throws -> [WorkoutPlan] {
-        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+        guard let parsed = try? JSONSerialization.jsonObject(with: data) else {
+            throw ImportError.invalidJson
+        }
+
+        // Support top-level array of workout plan objects
+        if let arr = parsed as? [[String: Any]] {
+            var list: [WorkoutPlan] = []
+            for item in arr {
+                if let plan = parsePlanDict(item, catById: [:], defaultRest: 90) {
+                    list.append(plan)
+                }
+            }
+            guard !list.isEmpty else { throw ImportError.noExercisesFound }
+            return list
+        }
+
+        guard let root = parsed as? [String: Any] else {
             throw ImportError.invalidJson
         }
         var catById: [String: [String: Any]] = [:]
@@ -389,6 +452,11 @@ public enum WorkoutImporter {
                         plans.append(plan)
                     }
                 }
+            }
+        } else if root["exercises"] is [[String: Any]] {
+            // Single workout JSON object
+            if let plan = parsePlanDict(root, catById: catById, defaultRest: defaultRest) {
+                plans.append(plan)
             }
         }
 

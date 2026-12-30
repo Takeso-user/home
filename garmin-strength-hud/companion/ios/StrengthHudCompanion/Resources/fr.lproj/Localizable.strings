@@ -50,6 +50,18 @@
 "import.pick_file" = "Choisir .fit ou .json";
 "import.add_to_plans" = "Ajouter aux séances";
 "import.share_json" = "Exporter les plans (JSON)";
+"import.cloud_tab" = "Cloud / Fichiers";
+"import.cloud_hint" = "Choisissez .json ou .fit depuis iCloud Drive, Google Drive ou Fichiers — ou utilisez Partager → Strength HUD.";
+"import.pick_cloud_file" = "iCloud / Google Drive / Fichiers";
+"import.url_placeholder" = "Lien JSON ou Google Drive...";
+"import.load_url" = "Charger depuis le lien";
+"import.paste_clipboard" = "Coller le presse-papiers";
+"gallery.programs_tab" = "Programmes";
+"gallery.exercises_tab" = "Exercices";
+"gallery.search_programs" = "Rechercher programmes ou exercices...";
+"gallery.add_to_workout" = "Ajouter à une séance";
+"gallery.create_with_exercise" = "Nouvelle séance avec exercice";
+"gallery.added_toast" = "Ajouté à %@";
 
 "history.title" = "Historique & Progrès";
 "history.empty" = "Terminez une séance dans Strength HUD sur votre montre Garmin — les logs arrivent automatiquement par BLE.";

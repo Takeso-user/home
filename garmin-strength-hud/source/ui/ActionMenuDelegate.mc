@@ -55,6 +55,11 @@ class ActionMenuDelegate extends WatchUi.Menu2InputDelegate {
             item.setSubLabel(_view.getAutoRepEnabled()
                 ? I18n.str(Rez.Strings.MenuAutoOn)
                 : I18n.str(Rez.Strings.MenuAutoOff));
+        } else if (id == :toggle_autostart) {
+            _view.toggleAutoStartMotion();
+            item.setSubLabel(_view.getAutoStartMotionEnabled()
+                ? I18n.str(Rez.Strings.MenuAutoOn)
+                : I18n.str(Rez.Strings.MenuAutoOff));
         } else if (id == :toggle_voice) {
             _view.toggleVoicePrompts();
             item.setSubLabel(_view.getVoicePromptsEnabled()

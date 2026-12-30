@@ -159,6 +159,11 @@ class LaunchMenuDelegate extends WatchUi.BehaviorDelegate {
             : I18n.str(Rez.Strings.MenuAutoOff);
         menu.addItem(new WatchUi.MenuItem(I18n.str(Rez.Strings.LaunchAutoRep), autoRepLabel, :toggle_autorep, null));
 
+        var autoStartLabel = _syncService.getAutoStartMotionEnabled()
+            ? I18n.str(Rez.Strings.MenuAutoOn)
+            : I18n.str(Rez.Strings.MenuAutoOff);
+        menu.addItem(new WatchUi.MenuItem(I18n.str(Rez.Strings.LaunchAutoStartMotion), autoStartLabel, :toggle_autostart, null));
+
         var voiceLabel = _syncService.getVoicePromptsEnabled()
             ? I18n.str(Rez.Strings.MenuVoiceOn)
             : I18n.str(Rez.Strings.MenuVoiceOff);
@@ -247,6 +252,10 @@ class LaunchOptionsMenuDelegate extends WatchUi.Menu2InputDelegate {
             var curAuto = _syncService.getAutoRepEnabled();
             _syncService.setAutoRepEnabled(!curAuto);
             item.setSubLabel(!curAuto ? I18n.str(Rez.Strings.MenuAutoOn) : I18n.str(Rez.Strings.MenuAutoOff));
+        } else if (id == :toggle_autostart) {
+            var curStart = _syncService.getAutoStartMotionEnabled();
+            _syncService.setAutoStartMotionEnabled(!curStart);
+            item.setSubLabel(!curStart ? I18n.str(Rez.Strings.MenuAutoOn) : I18n.str(Rez.Strings.MenuAutoOff));
         } else if (id == :toggle_voice) {
             var curVoice = _syncService.getVoicePromptsEnabled();
             _syncService.setVoicePromptsEnabled(!curVoice);

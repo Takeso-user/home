@@ -30,6 +30,9 @@
     <setting propertyKey="@Properties.autoRepCount" title="@Strings.SettingAutoRepTitle">
         <settingConfig type="boolean" />
     </setting>
+    <setting propertyKey="@Properties.autoStartMotion" title="@Strings.SettingAutoStartMotionTitle">
+        <settingConfig type="boolean" />
+    </setting>
     <setting propertyKey="@Properties.voicePrompts" title="@Strings.SettingVoicePromptsTitle">
         <settingConfig type="boolean" />
     </setting>

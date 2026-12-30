@@ -262,4 +262,231 @@ public enum BuiltInCatalog {
             )
         ]
     }
+
+    public enum TemplateCategory: String, CaseIterable, Identifiable, Hashable {
+        case fullBody = "full_body"
+        case pushPullLegs = "ppl"
+        case upperLower = "upper_lower"
+        case strength = "strength"
+        case bodyweight = "bodyweight"
+        case functionalCore = "functional_core"
+
+        public var id: String { rawValue }
+
+        public func localizedName(lang: String) -> String {
+            switch (self, lang) {
+            case (.fullBody, "ru"): return "Фулбоди"
+            case (.fullBody, "pl"): return "FBW (Całe ciało)"
+            case (.fullBody, "de"): return "Ganzkörper"
+            case (.fullBody, "es"): return "Cuerpo completo"
+            case (.fullBody, "fr"): return "Full Body"
+            case (.fullBody, _): return "Full Body"
+
+            case (.pushPullLegs, "ru"): return "Push / Pull / Ноги"
+            case (.pushPullLegs, "pl"): return "Push / Pull / Nogi"
+            case (.pushPullLegs, "de"): return "Push / Pull / Beine"
+            case (.pushPullLegs, "es"): return "Empuje / Tirón / Pierna"
+            case (.pushPullLegs, "fr"): return "Push / Pull / Jambes"
+            case (.pushPullLegs, _): return "Push / Pull / Legs"
+
+            case (.upperLower, "ru"): return "Верх / Низ"
+            case (.upperLower, "pl"): return "Góra / Dół"
+            case (.upperLower, "de"): return "Ober- / Unterkörper"
+            case (.upperLower, "es"): return "Torso / Pierna"
+            case (.upperLower, "fr"): return "Haut / Bas"
+            case (.upperLower, _): return "Upper / Lower"
+
+            case (.strength, "ru"): return "Сила и База"
+            case (.strength, "pl"): return "Siła i Baza"
+            case (.strength, "de"): return "Kraft & Basis"
+            case (.strength, "es"): return "Fuerza"
+            case (.strength, "fr"): return "Force"
+            case (.strength, _): return "Strength"
+
+            case (.bodyweight, "ru"): return "Свой вес / Дом"
+            case (.bodyweight, "pl"): return "Własny ciężar"
+            case (.bodyweight, "de"): return "Eigengewicht"
+            case (.bodyweight, "es"): return "Peso corporal"
+            case (.bodyweight, "fr"): return "Poids de corps"
+            case (.bodyweight, _): return "Bodyweight"
+
+            case (.functionalCore, "ru"): return "Функционал и Кор"
+            case (.functionalCore, "pl"): return "Funkcjonalny i Core"
+            case (.functionalCore, "de"): return "Functional & Core"
+            case (.functionalCore, "es"): return "Funcional y Core"
+            case (.functionalCore, "fr"): return "Fonctionnel & Core"
+            case (.functionalCore, _): return "Functional & Core"
+            }
+        }
+    }
+
+    public struct GalleryTemplate: Identifiable, Equatable {
+        public let id: String
+        public let category: TemplateCategory
+        public let plan: WorkoutPlan
+
+        public init(category: TemplateCategory, plan: WorkoutPlan) {
+            self.id = plan.id
+            self.category = category
+            self.plan = plan
+        }
+    }
+
+    /// Categorized library of 12 ready-to-use workout programs across 6 training styles.
+    public static func galleryTemplates(lang: String = "en") -> [GalleryTemplate] {
+        func ex(
+            _ id: String,
+            sets: Int,
+            wu: Int = 0,
+            reps: Int = 12,
+            weight: Double? = nil,
+            rest: Int = 90,
+            ss: String = ""
+        ) -> PlannedExercise {
+            let cat = exerciseById(id)
+            return PlannedExercise(
+                exerciseId: id,
+                name: cat?.localizedName(lang: lang) ?? id,
+                group: cat?.group.localizedName(lang: lang) ?? "Gym",
+                sets: sets,
+                warmupSets: wu,
+                reps: reps,
+                weightKg: weight ?? cat?.defaultWeightKg ?? 0,
+                restSec: rest,
+                unilateral: cat?.unilateral ?? false,
+                bodyweight: cat?.bodyweight ?? false,
+                timed: cat?.timed ?? false,
+                targetSec: cat?.targetSec ?? 0,
+                supersetId: ss
+            )
+        }
+
+        let starters = starterPlans(lang: lang)
+        let extras = extraGalleryTemplates(lang: lang)
+
+        var result: [GalleryTemplate] = []
+        if starters.count >= 4 {
+            result.append(GalleryTemplate(category: .fullBody, plan: starters[0]))
+            result.append(GalleryTemplate(category: .pushPullLegs, plan: starters[1]))
+            result.append(GalleryTemplate(category: .pushPullLegs, plan: starters[2]))
+            result.append(GalleryTemplate(category: .pushPullLegs, plan: starters[3]))
+        }
+        if extras.count >= 2 {
+            result.append(GalleryTemplate(category: .strength, plan: extras[0]))
+            result.append(GalleryTemplate(category: .upperLower, plan: extras[1]))
+        }
+
+        result.append(GalleryTemplate(
+            category: .fullBody,
+            plan: WorkoutPlan(
+                id: "full_body_b",
+                title: lang == "ru" ? "Фулбоди B (Гантели)" : (lang == "pl" ? "FBW B (Hantle)" : "Full Body B (Dumbbells)"),
+                warmupSec: 300,
+                cooldownSec: 0,
+                transitionRestSec: 90,
+                exercises: [
+                    ex("goblet_squat", sets: 3, wu: 1, reps: 12, weight: 20),
+                    ex("db_bench_press", sets: 3, reps: 12, weight: 22),
+                    ex("db_one_arm_row", sets: 3, reps: 12, weight: 20),
+                    ex("db_rdl", sets: 3, reps: 12, weight: 20),
+                    ex("arnold_press", sets: 3, reps: 12, weight: 14),
+                    ex("side_plank", sets: 3, reps: 1, weight: 0, rest: 60)
+                ]
+            )
+        ))
+
+        result.append(GalleryTemplate(
+            category: .upperLower,
+            plan: WorkoutPlan(
+                id: "lower_body",
+                title: lang == "ru" ? "Низ тела (Ноги/Ягодицы)" : (lang == "pl" ? "Dół ciała (Nogi)" : "Lower Body Power"),
+                warmupSec: 300,
+                cooldownSec: 0,
+                transitionRestSec: 90,
+                exercises: [
+                    ex("hack_squat", sets: 4, wu: 1, reps: 10, weight: 60, rest: 120),
+                    ex("hip_thrust", sets: 4, reps: 10, weight: 70, rest: 120),
+                    ex("bulgarian_squat", sets: 3, reps: 10, weight: 14, rest: 90),
+                    ex("lying_leg_curl", sets: 3, reps: 12, weight: 30, rest: 75, ss: "A"),
+                    ex("calf_raise", sets: 4, reps: 15, weight: 40, rest: 60, ss: "A")
+                ]
+            )
+        ))
+
+        result.append(GalleryTemplate(
+            category: .strength,
+            plan: WorkoutPlan(
+                id: "stronglifts_5x5_b",
+                title: "5x5 Strength B",
+                warmupSec: 0,
+                cooldownSec: 0,
+                transitionRestSec: 120,
+                exercises: [
+                    ex("barbell_squat", sets: 5, wu: 2, reps: 5, weight: 65, rest: 150),
+                    ex("ohp_barbell", sets: 5, wu: 2, reps: 5, weight: 40, rest: 150),
+                    ex("deadlift", sets: 3, wu: 2, reps: 5, weight: 80, rest: 180)
+                ]
+            )
+        ))
+
+        result.append(GalleryTemplate(
+            category: .pushPullLegs,
+            plan: WorkoutPlan(
+                id: "arms_shoulders",
+                title: lang == "ru" ? "Плечи и Руки (Суперсеты)" : (lang == "pl" ? "Barki i Ramiona" : "Shoulders & Arms"),
+                warmupSec: 0,
+                cooldownSec: 0,
+                transitionRestSec: 90,
+                exercises: [
+                    ex("ohp_db", sets: 4, wu: 1, reps: 10, weight: 16, rest: 90),
+                    ex("lateral_raise", sets: 4, reps: 15, weight: 8, rest: 60, ss: "A"),
+                    ex("rear_delt_fly", sets: 4, reps: 15, weight: 25, rest: 60, ss: "A"),
+                    ex("ez_bar_curl", sets: 3, reps: 12, weight: 25, rest: 60, ss: "B"),
+                    ex("skullcrusher", sets: 3, reps: 12, weight: 25, rest: 75, ss: "B"),
+                    ex("hammer_curl", sets: 3, reps: 12, weight: 12, rest: 60, ss: "C"),
+                    ex("rope_pushdown", sets: 3, reps: 15, weight: 20, rest: 60, ss: "C")
+                ]
+            )
+        ))
+
+        result.append(GalleryTemplate(
+            category: .bodyweight,
+            plan: WorkoutPlan(
+                id: "calisthenics_home",
+                title: lang == "ru" ? "Турник и Свой вес" : (lang == "pl" ? "Kalistenika / Dom" : "Bodyweight & Pull-Up Bar"),
+                warmupSec: 180,
+                cooldownSec: 0,
+                transitionRestSec: 60,
+                exercises: [
+                    ex("pullups", sets: 4, reps: 8, weight: 0, rest: 90),
+                    ex("chest_dips", sets: 4, reps: 10, weight: 0, rest: 90),
+                    ex("pushups", sets: 3, reps: 15, weight: 0, rest: 60, ss: "A"),
+                    ex("hanging_leg_raise", sets: 3, reps: 12, weight: 0, rest: 60, ss: "A"),
+                    ex("wall_sit", sets: 3, reps: 1, weight: 0, rest: 60),
+                    ex("dead_hang", sets: 2, reps: 1, weight: 0, rest: 60)
+                ]
+            )
+        ))
+
+        result.append(GalleryTemplate(
+            category: .functionalCore,
+            plan: WorkoutPlan(
+                id: "functional_hiit",
+                title: lang == "ru" ? "Функционал и Кор" : (lang == "pl" ? "Funkcjonalny i Core" : "Functional & Core Conditioning"),
+                warmupSec: 300,
+                cooldownSec: 300,
+                transitionRestSec: 90,
+                exercises: [
+                    ex("burpee", sets: 4, reps: 10, weight: 0, rest: 75),
+                    ex("kb_swing", sets: 4, reps: 15, weight: 16, rest: 75),
+                    ex("db_thruster", sets: 4, reps: 12, weight: 16, rest: 90),
+                    ex("medball_slam", sets: 3, reps: 12, weight: 10, rest: 60),
+                    ex("farmers_walk", sets: 3, reps: 1, weight: 24, rest: 75),
+                    ex("hollow_hold", sets: 3, reps: 1, weight: 0, rest: 45)
+                ]
+            )
+        ))
+
+        return result
+    }
 }

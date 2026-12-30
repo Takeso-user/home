@@ -18,6 +18,7 @@
     <string id="SettingRestModeCountdown">Compte à rebours (+Dép.)</string>
     <string id="SettingRestModeFree">Chrono (Croissant)</string>
     <string id="SettingAutoRepTitle">Compteur auto (Accél.)</string>
+    <string id="SettingAutoStartMotionTitle">Démarrage auto (Mouvement)</string>
     <string id="SettingVoicePromptsTitle">Coach vocal casque (BLE)</string>
 
     <!-- FIT Contributor Strings -->
@@ -68,6 +69,7 @@
     <string id="LaunchSyncPlan">Synchro plan</string>
     <string id="LaunchRestTimer">Chrono repos</string>
     <string id="LaunchAutoRep">Auto Rép.</string>
+    <string id="LaunchAutoStartMotion">Auto-start (mouv.)</string>
     <string id="LaunchVoiceBle">Voix (BLE)</string>
     <string id="LaunchWeightUnits">Unités kg/lb</string>
     <string id="LaunchResumeTitle">Reprendre ?</string>
@@ -109,7 +111,7 @@
     <string id="HudHoldOver">DÉPASSÉ</string>
     <string id="HudAutoReps">AUTO RÉP.</string>
     <string id="HudRepsTarget">RÉP / CIBLE</string>
-    <string id="HudUpDnReps">UP/DN Rép: </string>
+    <string id="HudUpDnReps">Préc: </string>
     <string id="HudRestOvertime">REPOS DÉPASSÉ</string>
     <string id="HudRestFree">CHRONO REPOS</string>
     <string id="HudRestLeft">REPOS RESTANT</string>
@@ -130,8 +132,10 @@
     <string id="HudBackMenuDiscard">BACK: Menu / Quitter</string>
     <string id="HudHintActive">START: Stop · MENU</string>
     <string id="HudHintRest">START: Série · BACK</string>
-    <string id="HudHintReady">UP/DN: Poids · BACK</string>
-    <string id="HudHintMenu">START · BACK: Menu</string>
+    <string id="HudHintReady">START · UP/DN: Plan</string>
+    <string id="HudHintMenu">START · UP/DN: Plan</string>
+    <string id="HudTimelineTitle">PLAN DU JOUR</string>
+    <string id="HudTimelineHint">UP/DN · BACK: Fermer</string>
 
     <!-- Action Menu & Live Editor -->
     <string id="MenuControl">Contrôle</string>
@@ -199,6 +203,7 @@
     <string id="ToastNoSets">Aucune série</string>
     <string id="ToastExSkipped">Ex. ignoré</string>
     <string id="ToastSavedTemplate">Modèle sauvé !</string>
+    <string id="ToastAutoStarted">Démarrage auto !</string>
 
     <!-- Summary -->
     <string id="SummaryTitle">RÉSUMÉ</string>

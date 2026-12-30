@@ -1,5 +1,6 @@
 package pl.sergiuszmalcew.strengthhud.core
 
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
 import kotlin.math.max
@@ -315,11 +316,63 @@ object WorkoutImporter {
         )
     }
 
-    // MARK: - 3. Shared JSON Importer (v2 & legacy v1)
+    // MARK: - 3. Shared JSON & Cloud URL Importer (v2, legacy v1, single plan, or JSON array)
+
+    fun resolveCloudDownloadUrl(rawUrl: String): String {
+        val trimmed = rawUrl.trim()
+        if (trimmed.isEmpty()) return ""
+
+        Regex("""drive\.google\.com/file/d/([A-Za-z0-9_-]+)""").find(trimmed)?.groupValues?.get(1)?.let { id ->
+            return "https://drive.google.com/uc?export=download&id=$id"
+        }
+        Regex("""drive\.google\.com/(?:open|uc)\?(?:[^#]*&)?id=([A-Za-z0-9_-]+)""").find(trimmed)?.groupValues?.get(1)?.let { id ->
+            return "https://drive.google.com/uc?export=download&id=$id"
+        }
+        if (trimmed.contains("dropbox.com/")) {
+            return when {
+                trimmed.contains("dl=0") -> trimmed.replace("dl=0", "dl=1")
+                !trimmed.contains("dl=1") -> trimmed + (if (trimmed.contains("?")) "&dl=1" else "?dl=1")
+                else -> trimmed
+            }
+        }
+        if (trimmed.contains("github.com/") && trimmed.contains("/blob/")) {
+            return trimmed
+                .replace("https://github.com/", "https://raw.githubusercontent.com/")
+                .replace("/blob/", "/")
+        }
+        return trimmed
+    }
+
+    fun parseAutoBytes(bytes: ByteArray): List<WorkoutPlan> {
+        val isFit = bytes.size >= 12 &&
+            bytes[8].toInt() == 0x2E && bytes[9].toInt() == 0x46 && bytes[10].toInt() == 0x49 && bytes[11].toInt() == 0x54
+        if (isFit) return listOf(parseFitWorkout(bytes))
+        val text = String(bytes, Charsets.UTF_8).trim()
+        if (text.startsWith("{") || text.startsWith("[")) {
+            return parseJsonBundle(text)
+        }
+        return listOf(parseText(text))
+    }
 
     fun parseJsonBundle(jsonText: String): List<WorkoutPlan> {
+        val trimmed = jsonText.trim()
+        if (trimmed.startsWith("[")) {
+            val arr = try {
+                JSONArray(trimmed)
+            } catch (_: Exception) {
+                throw ImportException("Invalid JSON format")
+            }
+            val list = mutableListOf<WorkoutPlan>()
+            for (i in 0 until arr.length()) {
+                val obj = arr.optJSONObject(i) ?: continue
+                parsePlanJson(obj, emptyMap(), 90)?.let { list.add(it) }
+            }
+            if (list.isEmpty()) throw ImportException("No exercises detected in JSON")
+            return list
+        }
+
         val root = try {
-            JSONObject(jsonText)
+            JSONObject(trimmed)
         } catch (_: Exception) {
             throw ImportException("Invalid JSON format")
         }
@@ -351,6 +404,8 @@ object WorkoutImporter {
                     if (!day.has("id")) day.put("id", key)
                     parsePlanJson(day, catById, defaultRest)?.let { plans.add(it) }
                 }
+            } else if (root.optJSONArray("exercises") != null) {
+                parsePlanJson(root, catById, defaultRest)?.let { plans.add(it) }
             }
         }
 

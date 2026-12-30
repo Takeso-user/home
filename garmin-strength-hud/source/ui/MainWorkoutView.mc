@@ -22,6 +22,9 @@ class MainWorkoutView extends WatchUi.View {
     private const COL_OVERTIME = 0xFF2222;
     private const COL_HR = 0xFF4444;
     private const COL_WARMUP_SET = 0x00CCFF;
+    private const COL_TIMELINE_DONE = 0x777777;
+    private const COL_TIMELINE_REM = 0xDDDDDD;
+    private const COL_TIMELINE_CUR_BG = 0x162B1E;
 
     private var _plan as WorkoutModels.DayPlan;
     private var _syncService as SyncService;
@@ -70,6 +73,17 @@ class MainWorkoutView extends WatchUi.View {
     // Alert deduplication flags
     private var _warn10Fired as Boolean = false;
     private var _zeroFired as Boolean = false;
+    private var _lastCountdownVibeSec as Number = -1;
+    private var _autoStartMotion as Boolean = true;
+
+    // Full-day timeline overlay state
+    private var _timelineOpen as Boolean = false;
+    private var _timelineScrollIdx as Number = 0;
+    private var _timelineIdleTicks as Number = 0;
+
+    // Diagnostic counters (for unit tests)
+    private var _startVibeCount as Number = 0;
+    private var _countdownVibeCount as Number = 0;
 
     // Session totals & log
     private var _completedSets as Array<WorkoutModels.CompletedSet>;
@@ -123,6 +137,9 @@ class MainWorkoutView extends WatchUi.View {
     private var _sHintRest as String = "";
     private var _sHintReady as String = "";
     private var _sHintMenu as String = "";
+    private var _sTimelineTitle as String = "";
+    private var _sTimelineHint as String = "";
+    private var _sToastAutoStarted as String = "";
     private var _sMinShort as String = "";
     private var _sSecShort as String = "";
 
@@ -164,6 +181,7 @@ class MainWorkoutView extends WatchUi.View {
         _startedAtSec = Time.now().value();
         _completedSets = [] as Array<WorkoutModels.CompletedSet>;
         _restMode = syncService.getConfiguredRestMode();
+        _autoStartMotion = syncService.getAutoStartMotionEnabled();
         _repCounter = new RepCounter(syncService.getAutoRepEnabled(), method(:onAutoRepDetected));
         _fitRecorder = new FitRecorder();
         _voice = new VoicePromptService(syncService.getVoicePromptsEnabled(), syncService);
@@ -178,6 +196,7 @@ class MainWorkoutView extends WatchUi.View {
             restoreFromCheckpoint(checkpoint);
         } else {
             _voice.sayWorkoutStart(plan);
+            vibrateStart();
             if (plan.warmupSec > 0) {
                 enterState(WorkoutModels.STATE_WARMUP, plan.warmupSec);
             } else {
@@ -231,6 +250,9 @@ class MainWorkoutView extends WatchUi.View {
         _sHintRest = I18n.str(Rez.Strings.HudHintRest);
         _sHintReady = I18n.str(Rez.Strings.HudHintReady);
         _sHintMenu = I18n.str(Rez.Strings.HudHintMenu);
+        _sTimelineTitle = I18n.str(Rez.Strings.HudTimelineTitle);
+        _sTimelineHint = I18n.str(Rez.Strings.HudTimelineHint);
+        _sToastAutoStarted = I18n.str(Rez.Strings.ToastAutoStarted);
         _sMinShort = I18n.str(Rez.Strings.UnitMinShort);
         _sSecShort = I18n.str(Rez.Strings.UnitSecShort);
     }
@@ -338,10 +360,16 @@ class MainWorkoutView extends WatchUi.View {
     public function getTotalVolumeKg() as Float { return _totalVolumeKg; }
     public function getRestMode() as WorkoutModels.RestMode { return _restMode; }
     public function getAutoRepEnabled() as Boolean { return _repCounter.isEnabled(); }
+    public function getAutoStartMotionEnabled() as Boolean { return _autoStartMotion; }
     public function getVoicePromptsEnabled() as Boolean { return _voice.isEnabled(); }
     public function canRollbackToRest() as Boolean { return _canRollbackToRest; }
     public function getSyncService() as SyncService { return _syncService; }
     public function isPaused() as Boolean { return _isPaused; }
+    public function isTimelineOpen() as Boolean { return _timelineOpen; }
+    public function getTimelineScrollIdx() as Number { return _timelineScrollIdx; }
+    public function getStartVibeCount() as Number { return _startVibeCount; }
+    public function getCountdownVibeCount() as Number { return _countdownVibeCount; }
+    public function getPhaseSec() as Number { return _phaseSec; }
     public function getHeight() as Number { return _h; }
 
     (:debug)
@@ -381,6 +409,14 @@ class MainWorkoutView extends WatchUi.View {
             }
         }
 
+        if (_timelineOpen) {
+            _timelineIdleTicks += 1;
+            if (_timelineIdleTicks >= 10) {
+                _timelineOpen = false;
+                _timelineIdleTicks = 0;
+            }
+        }
+
         if (_isPaused) {
             _pauseElapsedSec += 1;
             WatchUi.requestUpdate();
@@ -389,6 +425,14 @@ class MainWorkoutView extends WatchUi.View {
 
         _totalWorkoutSec += 1;
         _phaseSec += 1;
+
+        // Arm motion auto-start in free stopwatch rest after 15s of rest
+        if ((_state == WorkoutModels.STATE_REST || _state == WorkoutModels.STATE_TRANSITION)
+            && _restMode == WorkoutModels.REST_MODE_FREE
+            && _phaseSec == 15
+        ) {
+            updateMotionWatcher();
+        }
 
         handleTimerAlerts();
         WatchUi.requestUpdate();
@@ -402,6 +446,7 @@ class MainWorkoutView extends WatchUi.View {
         _isPaused = true;
         _pauseElapsedSec = 0;
         _pausedDuringActiveSet = (_state == WorkoutModels.STATE_ACTIVE_SET);
+        _repCounter.stopMotionWatch();
         if (_pausedDuringActiveSet) {
             _repCounter.stopSet();
         }
@@ -422,6 +467,8 @@ class MainWorkoutView extends WatchUi.View {
             var savedReps = _repCounter.getReps();
             _repCounter.startSet();
             _repCounter.adjustReps(savedReps);
+        } else {
+            updateMotionWatcher();
         }
         _pausedDuringActiveSet = false;
         vibrateSingle(75, 160);
@@ -436,11 +483,13 @@ class MainWorkoutView extends WatchUi.View {
             var remSet = _phaseTargetSec - _phaseSec;
             if (remSet == 10 && !_warn10Fired) {
                 _warn10Fired = true;
-                vibrateSingle(50, 120);
                 _voice.sayWarn10(_state, ex);
+            } else if (remSet >= 1 && remSet <= 4 && remSet != _lastCountdownVibeSec) {
+                _lastCountdownVibeSec = remSet;
+                vibrateCountdownTick(remSet);
             } else if (remSet <= 0 && !_zeroFired) {
                 _zeroFired = true;
-                vibrateDouble(90, 220);
+                vibrateStart();
                 _voice.sayTimerDone(_state, ex);
             }
             return;
@@ -451,23 +500,100 @@ class MainWorkoutView extends WatchUi.View {
 
         if (isRestLike && _restMode == WorkoutModels.REST_MODE_FREE) {
             if (_phaseSec > 0 && (_phaseSec % 60) == 0) {
-                vibrateSingle(45, 120);
                 _voice.sayFreeRestMinute(_phaseSec);
             }
             return;
         }
 
-        if ((isRestLike || isCardio) && _phaseTargetSec > 0) {
+        if (isRestLike && _phaseTargetSec > 0) {
             var remaining = _phaseTargetSec - _phaseSec;
             if (remaining == 10 && !_warn10Fired) {
                 _warn10Fired = true;
-                vibrateSingle(50, 120);
                 _voice.sayWarn10(_state, ex);
+            }
+            if (remaining >= 1 && remaining <= 4 && remaining != _lastCountdownVibeSec) {
+                _lastCountdownVibeSec = remaining;
+                if (_timelineOpen) {
+                    _timelineOpen = false;
+                    _timelineIdleTicks = 0;
+                }
+                vibrateCountdownTick(remaining);
             } else if (remaining <= 0 && !_zeroFired) {
                 _zeroFired = true;
-                vibrateDouble(90, 220);
+                _voice.sayTimerDone(_state, ex);
+                // Variant A: auto-start the next set/cooldown immediately when pause hits 0
+                autoAdvanceFromPause();
+            }
+            return;
+        }
+
+        if (isCardio && _phaseTargetSec > 0) {
+            var remCardio = _phaseTargetSec - _phaseSec;
+            if (remCardio == 10 && !_warn10Fired) {
+                _warn10Fired = true;
+                _voice.sayWarn10(_state, ex);
+            } else if (remCardio <= 0 && !_zeroFired) {
+                _zeroFired = true;
+                vibrateStart();
                 _voice.sayTimerDone(_state, ex);
             }
+        }
+    }
+
+    private function autoAdvanceFromPause() as Void {
+        _lastPrimaryActionMs = System.getTimer();
+        _timelineOpen = false;
+        _timelineIdleTicks = 0;
+
+        if (_state == WorkoutModels.STATE_TRANSITION) {
+            completeTransitionAndStart();
+        } else if (_state == WorkoutModels.STATE_REST) {
+            completeRestAndStart();
+        }
+    }
+
+    private function updateMotionWatcher() as Void {
+        if (_isPaused || !_autoStartMotion) {
+            _repCounter.stopMotionWatch();
+            return;
+        }
+        var canWatchReady = (_state == WorkoutModels.STATE_READY);
+        var canWatchFreeRest = ((_state == WorkoutModels.STATE_REST || _state == WorkoutModels.STATE_TRANSITION)
+            && _restMode == WorkoutModels.REST_MODE_FREE
+            && _phaseSec >= 15
+            && !_transitionToCooldown);
+
+        if (canWatchReady || canWatchFreeRest) {
+            if (!_repCounter.isWatchingMotion()) {
+                _repCounter.startMotionWatch(method(:onMotionAutoStart));
+            }
+        } else {
+            _repCounter.stopMotionWatch();
+        }
+    }
+
+    public function onMotionAutoStart(backdateSec as Number) as Void {
+        if (_isPaused || !_autoStartMotion) {
+            return;
+        }
+        var adjSec = (backdateSec > 0) ? backdateSec : 0;
+        _lastPrimaryActionMs = System.getTimer();
+        _timelineOpen = false;
+        _timelineIdleTicks = 0;
+
+        if (_state == WorkoutModels.STATE_READY) {
+            flushPendingFitLap(_lastRestDurationSec);
+            startActiveSet(false);
+            _phaseSec = adjSec;
+            showToast(_sToastAutoStarted);
+        } else if (_state == WorkoutModels.STATE_REST) {
+            completeRestAndStart();
+            _phaseSec = adjSec;
+            showToast(_sToastAutoStarted);
+        } else if (_state == WorkoutModels.STATE_TRANSITION && !_transitionToCooldown) {
+            completeTransitionAndStart();
+            _phaseSec = adjSec;
+            showToast(_sToastAutoStarted);
         }
     }
 
@@ -482,13 +608,56 @@ class MainWorkoutView extends WatchUi.View {
         _phaseTargetSec = targetSec;
         _warn10Fired = false;
         _zeroFired = false;
+        _lastCountdownVibeSec = -1;
+        updateMotionWatcher();
         WatchUi.requestUpdate();
     }
 
-    // Triggered by START or LAP button (500ms anti-bounce guard)
+    private function completeTransitionAndStart() as Void {
+        flushPendingFitLap(_phaseSec);
+        _savedPreSetState = WorkoutModels.STATE_TRANSITION;
+        _savedPreSetPhaseSec = _phaseSec;
+        _savedPreSetTargetSec = _phaseTargetSec;
+        _canRollbackToRest = true;
+        _lastRestDurationSec = _phaseSec;
+        _lastSetEditable = false;
+        if (_transitionToCooldown) {
+            _transitionToCooldown = false;
+            _canRollbackToRest = false;
+            if (_plan.cooldownSec > 0) {
+                vibrateStart();
+                enterState(WorkoutModels.STATE_COOLDOWN, _plan.cooldownSec);
+            } else {
+                openSummary();
+            }
+        } else {
+            // Single-press interruption & Variant A: go straight into active set!
+            startActiveSet(true);
+        }
+    }
+
+    private function completeRestAndStart() as Void {
+        flushPendingFitLap(_phaseSec);
+        _savedPreSetState = WorkoutModels.STATE_REST;
+        _savedPreSetPhaseSec = _phaseSec;
+        _savedPreSetTargetSec = _phaseTargetSec;
+        _canRollbackToRest = true;
+        _lastRestDurationSec = _phaseSec;
+        _lastSetEditable = false;
+
+        // If returning to the start of a superset round after rest, jump to partner first
+        if (_pendingSupersetTargetIdx >= 0 && _pendingSupersetTargetIdx < _plan.exercises.size()) {
+            _exerciseIdx = _pendingSupersetTargetIdx;
+            _pendingSupersetTargetIdx = -1;
+        }
+
+        startActiveSet(true);
+    }
+
+    // Triggered by START or LAP button (700ms anti-bounce guard)
     public function onPrimaryAction() as Void {
         var nowMs = System.getTimer();
-        if ((nowMs - _lastPrimaryActionMs) < 500) {
+        if ((nowMs - _lastPrimaryActionMs) < 700) {
             return;
         }
         _lastPrimaryActionMs = nowMs;
@@ -500,7 +669,6 @@ class MainWorkoutView extends WatchUi.View {
 
         if (_state == WorkoutModels.STATE_WARMUP) {
             _fitRecorder.logCardioLap(1001, _phaseSec);
-            vibrateSingle(60, 140);
             _transitionToCooldown = false;
             _lastSetEditable = false;
             _canRollbackToRest = false;
@@ -508,31 +676,13 @@ class MainWorkoutView extends WatchUi.View {
                 enterState(WorkoutModels.STATE_TRANSITION, _plan.transitionRestSec);
                 _voice.sayTransition(getCurrentExercise(), false, _plan.transitionRestSec);
             } else {
-                enterState(WorkoutModels.STATE_READY, 0);
+                startActiveSet(false);
             }
             return;
         }
 
         if (_state == WorkoutModels.STATE_TRANSITION) {
-            flushPendingFitLap(_phaseSec);
-            _savedPreSetState = WorkoutModels.STATE_TRANSITION;
-            _savedPreSetPhaseSec = _phaseSec;
-            _savedPreSetTargetSec = _phaseTargetSec;
-            _canRollbackToRest = true;
-            _lastRestDurationSec = _phaseSec;
-            _lastSetEditable = false;
-            vibrateSingle(60, 120);
-            if (_transitionToCooldown) {
-                _transitionToCooldown = false;
-                _canRollbackToRest = false;
-                if (_plan.cooldownSec > 0) {
-                    enterState(WorkoutModels.STATE_COOLDOWN, _plan.cooldownSec);
-                } else {
-                    openSummary();
-                }
-            } else {
-                enterState(WorkoutModels.STATE_READY, 0);
-            }
+            completeTransitionAndStart();
             return;
         }
 
@@ -548,28 +698,13 @@ class MainWorkoutView extends WatchUi.View {
         }
 
         if (_state == WorkoutModels.STATE_REST) {
-            flushPendingFitLap(_phaseSec);
-            _savedPreSetState = WorkoutModels.STATE_REST;
-            _savedPreSetPhaseSec = _phaseSec;
-            _savedPreSetTargetSec = _phaseTargetSec;
-            _canRollbackToRest = true;
-            _lastRestDurationSec = _phaseSec;
-            _lastSetEditable = false;
-
-            // If returning to the start of a superset round after rest, jump to partner first
-            if (_pendingSupersetTargetIdx >= 0 && _pendingSupersetTargetIdx < _plan.exercises.size()) {
-                _exerciseIdx = _pendingSupersetTargetIdx;
-                _pendingSupersetTargetIdx = -1;
-            }
-
-            startActiveSet(true);
+            completeRestAndStart();
             return;
         }
 
         if (_state == WorkoutModels.STATE_COOLDOWN) {
             flushPendingFitLap(0);
             _fitRecorder.logCardioLap(1002, _phaseSec);
-            vibrateDouble(80, 180);
             openSummary();
             return;
         }
@@ -621,7 +756,7 @@ class MainWorkoutView extends WatchUi.View {
 
         var setNum = isWu ? (ex.completedWarmupSets + 1) : (ex.completedSets + 1);
         var total = isWu ? ex.warmupSets : ex.targetSets;
-        vibrateSingle(70, 140);
+        vibrateStart();
         _voice.saySetStart(ex, setNum, total, isWu);
         enterState(WorkoutModels.STATE_ACTIVE_SET, ex.timed ? ex.targetSec : 0);
     }
@@ -654,9 +789,10 @@ class MainWorkoutView extends WatchUi.View {
         _phaseTargetSec = _savedPreSetTargetSec;
         _warn10Fired = (_phaseTargetSec > 0 && (_phaseTargetSec - _phaseSec) <= 10);
         _zeroFired = (_phaseTargetSec > 0 && (_phaseTargetSec - _phaseSec) <= 0);
+        _lastCountdownVibeSec = -1;
         _canRollbackToRest = false;
         _lastSetEditable = (_completedSets.size() > 0);
-        vibrateSingle(55, 120);
+        updateMotionWatcher();
         showToast(I18n.str(Rez.Strings.ToastBackRest));
         return true;
     }
@@ -759,8 +895,6 @@ class MainWorkoutView extends WatchUi.View {
         if (!wasWarmup && ex.completedSets >= ex.targetSets) {
             ex.isDone = true;
         }
-
-        vibrateSingle(80, 180);
 
         // --- Superset Orchestration ---
         if (ex.hasSuperset()) {
@@ -1074,6 +1208,7 @@ class MainWorkoutView extends WatchUi.View {
             _phaseTargetSec = next;
             _warn10Fired = ((_phaseTargetSec - _phaseSec) <= 10);
             _zeroFired = ((_phaseTargetSec - _phaseSec) <= 0);
+            _lastCountdownVibeSec = -1;
         }
         showToast(_sSecRest + WorkoutModels.formatDuration(next));
     }
@@ -1248,6 +1383,102 @@ class MainWorkoutView extends WatchUi.View {
         showToast(next ? I18n.str(Rez.Strings.MenuAutoOn) : I18n.str(Rez.Strings.MenuAutoOff));
     }
 
+    public function toggleAutoStartMotion() as Void {
+        _autoStartMotion = !_autoStartMotion;
+        _syncService.setAutoStartMotionEnabled(_autoStartMotion);
+        updateMotionWatcher();
+        showToast(_autoStartMotion ? I18n.str(Rez.Strings.StateOn) : I18n.str(Rez.Strings.StateOff));
+    }
+
+    // --- Full-Day Workout Timeline Navigation ---
+    public function openOrScrollTimeline(delta as Number) as Void {
+        var items = buildTimelineItems();
+        var total = items.size();
+        if (total == 0) {
+            return;
+        }
+        _timelineIdleTicks = 0;
+        if (!_timelineOpen) {
+            _timelineOpen = true;
+            _timelineScrollIdx = findCurrentTimelineIndex(items);
+        } else {
+            var nextIdx = _timelineScrollIdx + delta;
+            if (nextIdx < 0) { nextIdx = 0; }
+            if (nextIdx >= total) { nextIdx = total - 1; }
+            _timelineScrollIdx = nextIdx;
+        }
+        WatchUi.requestUpdate();
+    }
+
+    public function closeTimeline() as Void {
+        if (!_timelineOpen) {
+            return;
+        }
+        _timelineOpen = false;
+        _timelineIdleTicks = 0;
+        WatchUi.requestUpdate();
+    }
+
+    public function buildTimelineItems() as Array<Dictionary> {
+        var items = [] as Array<Dictionary>;
+
+        if (_plan.warmupSec > 0) {
+            var wuStatus = (_state == WorkoutModels.STATE_WARMUP) ? 1 : 0;
+            items.add({
+                "label" => _sWarmup,
+                "meta" => (_plan.warmupSec / 60).format("%d") + _sMinShort,
+                "status" => wuStatus
+            });
+        }
+
+        for (var i = 0; i < _plan.exercises.size(); i++) {
+            var ex = _plan.exercises[i];
+            var st = 2; // upcoming
+            var meta = ex.timed
+                ? (ex.targetSets.format("%d") + "x" + ex.targetSec.format("%d") + _sSecShort)
+                : (ex.targetSets.format("%d") + "x" + ex.targetReps.format("%d"));
+
+            if (ex.isDone) {
+                st = 0; // done
+                meta = ex.completedSets.format("%d") + "/" + ex.targetSets.format("%d");
+            } else if (i == _exerciseIdx && _state != WorkoutModels.STATE_WARMUP && _state != WorkoutModels.STATE_COOLDOWN && !_transitionToCooldown) {
+                st = 1; // current
+                var curDone = ex.isInWarmupSet() ? ex.completedWarmupSets : ex.completedSets;
+                var curTot = ex.isInWarmupSet() ? ex.warmupSets : ex.targetSets;
+                meta = (curDone + 1).format("%d") + "/" + curTot.format("%d");
+                if (_state == WorkoutModels.STATE_REST || _state == WorkoutModels.STATE_TRANSITION) {
+                    meta = curDone.format("%d") + "/" + curTot.format("%d");
+                }
+            }
+
+            items.add({
+                "label" => ex.name,
+                "meta" => meta,
+                "status" => st
+            });
+        }
+
+        if (_plan.cooldownSec > 0) {
+            var cdStatus = (_state == WorkoutModels.STATE_COOLDOWN || _transitionToCooldown) ? 1 : 2;
+            items.add({
+                "label" => _sCooldown,
+                "meta" => (_plan.cooldownSec / 60).format("%d") + _sMinShort,
+                "status" => cdStatus
+            });
+        }
+
+        return items;
+    }
+
+    private function findCurrentTimelineIndex(items as Array<Dictionary>) as Number {
+        for (var i = 0; i < items.size(); i++) {
+            if (WorkoutModels.parseNum(items[i], "status", 2) == 1) {
+                return i;
+            }
+        }
+        return 0;
+    }
+
     public function toggleVoicePrompts() as Void {
         var next = !_voice.isEnabled();
         _voice.setEnabled(next);
@@ -1317,7 +1548,37 @@ class MainWorkoutView extends WatchUi.View {
         _totalVolumeKg = vol;
     }
 
-    // --- Vibration Helpers ---
+    // --- Vibration Helpers (Distinct Start + 4-Sec Countdown Only) ---
+    private function vibrateStart() as Void {
+        _startVibeCount += 1;
+        if (Attention has :vibrate) {
+            Attention.vibrate([
+                new Attention.VibeProfile(100, 180),
+                new Attention.VibeProfile(0, 90),
+                new Attention.VibeProfile(100, 320)
+            ]);
+        }
+    }
+
+    private function vibrateCountdownTick(secRemaining as Number) as Void {
+        _countdownVibeCount += 1;
+        var duty = 70;
+        var dur = 110;
+        if (secRemaining == 3) {
+            duty = 80;
+            dur = 110;
+        } else if (secRemaining == 2) {
+            duty = 90;
+            dur = 120;
+        } else if (secRemaining <= 1) {
+            duty = 100;
+            dur = 140;
+        }
+        if (Attention has :vibrate) {
+            Attention.vibrate([new Attention.VibeProfile(duty, dur)]);
+        }
+    }
+
     private function vibrateSingle(duty as Number, ms as Number) as Void {
         if (Attention has :vibrate) {
             Attention.vibrate([new Attention.VibeProfile(duty, ms)]);
@@ -1418,6 +1679,11 @@ class MainWorkoutView extends WatchUi.View {
     public function onUpdate(dc as Graphics.Dc) as Void {
         dc.setColor(COL_BG, COL_BG);
         dc.clear();
+
+        if (_timelineOpen) {
+            drawTimelineScreen(dc);
+            return;
+        }
 
         if (_isPaused) {
             drawPausedScreen(dc);
@@ -1829,5 +2095,160 @@ class MainWorkoutView extends WatchUi.View {
 
         dc.setColor(0x00BBFF, Graphics.COLOR_TRANSPARENT);
         dc.drawText(_cx, _yHint, Graphics.FONT_XTINY, hint, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
+    // =========================================================================
+    // FULL-DAY WORKOUT TIMELINE OVERLAY (UP / DOWN ANYWHERE IN WORKOUT)
+    // =========================================================================
+    private function fitTextToWidth(dc as Graphics.Dc, raw as String, font as Graphics.FontType, maxW as Number) as String {
+        if (dc.getTextWidthInPixels(raw, font) <= maxW) {
+            return raw;
+        }
+        var cut = raw;
+        while (cut.length() > 3 && dc.getTextWidthInPixels(cut + ".", font) > maxW) {
+            var sub = cut.substring(0, cut.length() - 1);
+            if (sub == null) {
+                break;
+            }
+            cut = sub;
+        }
+        return cut + ".";
+    }
+
+    private function drawTimelineScreen(dc as Graphics.Dc) as Void {
+        var accent = getAccentColor();
+        var items = buildTimelineItems();
+        var total = items.size();
+
+        // Subtle perimeter ring
+        var ringR = _r - _ringInset;
+        dc.setPenWidth(3);
+        dc.setColor(COL_DIVIDER, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(_cx, _cy, ringR);
+        dc.setPenWidth(1);
+
+        // Header: Title + live session/phase timer
+        dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(_cx, _yTotal, Graphics.FONT_XTINY, _sTimelineTitle, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+
+        var timerSummary = _sTotal + WorkoutModels.formatDuration(_totalWorkoutSec);
+        if ((_state == WorkoutModels.STATE_REST || _state == WorkoutModels.STATE_TRANSITION) && _restMode == WorkoutModels.REST_MODE_COUNTDOWN && _phaseTargetSec > 0) {
+            var rem = _phaseTargetSec - _phaseSec;
+            timerSummary = _sRest + " " + WorkoutModels.formatDuration((rem >= 0) ? rem : -rem);
+        } else if (_state == WorkoutModels.STATE_ACTIVE_SET) {
+            timerSummary = _sWork + " " + WorkoutModels.formatDuration(_phaseSec);
+        }
+        dc.setColor(COL_MUTED, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(_cx, _yMeta, Graphics.FONT_XTINY, timerSummary, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+
+        dc.setColor(COL_DIVIDER, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(_cx - ((_w * 34) / 100), _yDiv1, _cx + ((_w * 34) / 100), _yDiv1);
+
+        if (total == 0) {
+            return;
+        }
+
+        // Clamp scroll index & compute 5-row centered window
+        if (_timelineScrollIdx < 0) { _timelineScrollIdx = 0; }
+        if (_timelineScrollIdx >= total) { _timelineScrollIdx = total - 1; }
+
+        var maxRows = 5;
+        var visibleCount = (total < maxRows) ? total : maxRows;
+        var startIdx = _timelineScrollIdx - (visibleCount / 2);
+        if (startIdx < 0) { startIdx = 0; }
+        if (startIdx + visibleCount > total) {
+            startIdx = total - visibleCount;
+            if (startIdx < 0) { startIdx = 0; }
+        }
+
+        var listTop = (_h * 27) / 100;
+        var listBottom = (_h * 77) / 100;
+        var rowH = (listBottom - listTop) / maxRows;
+        var padOffset = ((maxRows - visibleCount) * rowH) / 2;
+
+        // Top scroll arrow
+        if (startIdx > 0) {
+            dc.setColor(COL_MUTED, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(_cx, listTop - 5, Graphics.FONT_XTINY, "^", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
+
+        for (var slot = 0; slot < visibleCount; slot++) {
+            var idx = startIdx + slot;
+            var item = items[idx];
+            var label = WorkoutModels.parseStr(item, "label", "");
+            var meta = WorkoutModels.parseStr(item, "meta", "");
+            var st = WorkoutModels.parseNum(item, "status", 2);
+            var rowY = listTop + padOffset + (slot * rowH) + (rowH / 2);
+
+            // Narrow horizontal margins near top/bottom of circular screen
+            var dy = rowY - _cy;
+            if (dy < 0) { dy = -dy; }
+            var insetPct = (dy > ((_h * 22) / 100)) ? 14 : 9;
+            var leftX = (_w * insetPct) / 100;
+            var rightX = _w - leftX;
+
+            if (st == 1) {
+                // CURRENT: highlighted pill + bold white text
+                var pillH = rowH - 2;
+                dc.setColor(COL_TIMELINE_CUR_BG, Graphics.COLOR_TRANSPARENT);
+                dc.fillRoundedRectangle(leftX - 4, rowY - (pillH / 2), (rightX - leftX) + 8, pillH, 6);
+                dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
+                dc.fillRectangle(leftX - 2, rowY - (pillH / 2) + 3, 3, pillH - 6);
+
+                var metaW = dc.getTextWidthInPixels(meta, Graphics.FONT_XTINY);
+                var availW = (rightX - leftX) - metaW - 14;
+                if (availW < 40) { availW = 40; }
+                var curTxt = "> " + fitTextToWidth(dc, label, Graphics.FONT_TINY, availW);
+
+                dc.setColor(COL_TEXT, Graphics.COLOR_TRANSPARENT);
+                // Crisp double-draw bold effect on MIP/AMOLED
+                dc.drawText(leftX + 5, rowY, Graphics.FONT_TINY, curTxt, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+                dc.drawText(leftX + 6, rowY, Graphics.FONT_TINY, curTxt, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+
+                dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
+                dc.drawText(rightX - 2, rowY, Graphics.FONT_XTINY, meta, Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
+                dc.drawText(rightX - 1, rowY, Graphics.FONT_XTINY, meta, Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
+            } else if (st == 0) {
+                // DONE (top): grey muted text with checkmark prefix
+                var metaW0 = dc.getTextWidthInPixels(meta, Graphics.FONT_XTINY);
+                var availW0 = (rightX - leftX) - metaW0 - 10;
+                if (availW0 < 40) { availW0 = 40; }
+                var doneTxt = "v " + fitTextToWidth(dc, label, Graphics.FONT_XTINY, availW0);
+
+                dc.setColor(COL_TIMELINE_DONE, Graphics.COLOR_TRANSPARENT);
+                dc.drawText(leftX + 2, rowY, Graphics.FONT_XTINY, doneTxt, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+                dc.drawText(rightX - 2, rowY, Graphics.FONT_XTINY, meta, Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
+            } else {
+                // UPCOMING (bottom): regular plain light text
+                var metaW2 = dc.getTextWidthInPixels(meta, Graphics.FONT_XTINY);
+                var availW2 = (rightX - leftX) - metaW2 - 10;
+                if (availW2 < 40) { availW2 = 40; }
+                var remTxt = "· " + fitTextToWidth(dc, label, Graphics.FONT_XTINY, availW2);
+
+                dc.setColor(COL_TIMELINE_REM, Graphics.COLOR_TRANSPARENT);
+                dc.drawText(leftX + 2, rowY, Graphics.FONT_XTINY, remTxt, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+                dc.setColor(COL_MUTED, Graphics.COLOR_TRANSPARENT);
+                dc.drawText(rightX - 2, rowY, Graphics.FONT_XTINY, meta, Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
+            }
+        }
+
+        // Bottom scroll arrow
+        if ((startIdx + visibleCount) < total) {
+            dc.setColor(COL_MUTED, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(_cx, listBottom + 5, Graphics.FONT_XTINY, "v", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
+
+        // Footer hint + position
+        dc.setColor(0x00BBFF, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(_cx, _yHint + 4, Graphics.FONT_XTINY, _sTimelineHint, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+
+        dc.setColor(COL_MUTED, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(
+            _cx,
+            _yFooter,
+            Graphics.FONT_XTINY,
+            (_timelineScrollIdx + 1).format("%d") + "/" + total.format("%d"),
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
+        );
     }
 }

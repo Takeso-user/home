@@ -50,6 +50,18 @@
 "import.pick_file" = "Choose .fit or .json File";
 "import.add_to_plans" = "Add to My Workouts";
 "import.share_json" = "Export All Plans (JSON)";
+"import.cloud_tab" = "Cloud / Files";
+"import.cloud_hint" = "Pick .json or .fit directly from iCloud Drive, Google Drive, or Files — or use Share → Strength HUD from any app.";
+"import.pick_cloud_file" = "iCloud / Google Drive / Files";
+"import.url_placeholder" = "Paste JSON or Google Drive link...";
+"import.load_url" = "Load from Link";
+"import.paste_clipboard" = "Paste from Clipboard";
+"gallery.programs_tab" = "Programs";
+"gallery.exercises_tab" = "Exercises";
+"gallery.search_programs" = "Search programs or exercises...";
+"gallery.add_to_workout" = "Add to Workout";
+"gallery.create_with_exercise" = "New Workout with Exercise";
+"gallery.added_toast" = "Added to %@";
 
 "history.title" = "History & Progress";
 "history.empty" = "Complete a workout in Strength HUD on your Garmin watch — logs sync automatically over BLE.";

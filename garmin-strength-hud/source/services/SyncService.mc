@@ -25,7 +25,7 @@ class BleTransmitListener extends Communications.ConnectionListener {
 
 class SyncService {
 
-    public const APP_VERSION = "2.1.0";
+    public const APP_VERSION = "2.1.4";
     public const DEFAULT_API_BASE = "https://strengthhud.link";
 
     public const STORAGE_KEY_INDEX = "idx_workouts";
@@ -986,6 +986,24 @@ class SyncService {
     public function setAutoRepEnabled(enabled as Boolean) as Void {
         try {
             Application.Properties.setValue("autoRepCount", enabled);
+        } catch (ex) {
+        }
+    }
+
+    public function getAutoStartMotionEnabled() as Boolean {
+        try {
+            var val = Application.Properties.getValue("autoStartMotion");
+            if (val instanceof Boolean) {
+                return val;
+            }
+        } catch (ex) {
+        }
+        return true;
+    }
+
+    public function setAutoStartMotionEnabled(enabled as Boolean) as Void {
+        try {
+            Application.Properties.setValue("autoStartMotion", enabled);
         } catch (ex) {
         }
     }

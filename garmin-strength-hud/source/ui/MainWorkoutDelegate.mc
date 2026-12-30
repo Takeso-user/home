@@ -13,11 +13,19 @@ class MainWorkoutDelegate extends WatchUi.BehaviorDelegate {
     }
 
     public function onSelect() as Boolean {
+        if (_view.isTimelineOpen()) {
+            _view.closeTimeline();
+            return true;
+        }
         _view.onPrimaryAction();
         return true;
     }
 
     public function onBack() as Boolean {
+        if (_view.isTimelineOpen()) {
+            _view.closeTimeline();
+            return true;
+        }
         if (_view.isPaused()) {
             openActionMenu();
             return true;
@@ -32,25 +40,41 @@ class MainWorkoutDelegate extends WatchUi.BehaviorDelegate {
     }
 
     public function onPreviousPage() as Boolean {
-        _view.onAdjustUp();
+        _view.openOrScrollTimeline(-1);
         return true;
     }
 
     public function onNextPage() as Boolean {
-        _view.onAdjustDown();
+        _view.openOrScrollTimeline(1);
         return true;
     }
 
     public function onMenu() as Boolean {
+        if (_view.isTimelineOpen()) {
+            _view.closeTimeline();
+        }
         openActionMenu();
         return true;
     }
 
-    // Touchscreen support: ONLY tapping bottom hint bar (y >= 76%) opens Action Menu.
+    // Touchscreen support:
+    // - When timeline is open: top 30% scrolls up, bottom 30% scrolls down, center closes.
+    // - Otherwise: ONLY tapping bottom hint bar (y >= 76%) opens Action Menu.
     public function onTap(clickEvent as WatchUi.ClickEvent) as Boolean {
         var coords = clickEvent.getCoordinates();
         var y = coords[1];
-        if (y >= (_view.getHeight() * 76) / 100) {
+        var h = _view.getHeight();
+        if (_view.isTimelineOpen()) {
+            if (y < (h * 30) / 100) {
+                _view.openOrScrollTimeline(-1);
+            } else if (y > (h * 70) / 100) {
+                _view.openOrScrollTimeline(1);
+            } else {
+                _view.closeTimeline();
+            }
+            return true;
+        }
+        if (y >= (h * 76) / 100) {
             openActionMenu();
             return true;
         }
@@ -121,6 +145,11 @@ class MainWorkoutDelegate extends WatchUi.BehaviorDelegate {
             ? I18n.str(Rez.Strings.MenuAutoOn)
             : I18n.str(Rez.Strings.MenuAutoOff);
         menu.addItem(new WatchUi.MenuItem(I18n.str(Rez.Strings.LaunchAutoRep), autoSub, :toggle_autorep, null));
+
+        var autoStartSub = _view.getAutoStartMotionEnabled()
+            ? I18n.str(Rez.Strings.MenuAutoOn)
+            : I18n.str(Rez.Strings.MenuAutoOff);
+        menu.addItem(new WatchUi.MenuItem(I18n.str(Rez.Strings.LaunchAutoStartMotion), autoStartSub, :toggle_autostart, null));
 
         var voiceSub = _view.getVoicePromptsEnabled()
             ? I18n.str(Rez.Strings.MenuVoiceOn)

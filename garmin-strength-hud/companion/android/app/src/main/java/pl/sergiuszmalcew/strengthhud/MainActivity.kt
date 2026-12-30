@@ -3,6 +3,7 @@ package pl.sergiuszmalcew.strengthhud
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -79,9 +80,35 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleIncomingIntent(intent: Intent?) {
-        val uriStr = intent?.data?.toString() ?: return
-        val code = CloudSyncClient.extractPairCode(uriStr) ?: return
-        AppRepository.updateState { it.copy(pendingPairCode = code) }
+        if (intent == null) return
+        val action = intent.action
+
+        // 1. Check Watch Pairing deep link first
+        val uriStr = intent.data?.toString()
+        if (uriStr != null) {
+            val code = CloudSyncClient.extractPairCode(uriStr)
+            if (code != null) {
+                AppRepository.updateState { it.copy(pendingPairCode = code) }
+                return
+            }
+        }
+
+        // 2. Open In / Share JSON or .FIT from Google Drive, Files, or Telegram
+        if (action == Intent.ACTION_VIEW && intent.data != null) {
+            val scheme = intent.data?.scheme
+            if (scheme == "content" || scheme == "file") {
+                AppRepository.updateState { it.copy(pendingImportUri = intent.data.toString()) }
+            }
+        } else if (action == Intent.ACTION_SEND) {
+            @Suppress("DEPRECATION")
+            val streamUri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+            val extraText = intent.getStringExtra(Intent.EXTRA_TEXT)
+            if (streamUri != null) {
+                AppRepository.updateState { it.copy(pendingImportUri = streamUri.toString()) }
+            } else if (!extraText.isNullOrBlank()) {
+                AppRepository.updateState { it.copy(pendingImportText = extraText) }
+            }
+        }
     }
 
     private fun requestPermissionsAndStart() {
@@ -119,6 +146,8 @@ private fun StrengthHudAppRoot(store: pl.sergiuszmalcew.strengthhud.core.Workout
 
     if (!uiState.pendingPairCode.isNullOrBlank() && selectedTab != 2) {
         selectedTab = 2
+    } else if ((!uiState.pendingImportUri.isNullOrBlank() || !uiState.pendingImportText.isNullOrBlank()) && selectedTab != 0) {
+        selectedTab = 0
     }
 
     if (editingPlan != null) {

@@ -18,6 +18,7 @@
     <string id="SettingRestModeCountdown">Countdown (+Überzeit)</string>
     <string id="SettingRestModeFree">Stoppuhr (Aufwärts)</string>
     <string id="SettingAutoRepTitle">Auto-Wdh.-Zähler (Sensor)</string>
+    <string id="SettingAutoStartMotionTitle">Auto-Start bei Bewegung</string>
     <string id="SettingVoicePromptsTitle">Sprachansagen (Kopfhörer BLE)</string>
 
     <!-- FIT Contributor Strings -->
@@ -68,6 +69,7 @@
     <string id="LaunchSyncPlan">Plan synchr.</string>
     <string id="LaunchRestTimer">Pausentimer</string>
     <string id="LaunchAutoRep">Auto-Wdh.</string>
+    <string id="LaunchAutoStartMotion">Auto-Start (Bew.)</string>
     <string id="LaunchVoiceBle">Stimme (BLE)</string>
     <string id="LaunchWeightUnits">Einheit kg/lb</string>
     <string id="LaunchResumeTitle">Fortsetzen?</string>
@@ -109,7 +111,7 @@
     <string id="HudHoldOver">ÜBERZEIT</string>
     <string id="HudAutoReps">AUTO WDH.</string>
     <string id="HudRepsTarget">WDH. / ZIEL</string>
-    <string id="HudUpDnReps">UP/DN Wdh: </string>
+    <string id="HudUpDnReps">Letzte: </string>
     <string id="HudRestOvertime">ÜBERZEIT PAUSE</string>
     <string id="HudRestFree">PAUSE STOPPUHR</string>
     <string id="HudRestLeft">RESTPAUSE</string>
@@ -130,8 +132,10 @@
     <string id="HudBackMenuDiscard">BACK: Menü / Löschen</string>
     <string id="HudHintActive">START: Stopp · MENÜ</string>
     <string id="HudHintRest">START: Satz · BACK</string>
-    <string id="HudHintReady">UP/DN: Gew. · BACK</string>
-    <string id="HudHintMenu">START · BACK: Menü</string>
+    <string id="HudHintReady">START · UP/DN: Plan</string>
+    <string id="HudHintMenu">START · UP/DN: Plan</string>
+    <string id="HudTimelineTitle">TAGESPLAN</string>
+    <string id="HudTimelineHint">UP/DN · BACK: Zurück</string>
 
     <!-- Action Menu & Live Editor -->
     <string id="MenuControl">Steuerung</string>
@@ -199,6 +203,7 @@
     <string id="ToastNoSets">Noch keine Sätze</string>
     <string id="ToastExSkipped">Übung überspr.</string>
     <string id="ToastSavedTemplate">Vorlage gespeichert!</string>
+    <string id="ToastAutoStarted">Auto-Start!</string>
 
     <!-- Summary -->
     <string id="SummaryTitle">ÜBERSICHT</string>

@@ -39,6 +39,8 @@ data class CompanionUiState(
     val lastPong: WatchPongInfo? = null,
     val lastProgressionNotice: String? = null,
     val pendingPairCode: String? = null,
+    val pendingImportUri: String? = null,
+    val pendingImportText: String? = null,
     val eventLog: List<WatchEventLogItem> = emptyList(),
     val storeVersion: Int = 0
 )

@@ -815,4 +815,170 @@ module StrengthHudTests {
         logger.debug("QrCode Version 3-L (29x29) OK");
         return true;
     }
+
+    // -------------------------------------------------------------------------
+    // 15. Single-press pause interruption, Variant A auto-start, & 4s vibrations
+    // -------------------------------------------------------------------------
+    (:test)
+    function testSinglePressPauseVariantAAndVibrations(logger as Test.Logger) as Boolean {
+        resetStorageAndPrefs();
+        var sync = new SyncService();
+        sync.setBleTestSink(makeBleSink());
+        var ex1 = new WorkoutModels.PlannedExercise(
+            "bench_press", "Bench", "Chest", 2, 0, 10, 60.0f, 6, false, false, false, 0, ""
+        );
+        var ex2 = new WorkoutModels.PlannedExercise(
+            "lat_pulldown", "Pulldown", "Back", 2, 0, 12, 50.0f, 6, false, false, false, 0, ""
+        );
+        var plan = new WorkoutModels.DayPlan("test_p1", "Pause Test", 60, 0, 240, [ex1, ex2]);
+        var view = new MainWorkoutView(plan, sync, null);
+
+        // Start of workout (even warmup!) must trigger start vibration
+        Test.assertEqual(WorkoutModels.STATE_WARMUP, view.getState());
+        Test.assertEqual(1, view.getStartVibeCount());
+
+        // End warmup -> enters 4-min STATE_TRANSITION
+        view.resetDebounceForTest();
+        view.onPrimaryAction();
+        Test.assertEqual(WorkoutModels.STATE_TRANSITION, view.getState());
+
+        // Single-press interrupt of 4-min transition pause must jump STRAIGHT into STATE_ACTIVE_SET!
+        view.resetDebounceForTest();
+        view.onPrimaryAction();
+        Test.assertEqual(WorkoutModels.STATE_ACTIVE_SET, view.getState());
+        Test.assertEqual(2, view.getStartVibeCount());
+
+        // Finish Set 1 -> enters STATE_REST (6 sec)
+        view.resetDebounceForTest();
+        view.onPrimaryAction();
+        Test.assertEqual(WorkoutModels.STATE_REST, view.getState());
+        Test.assertEqual(0, view.getCountdownVibeCount());
+
+        // Open timeline during rest; tick 1..5s -> countdown ticks at 4, 3, 2, 1s (4 vibes) & closes timeline!
+        view.openOrScrollTimeline(0);
+        Test.assert(view.isTimelineOpen());
+        for (var s = 0; s < 5; s++) {
+            view.onTimerTick();
+        }
+        Test.assertEqual(WorkoutModels.STATE_REST, view.getState());
+        Test.assert(!view.isTimelineOpen());
+        Test.assertEqual(4, view.getCountdownVibeCount());
+
+        // Tick 6th second (remaining == 0) -> Variant A auto-starts Set 2 with start vibration!
+        view.onTimerTick();
+        Test.assertEqual(WorkoutModels.STATE_ACTIVE_SET, view.getState());
+        Test.assertEqual(3, view.getStartVibeCount());
+
+        view.finalizeDiscard();
+        resetStorageAndPrefs();
+        logger.debug("Single-press pause, Variant A auto-start, & 4s vibrations OK");
+        return true;
+    }
+
+    // -------------------------------------------------------------------------
+    // 16. Motion auto-start detector (grace period, spike rejection, 2s sustain)
+    // -------------------------------------------------------------------------
+    (:test)
+    function testMotionAutoStartDetectorAndEngine(logger as Test.Logger) as Boolean {
+        var rc = new RepCounter(true, null);
+        rc.startMotionWatch(null);
+        Test.assert(rc.isWatchingMotion());
+
+        var flatX = [] as Array<Number>;
+        var flatY = [] as Array<Number>;
+        var flatZ = [] as Array<Number>;
+        var activeZ = [] as Array<Number>;
+        var spikeZ = [] as Array<Number>;
+        for (var i = 0; i < 25; i++) {
+            flatX.add(0);
+            flatY.add(0);
+            flatZ.add(1000);
+            activeZ.add((i >= 4 && i <= 14) ? 1600 : 1000);
+            spikeZ.add((i == 10) ? 1500 : 1000);
+        }
+
+        var t0 = System.getTimer();
+        // Prime baseline during grace period (< 2000 ms) -> must not trigger even with motion
+        Test.assert(!rc.processMotionBatch(flatX, flatY, flatZ, t0 + 500));
+        Test.assert(!rc.processMotionBatch(flatX, flatY, activeZ, t0 + 1500));
+
+        // After grace period: single spike (< 4 samples) -> rejected
+        Test.assert(!rc.processMotionBatch(flatX, flatY, spikeZ, t0 + 3000));
+
+        // First sustained active batch -> streak=1, not triggered yet
+        Test.assert(!rc.processMotionBatch(flatX, flatY, activeZ, t0 + 4000));
+
+        // Second consecutive sustained active batch -> triggers true!
+        Test.assert(rc.processMotionBatch(flatX, flatY, activeZ, t0 + 5000));
+        rc.stopMotionWatch();
+        Test.assert(!rc.isWatchingMotion());
+
+        // Engine integration: onMotionAutoStart transitions STATE_READY -> STATE_ACTIVE_SET with backdate
+        resetStorageAndPrefs();
+        var sync = new SyncService();
+        sync.setAutoStartMotionEnabled(true);
+        var ex = new WorkoutModels.PlannedExercise(
+            "bench_press", "Bench", "Chest", 2, 0, 10, 60.0f, 60, false, false, false, 0, ""
+        );
+        var plan = new WorkoutModels.DayPlan("test_mot", "Motion Test", 0, 0, 0, [ex]);
+        var view = new MainWorkoutView(plan, sync, null);
+        Test.assertEqual(WorkoutModels.STATE_READY, view.getState());
+        view.onMotionAutoStart(2);
+        Test.assertEqual(WorkoutModels.STATE_ACTIVE_SET, view.getState());
+        Test.assertEqual(2, view.getPhaseSec());
+
+        view.finalizeDiscard();
+        resetStorageAndPrefs();
+        logger.debug("Motion auto-start DSP & engine OK");
+        return true;
+    }
+
+    // -------------------------------------------------------------------------
+    // 17. Full-day Workout Timeline statuses & UP/DOWN navigation
+    // -------------------------------------------------------------------------
+    (:test)
+    function testFullDayTimelineStatusesAndScroll(logger as Test.Logger) as Boolean {
+        resetStorageAndPrefs();
+        var sync = new SyncService();
+        var ex1 = new WorkoutModels.PlannedExercise("ex1", "Ex One", "Chest", 1, 0, 10, 50.0f, 60, false, false, false, 0, "");
+        var ex2 = new WorkoutModels.PlannedExercise("ex2", "Ex Two", "Back", 2, 0, 12, 45.0f, 60, false, false, false, 0, "");
+        var plan = new WorkoutModels.DayPlan("test_tl", "Timeline Test", 300, 300, 0, [ex1, ex2]);
+        var view = new MainWorkoutView(plan, sync, null);
+
+        // During warmup: Warmup=1(current), Ex1=2, Ex2=2, Cooldown=2
+        var items0 = view.buildTimelineItems();
+        Test.assertEqual(4, items0.size());
+        Test.assertEqual(1, WorkoutModels.parseNum(items0[0], "status", -1));
+        Test.assertEqual(2, WorkoutModels.parseNum(items0[1], "status", -1));
+
+        // Finish warmup -> active Ex1; finish Ex1 (1 set) -> moves to Ex2
+        view.resetDebounceForTest();
+        view.onPrimaryAction(); // Warmup -> Active Ex1 (transitionRestSec==0)
+        view.resetDebounceForTest();
+        view.onPrimaryAction(); // Finish Ex1 -> Ready Ex2
+
+        var items1 = view.buildTimelineItems();
+        // Warmup=0(done), Ex1=0(done), Ex2=1(current), Cooldown=2(upcoming)
+        Test.assertEqual(0, WorkoutModels.parseNum(items1[0], "status", -1));
+        Test.assertEqual(0, WorkoutModels.parseNum(items1[1], "status", -1));
+        Test.assertEqual(1, WorkoutModels.parseNum(items1[2], "status", -1));
+        Test.assertEqual(2, WorkoutModels.parseNum(items1[3], "status", -1));
+
+        // Open timeline -> centers on index 2 (Ex2), scroll up to 1, scroll down to 3, close
+        view.openOrScrollTimeline(-1);
+        Test.assert(view.isTimelineOpen());
+        Test.assertEqual(2, view.getTimelineScrollIdx());
+        view.openOrScrollTimeline(-1);
+        Test.assertEqual(1, view.getTimelineScrollIdx());
+        view.openOrScrollTimeline(1);
+        view.openOrScrollTimeline(1);
+        Test.assertEqual(3, view.getTimelineScrollIdx());
+        view.closeTimeline();
+        Test.assert(!view.isTimelineOpen());
+
+        view.finalizeDiscard();
+        resetStorageAndPrefs();
+        logger.debug("Full-day timeline statuses & navigation OK");
+        return true;
+    }
 }

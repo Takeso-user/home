@@ -18,6 +18,7 @@
     <string id="SettingRestModeCountdown">Countdown (+Overtime)</string>
     <string id="SettingRestModeFree">Stopwatch (Count Up)</string>
     <string id="SettingAutoRepTitle">Auto Rep Counter (Accel)</string>
+    <string id="SettingAutoStartMotionTitle">Auto-Start on Motion</string>
     <string id="SettingVoicePromptsTitle">Headphone Voice Prompts (BLE)</string>
 
     <!-- FIT Contributor Strings -->
@@ -68,6 +69,7 @@
     <string id="LaunchSyncPlan">Sync Plan</string>
     <string id="LaunchRestTimer">Rest Timer</string>
     <string id="LaunchAutoRep">Auto Rep Count</string>
+    <string id="LaunchAutoStartMotion">Auto-Start Motion</string>
     <string id="LaunchVoiceBle">Voice (BLE)</string>
     <string id="LaunchWeightUnits">Weight Units</string>
     <string id="LaunchResumeTitle">Resume Workout?</string>
@@ -109,7 +111,7 @@
     <string id="HudHoldOver">OVERTIME</string>
     <string id="HudAutoReps">AUTO REPS</string>
     <string id="HudRepsTarget">REPS / GOAL</string>
-    <string id="HudUpDnReps">UP/DN Reps: </string>
+    <string id="HudUpDnReps">Last: </string>
     <string id="HudRestOvertime">OVERTIME REST</string>
     <string id="HudRestFree">REST STOPWATCH</string>
     <string id="HudRestLeft">REST REMAINING</string>
@@ -130,8 +132,10 @@
     <string id="HudBackMenuDiscard">BACK: Menu / Discard</string>
     <string id="HudHintActive">START: Stop · MENU</string>
     <string id="HudHintRest">START: Set · BACK</string>
-    <string id="HudHintReady">UP/DN: Wt · BACK</string>
-    <string id="HudHintMenu">START · BACK: Menu</string>
+    <string id="HudHintReady">START · UP/DN: Plan</string>
+    <string id="HudHintMenu">START · UP/DN: Plan</string>
+    <string id="HudTimelineTitle">TODAY'S PLAN</string>
+    <string id="HudTimelineHint">UP/DN · BACK: Close</string>
 
     <!-- Action Menu & Live Editor -->
     <string id="MenuControl">Control</string>
@@ -199,6 +203,7 @@
     <string id="ToastNoSets">No sets yet</string>
     <string id="ToastExSkipped">Exercise skipped</string>
     <string id="ToastSavedTemplate">Template saved!</string>
+    <string id="ToastAutoStarted">Auto-started!</string>
 
     <!-- Summary -->
     <string id="SummaryTitle">SUMMARY</string>

@@ -18,6 +18,7 @@
     <string id="SettingRestModeCountdown">Обратный (+перебор)</string>
     <string id="SettingRestModeFree">Секундомер (вверх)</string>
     <string id="SettingAutoRepTitle">Авто-счёт повторов</string>
+    <string id="SettingAutoStartMotionTitle">Авто-старт по движению</string>
     <string id="SettingVoicePromptsTitle">Голос в наушники (BLE)</string>
 
     <!-- FIT Contributor Strings -->
@@ -68,6 +69,7 @@
     <string id="LaunchSyncPlan">Синхр. план</string>
     <string id="LaunchRestTimer">Таймер отдыха</string>
     <string id="LaunchAutoRep">Авто-счёт повт.</string>
+    <string id="LaunchAutoStartMotion">Авто-старт (движ.)</string>
     <string id="LaunchVoiceBle">Голос (BLE)</string>
     <string id="LaunchWeightUnits">Единицы веса</string>
     <string id="LaunchResumeTitle">Продолжить?</string>
@@ -109,7 +111,7 @@
     <string id="HudHoldOver">СВЕРХ ПЛАНА</string>
     <string id="HudAutoReps">АВТО ПОВТ</string>
     <string id="HudRepsTarget">ПОВТ / ЦЕЛЬ</string>
-    <string id="HudUpDnReps">UP/DN Повт: </string>
+    <string id="HudUpDnReps">Пред: </string>
     <string id="HudRestOvertime">ПЕРЕБОР ОТДЫХА</string>
     <string id="HudRestFree">СЕКУНДОМЕР ОТДЫХА</string>
     <string id="HudRestLeft">ОСТАЛОСЬ ОТДЫХА</string>
@@ -130,8 +132,10 @@
     <string id="HudBackMenuDiscard">BACK: Меню / Discard</string>
     <string id="HudHintActive">START: Стоп · MENU</string>
     <string id="HudHintRest">START: Сет · BACK</string>
-    <string id="HudHintReady">UP/DN: Вес · BACK</string>
-    <string id="HudHintMenu">START · BACK: Меню</string>
+    <string id="HudHintReady">START · UP/DN: План</string>
+    <string id="HudHintMenu">START · UP/DN: План</string>
+    <string id="HudTimelineTitle">ПЛАН ДНЯ</string>
+    <string id="HudTimelineHint">UP/DN · BACK: Назад</string>
 
     <!-- Action Menu & Live Editor -->
     <string id="MenuControl">Управление</string>
@@ -199,6 +203,7 @@
     <string id="ToastNoSets">Нет подходов</string>
     <string id="ToastExSkipped">Упр. пропущено</string>
     <string id="ToastSavedTemplate">Шаблон сохранён!</string>
+    <string id="ToastAutoStarted">Авто-старт!</string>
 
     <!-- Summary -->
     <string id="SummaryTitle">ИТОГИ</string>

@@ -375,4 +375,36 @@ class StrengthHudCoreTest {
         assertEquals("3Z2MTT", CloudSyncClient.extractPairCode("strengthhud-ciq://pair?code=3Z2MTT"))
         assertEquals(null, CloudSyncClient.extractPairCode("https://example.com/nope"))
     }
+
+    @Test
+    fun testCloudUrlResolutionAndCategorizedGallery() {
+        assertEquals(
+            "https://drive.google.com/uc?export=download&id=1AbC_dEf-99",
+            WorkoutImporter.resolveCloudDownloadUrl("https://drive.google.com/file/d/1AbC_dEf-99/view?usp=sharing")
+        )
+        assertEquals(
+            "https://drive.google.com/uc?export=download&id=XYZ123",
+            WorkoutImporter.resolveCloudDownloadUrl("https://drive.google.com/open?id=XYZ123")
+        )
+        assertEquals(
+            "https://www.dropbox.com/s/abc/plan.json?dl=1",
+            WorkoutImporter.resolveCloudDownloadUrl("https://www.dropbox.com/s/abc/plan.json?dl=0")
+        )
+
+        val single = WorkoutImporter.parseAutoBytes(
+            """{"title":"Quick Push","exercises":[{"id":"bench_press","name":"Bench","sets":4,"reps":8,"weight":70}]}""".toByteArray()
+        )
+        assertEquals(1, single.size)
+        assertEquals("Quick Push", single[0].title)
+
+        val arr = WorkoutImporter.parseJsonBundle(
+            """[{"title":"Day A","exercises":[{"id":"bench_press","sets":3,"reps":10}]}]"""
+        )
+        assertEquals(1, arr.size)
+        assertEquals("Day A", arr[0].title)
+
+        val gallery = BuiltInCatalog.galleryTemplates("ru")
+        assertTrue(gallery.size >= 12)
+        assertEquals(BuiltInCatalog.TemplateCategory.entries.size, gallery.map { it.category }.toSet().size)
+    }
 }

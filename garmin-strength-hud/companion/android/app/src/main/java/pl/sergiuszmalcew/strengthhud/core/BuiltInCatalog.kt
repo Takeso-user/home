@@ -242,4 +242,212 @@ object BuiltInCatalog {
             )
         )
     )
+
+    enum class TemplateCategory(val id: String) {
+        FULL_BODY("full_body"),
+        PUSH_PULL_LEGS("ppl"),
+        UPPER_LOWER("upper_lower"),
+        STRENGTH("strength"),
+        BODYWEIGHT("bodyweight"),
+        FUNCTIONAL_CORE("functional_core");
+
+        fun localizedName(lang: String): String = when (this) {
+            FULL_BODY -> when (lang) {
+                "ru" -> "Фулбоди"
+                "pl" -> "FBW (Całe ciało)"
+                "de" -> "Ganzkörper"
+                "es" -> "Cuerpo completo"
+                "fr" -> "Full Body"
+                else -> "Full Body"
+            }
+            PUSH_PULL_LEGS -> when (lang) {
+                "ru" -> "Push / Pull / Ноги"
+                "pl" -> "Push / Pull / Nogi"
+                "de" -> "Push / Pull / Beine"
+                "es" -> "Empuje / Tirón / Pierna"
+                "fr" -> "Push / Pull / Jambes"
+                else -> "Push / Pull / Legs"
+            }
+            UPPER_LOWER -> when (lang) {
+                "ru" -> "Верх / Низ"
+                "pl" -> "Góra / Dół"
+                "de" -> "Ober- / Unterkörper"
+                "es" -> "Torso / Pierna"
+                "fr" -> "Haut / Bas"
+                else -> "Upper / Lower"
+            }
+            STRENGTH -> when (lang) {
+                "ru" -> "Сила и База"
+                "pl" -> "Siła i Baza"
+                "de" -> "Kraft & Basis"
+                "es" -> "Fuerza"
+                "fr" -> "Force"
+                else -> "Strength"
+            }
+            BODYWEIGHT -> when (lang) {
+                "ru" -> "Свой вес / Дом"
+                "pl" -> "Własny ciężar"
+                "de" -> "Eigengewicht"
+                "es" -> "Peso corporal"
+                "fr" -> "Poids de corps"
+                else -> "Bodyweight"
+            }
+            FUNCTIONAL_CORE -> when (lang) {
+                "ru" -> "Функционал и Кор"
+                "pl" -> "Funkcjonalny i Core"
+                "de" -> "Functional & Core"
+                "es" -> "Funcional y Core"
+                "fr" -> "Fonctionnel & Core"
+                else -> "Functional & Core"
+            }
+        }
+    }
+
+    data class GalleryTemplate(
+        val category: TemplateCategory,
+        val plan: WorkoutPlan
+    ) {
+        val id: String get() = plan.id
+    }
+
+    fun galleryTemplates(lang: String = "en"): List<GalleryTemplate> {
+        val starters = starterPlans(lang)
+        val extras = extraGalleryTemplates(lang)
+        val list = mutableListOf<GalleryTemplate>()
+        if (starters.size >= 4) {
+            list.add(GalleryTemplate(TemplateCategory.FULL_BODY, starters[0]))
+            list.add(GalleryTemplate(TemplateCategory.PUSH_PULL_LEGS, starters[1]))
+            list.add(GalleryTemplate(TemplateCategory.PUSH_PULL_LEGS, starters[2]))
+            list.add(GalleryTemplate(TemplateCategory.PUSH_PULL_LEGS, starters[3]))
+        }
+        if (extras.size >= 2) {
+            list.add(GalleryTemplate(TemplateCategory.STRENGTH, extras[0]))
+            list.add(GalleryTemplate(TemplateCategory.UPPER_LOWER, extras[1]))
+        }
+
+        list.add(
+            GalleryTemplate(
+                TemplateCategory.FULL_BODY,
+                WorkoutPlan(
+                    id = "full_body_b",
+                    title = when (lang) { "ru" -> "Фулбоди B (Гантели)"; "pl" -> "FBW B (Hantle)"; else -> "Full Body B (Dumbbells)" },
+                    warmupSec = 300,
+                    cooldownSec = 0,
+                    transitionRestSec = 90,
+                    exercises = listOf(
+                        makeEx("goblet_squat", lang, sets = 3, wu = 1, reps = 12, weight = 20.0),
+                        makeEx("db_bench_press", lang, sets = 3, reps = 12, weight = 22.0),
+                        makeEx("db_one_arm_row", lang, sets = 3, reps = 12, weight = 20.0),
+                        makeEx("db_rdl", lang, sets = 3, reps = 12, weight = 20.0),
+                        makeEx("arnold_press", lang, sets = 3, reps = 12, weight = 14.0),
+                        makeEx("side_plank", lang, sets = 3, reps = 1, weight = 0.0, rest = 60)
+                    )
+                )
+            )
+        )
+
+        list.add(
+            GalleryTemplate(
+                TemplateCategory.UPPER_LOWER,
+                WorkoutPlan(
+                    id = "lower_body",
+                    title = when (lang) { "ru" -> "Низ тела (Ноги/Ягодицы)"; "pl" -> "Dół ciała (Nogi)"; else -> "Lower Body Power" },
+                    warmupSec = 300,
+                    cooldownSec = 0,
+                    transitionRestSec = 90,
+                    exercises = listOf(
+                        makeEx("hack_squat", lang, sets = 4, wu = 1, reps = 10, weight = 60.0, rest = 120),
+                        makeEx("hip_thrust", lang, sets = 4, reps = 10, weight = 70.0, rest = 120),
+                        makeEx("bulgarian_squat", lang, sets = 3, reps = 10, weight = 14.0, rest = 90),
+                        makeEx("lying_leg_curl", lang, sets = 3, reps = 12, weight = 30.0, rest = 75, ss = "A"),
+                        makeEx("calf_raise", lang, sets = 4, reps = 15, weight = 40.0, rest = 60, ss = "A")
+                    )
+                )
+            )
+        )
+
+        list.add(
+            GalleryTemplate(
+                TemplateCategory.STRENGTH,
+                WorkoutPlan(
+                    id = "stronglifts_5x5_b",
+                    title = "5x5 Strength B",
+                    warmupSec = 0,
+                    cooldownSec = 0,
+                    transitionRestSec = 120,
+                    exercises = listOf(
+                        makeEx("barbell_squat", lang, sets = 5, wu = 2, reps = 5, weight = 65.0, rest = 150),
+                        makeEx("ohp_barbell", lang, sets = 5, wu = 2, reps = 5, weight = 40.0, rest = 150),
+                        makeEx("deadlift", lang, sets = 3, wu = 2, reps = 5, weight = 80.0, rest = 180)
+                    )
+                )
+            )
+        )
+
+        list.add(
+            GalleryTemplate(
+                TemplateCategory.PUSH_PULL_LEGS,
+                WorkoutPlan(
+                    id = "arms_shoulders",
+                    title = when (lang) { "ru" -> "Плечи и Руки (Суперсеты)"; "pl" -> "Barki i Ramiona"; else -> "Shoulders & Arms" },
+                    warmupSec = 0,
+                    cooldownSec = 0,
+                    transitionRestSec = 90,
+                    exercises = listOf(
+                        makeEx("ohp_db", lang, sets = 4, wu = 1, reps = 10, weight = 16.0, rest = 90),
+                        makeEx("lateral_raise", lang, sets = 4, reps = 15, weight = 8.0, rest = 60, ss = "A"),
+                        makeEx("rear_delt_fly", lang, sets = 4, reps = 15, weight = 25.0, rest = 60, ss = "A"),
+                        makeEx("ez_bar_curl", lang, sets = 3, reps = 12, weight = 25.0, rest = 60, ss = "B"),
+                        makeEx("skullcrusher", lang, sets = 3, reps = 12, weight = 25.0, rest = 75, ss = "B"),
+                        makeEx("hammer_curl", lang, sets = 3, reps = 12, weight = 12.0, rest = 60, ss = "C"),
+                        makeEx("rope_pushdown", lang, sets = 3, reps = 15, weight = 20.0, rest = 60, ss = "C")
+                    )
+                )
+            )
+        )
+
+        list.add(
+            GalleryTemplate(
+                TemplateCategory.BODYWEIGHT,
+                WorkoutPlan(
+                    id = "calisthenics_home",
+                    title = when (lang) { "ru" -> "Турник и Свой вес"; "pl" -> "Kalistenika / Dom"; else -> "Bodyweight & Pull-Up Bar" },
+                    warmupSec = 180,
+                    cooldownSec = 0,
+                    transitionRestSec = 60,
+                    exercises = listOf(
+                        makeEx("pullups", lang, sets = 4, reps = 8, weight = 0.0, rest = 90),
+                        makeEx("chest_dips", lang, sets = 4, reps = 10, weight = 0.0, rest = 90),
+                        makeEx("pushups", lang, sets = 3, reps = 15, weight = 0.0, rest = 60, ss = "A"),
+                        makeEx("hanging_leg_raise", lang, sets = 3, reps = 12, weight = 0.0, rest = 60, ss = "A"),
+                        makeEx("wall_sit", lang, sets = 3, reps = 1, weight = 0.0, rest = 60),
+                        makeEx("dead_hang", lang, sets = 2, reps = 1, weight = 0.0, rest = 60)
+                    )
+                )
+            )
+        )
+
+        list.add(
+            GalleryTemplate(
+                TemplateCategory.FUNCTIONAL_CORE,
+                WorkoutPlan(
+                    id = "functional_hiit",
+                    title = when (lang) { "ru" -> "Функционал и Кор"; "pl" -> "Funkcjonalny i Core"; else -> "Functional & Core Conditioning" },
+                    warmupSec = 300,
+                    cooldownSec = 300,
+                    transitionRestSec = 90,
+                    exercises = listOf(
+                        makeEx("burpee", lang, sets = 4, reps = 10, weight = 0.0, rest = 75),
+                        makeEx("kb_swing", lang, sets = 4, reps = 15, weight = 16.0, rest = 75),
+                        makeEx("db_thruster", lang, sets = 4, reps = 12, weight = 16.0, rest = 90),
+                        makeEx("medball_slam", lang, sets = 3, reps = 12, weight = 10.0, rest = 60),
+                        makeEx("farmers_walk", lang, sets = 3, reps = 1, weight = 24.0, rest = 75),
+                        makeEx("hollow_hold", lang, sets = 3, reps = 1, weight = 0.0, rest = 45)
+                    )
+                )
+            )
+        )
+
+        return list
+    }
 }

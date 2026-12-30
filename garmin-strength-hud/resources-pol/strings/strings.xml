@@ -18,6 +18,7 @@
     <string id="SettingRestModeCountdown">Odliczanie (+ponad)</string>
     <string id="SettingRestModeFree">Stoper (w górę)</string>
     <string id="SettingAutoRepTitle">Auto liczenie powtórzeń</string>
+    <string id="SettingAutoStartMotionTitle">Auto-start ruchem</string>
     <string id="SettingVoicePromptsTitle">Komunikaty głosowe (BLE)</string>
 
     <!-- FIT Contributor Strings -->
@@ -68,6 +69,7 @@
     <string id="LaunchSyncPlan">Synchr. plan</string>
     <string id="LaunchRestTimer">Timer przerwy</string>
     <string id="LaunchAutoRep">Auto powtórz.</string>
+    <string id="LaunchAutoStartMotion">Auto-start (ruch)</string>
     <string id="LaunchVoiceBle">Głos (BLE)</string>
     <string id="LaunchWeightUnits">Jednostki wagi</string>
     <string id="LaunchResumeTitle">Wznowić?</string>
@@ -109,7 +111,7 @@
     <string id="HudHoldOver">PONAD CZAS</string>
     <string id="HudAutoReps">AUTO POWT</string>
     <string id="HudRepsTarget">POWT / CEL</string>
-    <string id="HudUpDnReps">UP/DN Powt: </string>
+    <string id="HudUpDnReps">Ost: </string>
     <string id="HudRestOvertime">PRZEKROCZ. PRZERWY</string>
     <string id="HudRestFree">STOPER PRZERWY</string>
     <string id="HudRestLeft">ZOSTAŁO PRZERWY</string>
@@ -130,8 +132,10 @@
     <string id="HudBackMenuDiscard">BACK: Menu / Usuń</string>
     <string id="HudHintActive">START: Stop · MENU</string>
     <string id="HudHintRest">START: Seria · BACK</string>
-    <string id="HudHintReady">UP/DN: Waga · BACK</string>
-    <string id="HudHintMenu">START · BACK: Menu</string>
+    <string id="HudHintReady">START · UP/DN: Plan</string>
+    <string id="HudHintMenu">START · UP/DN: Plan</string>
+    <string id="HudTimelineTitle">PLAN DNIA</string>
+    <string id="HudTimelineHint">UP/DN · BACK: Wróć</string>
 
     <!-- Action Menu & Live Editor -->
     <string id="MenuControl">Sterowanie</string>
@@ -199,6 +203,7 @@
     <string id="ToastNoSets">Brak serii</string>
     <string id="ToastExSkipped">Ćwicz. pominięte</string>
     <string id="ToastSavedTemplate">Szablon zapisany!</string>
+    <string id="ToastAutoStarted">Auto-start!</string>
 
     <!-- Summary -->
     <string id="SummaryTitle">PODSUMOWANIE</string>

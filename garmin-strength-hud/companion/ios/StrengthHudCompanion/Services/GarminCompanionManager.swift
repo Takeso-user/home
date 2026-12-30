@@ -22,6 +22,7 @@ final class GarminCompanionManager: NSObject, ObservableObject, IQDeviceEventDel
     @Published var lastPong: WatchPongInfo? = nil
     @Published var lastProgressionNotice: String? = nil
     @Published var pendingPairCode: String? = nil
+    @Published var pendingImportURL: URL? = nil
     @Published var eventLog: [WatchEventLogItem] = []
 
     let speaker: VoiceSpeaker
@@ -53,6 +54,12 @@ final class GarminCompanionManager: NSObject, ObservableObject, IQDeviceEventDel
     }
 
     func handleIncomingURL(_ url: URL) -> Bool {
+        if url.isFileURL {
+            DispatchQueue.main.async {
+                self.pendingImportURL = url
+            }
+            return true
+        }
         if let code = CloudSyncClient.extractPairCode(from: url.absoluteString) {
             DispatchQueue.main.async {
                 self.pendingPairCode = code

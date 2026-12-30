@@ -44,6 +44,18 @@
     <string name="import_parse">Analizar y previsualizar</string>
     <string name="import_pick_file">Elegir archivo .fit o .json</string>
     <string name="import_add">Añadir a rutinas</string>
+    <string name="import_cloud_tab">Nube / Archivos</string>
+    <string name="import_cloud_hint">Elige .json o .fit directamente desde Google Drive o Archivos — o usa Compartir → Strength HUD.</string>
+    <string name="import_pick_cloud_file">Google Drive / Archivos (.json, .fit)</string>
+    <string name="import_url_placeholder">Enlace JSON o Google Drive...</string>
+    <string name="import_load_url">Cargar desde enlace</string>
+    <string name="import_paste_clipboard">Pegar del portapapeles</string>
+    <string name="gallery_programs_tab">Programas</string>
+    <string name="gallery_exercises_tab">Ejercicios</string>
+    <string name="gallery_search_programs">Buscar programas o ejercicios...</string>
+    <string name="gallery_add_to_workout">Añadir a rutina</string>
+    <string name="gallery_create_with_exercise">Nueva rutina con ejercicio</string>
+    <string name="gallery_added_toast">Añadido a %1$s</string>
 
     <string name="history_title">Historial y progreso</string>
     <string name="history_sessions">Sesiones</string>

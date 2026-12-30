@@ -37,8 +37,8 @@ targets:
       properties:
         CFBundleDisplayName: Strength HUD
         CFBundleName: StrengthHudCompanion
-        CFBundleShortVersionString: "2.1.3"
-        CFBundleVersion: "5"
+        CFBundleShortVersionString: "2.1.4"
+        CFBundleVersion: "6"
         ITSAppUsesNonExemptEncryption: false
         CFBundleLocalizations:
           - en
@@ -54,6 +54,15 @@ targets:
           - CFBundleURLName: pl.sergiuszmalcew.strengthhud
             CFBundleURLSchemes:
               - strengthhud-ciq
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Strength HUD Workout JSON
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - public.json
+              - public.plain-text
+              - public.data
+        LSSupportsOpeningDocumentsInPlace: true
+        UIFileSharingEnabled: true
         UIBackgroundModes:
           - audio
           - bluetooth-central
