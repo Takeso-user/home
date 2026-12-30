@@ -1,6 +1,17 @@
 {
   "chest": [
     {
+      "id": "bench_press",
+      "name": "Barbell Bench Press",
+      "view": "Strict clean SIDE PROFILE VIEW (athlete's head on left, feet planted flat on floor on right)",
+      "equipment": "sleek dark gunmetal flat weight bench with upright barbell rack posts on left, silver Olympic barbell with cyan-rimmed (#00BBFF) gunmetal weight plates",
+      "primary": "chest (pectorals) in coral-red (#FF4455)",
+      "secondary": "front deltoids and triceps in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete lying flat on bench, feet planted, arms fully extended straight vertically upward holding the Olympic barbell directly above mid-chest",
+      "frame2": "50% MID-DESCENT: barbell lowered halfway down toward mid-chest, elbows bent ~45 degrees",
+      "frame3": "BOTTOM POSITION: barbell lowered straight down touching mid-chest gently, elbows bent ~90 degrees tucked cleanly below bench edge, forearms vertical"
+    },
+    {
       "id": "incline_bench",
       "name": "Incline Barbell Press",
       "view": "Strict clean SIDE PROFILE VIEW (athlete's head on left, feet planted on floor on right)",
@@ -155,8 +166,18 @@
       "frame2": "50% MID-ARC: arms angled 45 degrees back behind the head holding the dumbbell"
     }
   ],
-
   "back": [
+    {
+      "id": "seated_row",
+      "name": "Seated Cable Row",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (cable weight stack tower on left, athlete seated on low bench facing left with feet braced on footplates)",
+      "equipment": "sleek dark gunmetal seated cable row machine with low horizontal bench, angled footplates, front pulley tower with taut bright cyan (#00BBFF) cable and close-grip V-handle",
+      "primary": "middle back (rhomboids, mid-traps) and lats in coral-red (#FF4455)",
+      "secondary": "biceps and rear deltoids in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete seated upright with braced feet and slight knee bend, arms extended straight forward gripping the V-handle under tension from the front pulley",
+      "frame2": "50% MID-PULL: handle pulled halfway toward lower torso, elbows passing ribcage, taut cyan cable horizontal",
+      "frame3": "PEAK CONTRACTION: handle pulled all the way into lower sternum/abdomen, elbows driven cleanly back behind torso, chest proud and shoulder blades squeezed together"
+    },
     {
       "id": "lat_pulldown",
       "name": "Lat Pulldown",
@@ -334,7 +355,6 @@
       "frame2": "MID TRANSITION: gentle halfway scapular engagement while hanging cleanly with straight arms"
     }
   ],
-
   "shoulders": [
     {
       "id": "ohp_barbell",
@@ -491,7 +511,6 @@
       "frame2": "50% MID-SHRUG: shoulders lifted halfway up"
     }
   ],
-
   "arms": [
     {
       "id": "barbell_curl",
@@ -681,8 +700,18 @@
       "frame2": "50% MID-CURL: wrists neutral straight horizontally holding barbell level"
     }
   ],
-
   "legs": [
+    {
+      "id": "barbell_squat",
+      "name": "Barbell Back Squat",
+      "view": "Strict clean SIDE PROFILE VIEW facing LEFT (athlete standing centered on floor line with Olympic barbell resting across upper back/traps)",
+      "equipment": "silver Olympic barbell resting across upper traps with circular gunmetal weight plates ringed in bright cyan (#00BBFF)",
+      "primary": "quadriceps and glutes in coral-red (#FF4455)",
+      "secondary": "hamstrings, calves, and lower back core in warm amber (#FFAA00)",
+      "frame1": "START POSITION: athlete standing tall and upright with barbell balanced across upper back/traps, feet planted firmly on floor line, chest up",
+      "frame2": "50% MID-SQUAT: hips pushed back and knees bent halfway down, torso angled slightly forward with flat straight back, barbell stays vertically over midfoot",
+      "frame3": "BOTTOM DEPTH: deep parallel squat with thighs parallel to floor line, knees bent deeply over toes, chest proud and flat back, barbell tracked vertically over midfoot"
+    },
     {
       "id": "front_squat",
       "name": "Barbell Front Squat",
@@ -871,7 +900,6 @@
       "frame2": "MID HOLD: gentle halfway isometric pulse maintaining exact 90-degree posture"
     }
   ],
-
   "core": [
     {
       "id": "plank",
@@ -1006,7 +1034,6 @@
       "frame2": "50% MID-EXTEND: opposite arm and leg extended halfway out at 45 degrees"
     }
   ],
-
   "full_body": [
     {
       "id": "burpee",

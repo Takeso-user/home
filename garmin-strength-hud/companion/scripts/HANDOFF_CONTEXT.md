@@ -1,29 +1,23 @@
-# Strength HUD — 24/7 Exercise Animation Generation Handoff Context
+# Strength HUD — 24/7 Exercise Animation Generation Handoff Context (v2 6-Frame Pipeline)
 
 ## Project Goal
-Generate commercial-grade **Style A** looping animated WebP exercise demonstrations (512×512, ~20–45 KB each) for all **102 built-in exercises** in Strength HUD (`Web PWA + iOS SwiftUI + Android Jetpack Compose`).
+Generate commercial-grade **Style A** looping **6-frame** animated WebP exercise demonstrations (`512x512`, ~50–85 KB each) for all **102 built-in exercises** in Strength HUD (`Web PWA + iOS SwiftUI + Android Jetpack Compose`).
 
-UI integration, 102-exercise catalog, and native Front+Back Anatomical SVG/Canvas Muscle Maps are **100% complete and verified** on all 3 platforms (Web `npm test` 15/15, iOS `swift test` 10/10 + `xcodebuild`, Android `compileDebugKotlin` + `testDebugUnitTest`).
-
-## Approved Art Direction (Style A)
-- 1:1 square (`1024x1024` generated → `512x512` WebP)
-- Solid dark slate background `#14181F`, thin muted floor line `#2A3342`
-- Sleek minimalist 3D-matte cool-silver anatomical mannequin (`#CBD5E1`) in dark charcoal shorts (`#1E293B`)
-- Primary target muscles highlighted in coral-red (`#FF4455`), secondary muscles in warm amber (`#FFAA00`)
-- Dark gunmetal gym equipment (`#3B4759`) with bright cyan (`#00BBFF`) accents (plate rims, cables, bands)
-- **2-keyframe Fitbod/WorkoutLabs cadence** (`Start ↔ Peak`, 850ms each, zero morphing artifacts, ~20–25 KB per WebP) — uses only **2 AI calls per exercise**, and salvages Frame 1 locally immediately if quota/503 interrupts!
+## Approved Art Direction (Style A v2 — 2x2 Locked-Scale Sprite Sheet -> 6-Frame Ping-Pong)
+- **Single 2K (`2048x2048`) 2x2 sprite sheet per exercise (ONLY 1 AI call per exercise!)** containing 4 sequential poses:
+  - Top-Left: `0%` Start
+  - Top-Right: `33%` Early Motion
+  - Bottom-Left: `66%` Late Motion
+  - Bottom-Right: `100%` Peak
+- **Strict Static Camera & Scale Lock:** identical mannequin height, head diameter, limb proportions, barbell plate size, and floor line (`y=88%`) across all 4 quadrants — eliminates subject shrinking/zooming between poses!
+- **Pure flat dark slate background `#14181F`**, thin muted floor line `#2A3342`, cool-silver matte anatomical mannequin `#CBD5E1` in charcoal shorts `#1E293B`, primary muscles coral-red `#FF4455`, secondary muscles warm amber `#FFAA00`, dark gunmetal equipment `#3B4759` with cyan `#00BBFF` accents.
+- **Deterministic Post-Processing (`slice_sprite_webp.py`):** trims inner seams, locks bottom floor contact (`y_bottom`) across all 4 frames to exact median, verifies non-empty motion, and encodes a razor-sharp **6-frame ping-pong loop** (`[F1 480ms, F2 150ms, F3 150ms, F4 480ms, F3 150ms, F2 150ms]`, zero optical-flow blur or deformation!).
 
 ## Files & Scripts
-- `garmin-strength-hud/companion/scripts/exercise_briefs.json` — biomechanical pose specs for all 99 non-pilot exercises across 7 groups (`chest`, `back`, `shoulders`, `arms`, `legs`, `core`, `full_body`).
-- `garmin-strength-hud/companion/scripts/run_batch.py` — idempotent `run_workflow` script (skips existing `.webp`, reuses saved `assets/frames/<id>_1.jpg`, builds WebPs, generates QA contact sheets, syncs iOS/Android bundles, stops cleanly on HTTP 429).
-- `garmin-strength-hud/companion/scripts/build_exercise_webp.sh` — builds 512×512 animated WebP via `ffmpeg` + `img2webp`.
+- `garmin-strength-hud/companion/scripts/exercise_briefs.json` — biomechanical pose specs for all **102** exercises across 7 groups (`chest`, `back`, `shoulders`, `arms`, `legs`, `core`, `full_body`).
+- `garmin-strength-hud/companion/scripts/run_batch.py` — idempotent v2 `run_workflow` script (skips exercises that already have `assets/sprites/<id>_2x2.png`, calls `image-generator` 1x per exercise, slices & floor-aligns via `slice_sprite_webp.py`, builds 4-panel QA sheets, syncs iOS/Android bundles, stops cleanly on HTTP 429).
+- `garmin-strength-hud/companion/scripts/slice_sprite_webp.py` — pure Python + Pillow 2x2 sprite slicer, floor-lock aligner, and 6-frame WebP encoder.
 - `garmin-strength-hud/companion/scripts/sync_exercise_media.sh` — copies all `.webp` files from `web/public/media/exercises/` into iOS `Resources/ExerciseMedia/` and Android `assets/exercises/`.
-- `garmin-strength-hud/companion/scripts/progress_status.sh` — prints exact `X / 102` progress overall and per muscle group.
-- `garmin-strength-hud/companion/scripts/generate_exercises_api.mjs` — optional direct Gemini API generator if using `GEMINI_API_KEY`.
-
-## Prompt to Start / Schedule in Antigravity CLI (`agy`) on Ubuntu Server
-Start `agy` inside `tmux` (or with `agy remote-control start`) in the repo root and send:
-
-```
-/schedule каждые 6 часов (0 4,10,16,22 * * *, до 30 итераций) запускай run_workflow со скриптом garmin-strength-hud/companion/scripts/run_batch.py (Args: {"groups": ["chest","back","shoulders","arms","legs","core","full_body"], "concurrency": 2}). После каждого запуска проверяй QA-контакт-лист, запускай bash garmin-strength-hud/companion/scripts/sync_exercise_media.sh и bash garmin-strength-hud/companion/scripts/progress_status.sh, и пиши краткий отчёт: сколько анимаций завершено из 102, сколько осталось и какие упражнения добавились. Как только станет 102/102 — отмени расписание.
-```
+- `garmin-strength-hud/companion/scripts/progress_status.sh` — prints exact `X / 102` v2 6-frame progress overall and per muscle group.
+- `garmin-strength-hud/companion/scripts/ubuntu_cron_batch.sh` — crontab runner (`0 4,10,16,22 * * *` UTC, protected by `flock`).
+- `garmin-strength-hud/companion/scripts/pull_from_ubuntu.sh` — pulls new v2 WebPs, sprites & QA sheets from `ha-homeassistant-server` to Mac and syncs iOS/Android.
