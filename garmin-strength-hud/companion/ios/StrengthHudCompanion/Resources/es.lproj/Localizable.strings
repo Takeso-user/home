@@ -8,6 +8,7 @@
 "workouts.import" = "Importar plan";
 "workouts.sync_now" = "Enviar al reloj";
 "workouts.duplicate" = "Duplicar";
+"workouts.delete" = "Eliminar";
 "workouts.empty" = "Crea tu primera rutina o elige una de la galería.";
 "workouts.exercises_count" = "%d ejercicios · ~%d min";
 

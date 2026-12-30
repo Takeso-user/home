@@ -32,22 +32,43 @@ struct WorkoutsTabView: View {
                                 editingPlan = plan
                             } label: {
                                 WorkoutPlanRow(plan: plan, rowIndex: idx, unitPref: store.unitPref, lang: store.appLanguage.resolvedCode)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .contentShape(Rectangle())
                             }
+                            .buttonStyle(.plain)
                             .accessibilityIdentifier("workout_plan_row_\(idx)")
-                            .swipeActions(edge: .trailing) {
-                                Button(role: .destructive) {
-                                    if let idx = store.plans.firstIndex(where: { $0.id == plan.id }) {
-                                        store.deletePlans(at: IndexSet(integer: idx))
-                                    }
-                                } label: {
-                                    Label("Delete", systemImage: "trash")
-                                }
+                            .swipeActions(edge: .leading, allowsFullSwipe: false) {
                                 Button {
-                                    store.duplicatePlan(plan)
+                                    withAnimation {
+                                        store.duplicatePlan(plan)
+                                    }
                                 } label: {
                                     Label(LocalizedStringKey("workouts.duplicate"), systemImage: "plus.square.on.square")
                                 }
                                 .tint(.indigo)
+                            }
+                            .contextMenu {
+                                Button {
+                                    withAnimation {
+                                        store.duplicatePlan(plan)
+                                    }
+                                } label: {
+                                    Label(LocalizedStringKey("workouts.duplicate"), systemImage: "plus.square.on.square")
+                                }
+                                Button(role: .destructive) {
+                                    if let delIdx = store.plans.firstIndex(where: { $0.id == plan.id }) {
+                                        withAnimation {
+                                            store.deletePlans(at: IndexSet(integer: delIdx))
+                                        }
+                                    }
+                                } label: {
+                                    Label(LocalizedStringKey("workouts.delete"), systemImage: "trash")
+                                }
+                            }
+                        }
+                        .onDelete { offsets in
+                            withAnimation {
+                                store.deletePlans(at: offsets)
                             }
                         }
                         .onMove { src, dst in

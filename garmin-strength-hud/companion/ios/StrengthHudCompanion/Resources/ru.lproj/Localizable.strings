@@ -8,6 +8,7 @@
 "workouts.import" = "Импорт плана";
 "workouts.sync_now" = "Отправить на часы";
 "workouts.duplicate" = "Дублировать";
+"workouts.delete" = "Удалить";
 "workouts.empty" = "Создайте первую тренировку или выберите готовую программу из галереи.";
 "workouts.exercises_count" = "%d упр. · ~%d мин";
 

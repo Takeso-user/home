@@ -8,6 +8,7 @@
 "workouts.import" = "Import Plan";
 "workouts.sync_now" = "Sync to Watch";
 "workouts.duplicate" = "Duplicate";
+"workouts.delete" = "Delete";
 "workouts.empty" = "Create your first workout or add one from the template gallery.";
 "workouts.exercises_count" = "%d exercises · ~%d min";
 
