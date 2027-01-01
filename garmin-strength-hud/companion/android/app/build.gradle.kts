@@ -18,8 +18,8 @@ android {
         applicationId = "pl.sergiuszmalcew.strengthhud"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "2.1.4"
+        versionCode = 6
+        versionName = "2.2.0"
     }
 
     signingConfigs {
